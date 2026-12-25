@@ -1535,7 +1535,8 @@ class OctopusConsumptionStatisticsImporter:
             )
             if parsed_daily is None:
                 continue
-            daily_by_day[day] = parsed_daily
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + parsed_daily
 
         if not daily_by_day:
             _LOGGER.debug("%s: monthly reconcile has no comparable daily totals", prefix)
@@ -1836,7 +1837,8 @@ class OctopusConsumptionStatisticsImporter:
             )
             if parsed_daily is None:
                 continue
-            daily_by_day[day] = parsed_daily
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + parsed_daily
 
         if not daily_by_day:
             _LOGGER.debug("%s: daily diagnostic returned 0 comparable rows", prefix)
@@ -2217,7 +2219,8 @@ class OctopusConsumptionStatisticsImporter:
             )
             if daily_value is None:
                 continue
-            daily_by_day[day] = daily_value
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + daily_value
 
         if not daily_by_day:
             return 0
