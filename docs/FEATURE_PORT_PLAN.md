@@ -5,10 +5,9 @@ What this fork can take over from the UK `HomeAssistant-OctopusEnergy` integrati
 the EV part was rewritten on 2026-12-25 against the current API.
 
 **Status:** the sensors of Phase 1 and the controls of Phase 2 are built. The sensors were checked against a
-real account; the controls have not changed anything on one yet. The energy statistics are not built. Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
+real account. Changing the target was confirmed on it on 2026-12-26; the other controls have not been tried live yet. The energy statistics are not built. Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
 data and every planned control, during a boost, during a smart charge and unplugged. Still to see: the
-half-hour energy of a smart charge. We have changed nothing on the account; the owner made every change
-in the Octopus app.
+half-hour energy of a smart charge. During those reads the owner made every change in the Octopus app.
 
 "Reported" marks something another project saw on a real account that we have not confirmed ourselves.
 
