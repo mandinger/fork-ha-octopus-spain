@@ -84,6 +84,42 @@
           "description": "Octopus account number. When omitted, the invoice is downloaded for every account."
         }
       }
+    },
+    "set_charge_preferences": {
+      "name": "Set the charge",
+      "description": "Changes how much to charge the car, by when, or both in one step. Applies every day.",
+      "fields": {
+        "device_id": {
+          "name": "Car",
+          "description": "The car or charger."
+        },
+        "percentage": {
+          "name": "Percentage",
+          "description": "Battery level to reach. With a charger that does not know the level, the percentage to add."
+        },
+        "ready_by": {
+          "name": "Ready by",
+          "description": "Time by which the car has to be charged. Octopus Spain accepts 04:00 to 11:00, every half hour."
+        }
+      }
+    },
+    "start_boost_charge": {
+      "name": "Charge now",
+      "description": "Starts charging right away, at the normal price of your tariff. Without an end time or a percentage it goes on up to the limit of the car.",
+      "fields": {
+        "device_id": {
+          "name": "Car",
+          "description": "The car or charger."
+        },
+        "end_time": {
+          "name": "End time",
+          "description": "When to stop. Cannot be combined with a percentage."
+        },
+        "percentage": {
+          "name": "Percentage",
+          "description": "Battery level at which to stop. Cannot be combined with an end time."
+        }
+      }
     }
   },
   "entity": {
@@ -125,6 +161,74 @@
       "ev_smart_charging": {
         "name": "Smart charging"
       }
+    },
+    "number": {
+      "ev_charge_target": {
+        "name": "Charge target"
+      },
+      "ev_charge_amount": {
+        "name": "Charge to add"
+      }
+    },
+    "select": {
+      "ev_ready_by": {
+        "name": "Ready by"
+      }
+    },
+    "switch": {
+      "ev_smart_control": {
+        "name": "Allow smart charging"
+      },
+      "ev_boost": {
+        "name": "Charge now at the normal price"
+      }
+    }
+  },
+  "exceptions": {
+    "unconfirmed": {
+      "message": "Octopus did not answer, so the change may or may not have worked. Check the state in a minute before trying again."
+    },
+    "refused": {
+      "message": "Octopus refused the change: {reason}"
+    },
+    "not_sent": {
+      "message": "The change was not sent: {reason}"
+    },
+    "car_not_ready": {
+      "message": "Octopus has not finished setting up this car."
+    },
+    "smart_control_paused": {
+      "message": "Smart charging is paused. Turn it on first."
+    },
+    "car_not_plugged_in": {
+      "message": "Octopus does not see the car plugged in at home."
+    },
+    "already_boosting": {
+      "message": "The car is already charging now."
+    },
+    "car_full": {
+      "message": "The battery has reached its limit. If the charge target is low, raise it: it also limits the car."
+    },
+    "target_already_reached": {
+      "message": "The battery is already at that level."
+    },
+    "goal_not_supported": {
+      "message": "Octopus does not allow changing the charge of this car, or it has different days that Home Assistant cannot keep."
+    },
+    "boost_not_supported": {
+      "message": "Octopus does not allow charging this car now."
+    },
+    "target_not_allowed": {
+      "message": "Octopus accepts from {lowest}% to {highest}%, in steps of {step}."
+    },
+    "time_not_allowed": {
+      "message": "Octopus accepts times from {first} to {last}, every half hour."
+    },
+    "end_time_not_allowed": {
+      "message": "The end time must be at least a minute from now and within 14 days."
+    },
+    "car_not_found": {
+      "message": "That device is not a car connected to Octopus."
     }
   }
 }

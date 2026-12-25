@@ -21,6 +21,10 @@ CHARGING_SESSIONS_INTERVAL: Final = timedelta(minutes=30)
 CHARGING_SESSIONS_SETTLE: Final = timedelta(minutes=20)
 # How long the last known plan is trusted while Octopus does not return a new one.
 PLAN_MAX_AGE: Final = timedelta(minutes=30)
+# After a change, refresh faster for a while: Octopus needs a minute or two to plan
+# again. Kraken allows 5 plan requests a minute, shared with the Octopus app.
+AFTER_CHANGE_UPDATE_INTERVAL: Final = timedelta(seconds=45)
+AFTER_CHANGE_DURATION: Final = timedelta(minutes=3)
 # Kraken blocks users who log in too often, so wait after a refused login.
 LOGIN_RETRY: Final = timedelta(minutes=30)
 CONSUMPTION_IMPORT_DELAY_DAYS = 0
@@ -39,6 +43,8 @@ STATISTICS_BACKFILL_CHUNK_DAYS = 30
 AUTH_OPTIONS: Final = ["username/password", "apikey"]
 
 SERVICE_DOWNLOAD_INVOICE: Final = "download_invoice"
+SERVICE_SET_CHARGE_PREFERENCES: Final = "set_charge_preferences"
+SERVICE_START_BOOST_CHARGE: Final = "start_boost_charge"
 ATTR_ACCOUNT: Final = "account"
 # Invoice PDFs are stored under config/www so they get a durable URL that,
 # unlike the presigned S3 links from the API, never expires.

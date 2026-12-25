@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -24,6 +24,9 @@ query getChargingDevices($account: String!) {
       ... on SmartFlexVehicleStatus { %s }
       ... on SmartFlexChargePointStatus { %s }
     }
+    preferences { targetType unit mode schedules { dayOfWeek time min max } }
+    preferenceSetting { scheduleSettings { timeFrom timeTo timeStep min max step } }
+    capabilities { __typename capabilitySupport { supportType } }
     ... on SmartFlexVehicle { make model }
     ... on SmartFlexChargePoint { make model }
   }
@@ -63,7 +66,37 @@ query getChargingSessions($account: String!, $device: String!) {
 }
 """
 
+SET_GOAL_MUTATION = """
+mutation setChargeGoal($input: SmartFlexDevicePreferencesInput!) {
+  setDevicePreferences(input: $input) { id }
+}
+"""
+
+SMART_CONTROL_MUTATION = """
+mutation setSmartControl($input: SmartControlInput!) {
+  updateDeviceSmartControl(input: $input) { id }
+}
+"""
+
+BOOST_MUTATION = """
+mutation setBoostCharge($input: UpdateBoostChargeInput!) {
+  updateBoostCharge(input: $input) { id }
+}
+"""
+
 SMART = "SMART"
+STATE_READY = "SMART_CONTROL_CAPABLE"
+STATE_BOOSTING = "BOOSTING"
+
+CAN_SET_GOAL = "FlexUpdatePreferencesCapability"
+CAN_PAUSE = "FlexSuspendDeviceCapability"
+CAN_START_BOOST = "FlexTriggerBoostChargeCapability"
+CAN_STOP_BOOST = "FlexCancelBoostChargeCapability"
+# Other support types mean that the control only works in another company's app.
+_SUPPORTED_HERE = "FLEX_SERVICE"
+
+_DAYS = ("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
+_TARGET_IS_ADDED = {"ABSOLUTE_STATE_OF_CHARGE": False, "RELATIVE_STATE_OF_CHARGE": True}
 
 # The devices query also returns inverters, batteries and other devices.
 _CHARGING_TYPES = {"SmartFlexVehicle", "SmartFlexChargePoint"}
@@ -86,9 +119,9 @@ STATUS_SCHEDULED = "scheduled"
 STATUS_PAUSED = "paused"
 STATUS_UNPLUGGED = "unplugged"
 STATUS_BY_STATE = {
-    "SMART_CONTROL_CAPABLE": "ready",
+    STATE_READY: "ready",
     "SMART_CONTROL_IN_PROGRESS": STATUS_SCHEDULED,
-    "BOOSTING": "boosting",
+    STATE_BOOSTING: "boosting",
     "SMART_CONTROL_OFF": STATUS_PAUSED,
     "SMART_CONTROL_NOT_AVAILABLE": STATUS_UNPLUGGED,
     "LOST_CONNECTION": "connection_lost",
@@ -113,6 +146,30 @@ class Reading:
 
 
 @dataclass(frozen=True, slots=True)
+class ChargeGoal:
+    """What the user asked for: one target and one time, the same every day.
+
+    The target is a battery level for a car. Chargers do not know the level, so for
+    them it is the percentage to add (``added``).
+    """
+
+    target: float
+    ready_by: time
+    minimum: float | None
+    added: bool
+
+
+@dataclass(frozen=True, slots=True)
+class GoalLimits:
+    """The targets and times Octopus accepts for a device."""
+
+    lowest: float
+    highest: float
+    step: float
+    times: tuple[time, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class ChargingDevice:
     """A car or charger that Octopus controls."""
 
@@ -124,6 +181,9 @@ class ChargingDevice:
     suspended: bool
     battery: Reading | None
     power: Reading | None
+    goal: ChargeGoal | None
+    limits: GoalLimits | None
+    capabilities: frozenset[str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,6 +249,73 @@ def _reading(raw: Any) -> Reading | None:
     return None if value is None else Reading(value, _time(raw.get("timestamp")))
 
 
+def _clock(value: Any) -> time | None:
+    """Parse a time of day."""
+    try:
+        return time.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _goal(raw: Any) -> ChargeGoal | None:
+    """Return the charge the user asked for, or None if it is not one we can change.
+
+    Octopus Spain has one target and time for the whole week. If the days differ,
+    writing would flatten them, so that goal is not offered.
+    """
+    raw = raw or {}
+    rows = raw.get("schedules") or []
+    added = _TARGET_IS_ADDED.get(raw.get("targetType"))
+    same = {(row.get("time"), row.get("max"), row.get("min")) for row in rows}
+    if (raw.get("mode"), raw.get("unit")) != ("CHARGE", "PERCENTAGE") or added is None:
+        return None
+    if len(same) != 1 or sorted(str(row.get("dayOfWeek")) for row in rows) != sorted(_DAYS):
+        return None
+    when, target, minimum = same.pop()
+    ready_by, target = _clock(when), _number(target)
+    if ready_by is None or target is None:
+        return None
+    return ChargeGoal(target, ready_by, _number(minimum), added)
+
+
+def _limits(raw: Any) -> GoalLimits | None:
+    """Return the accepted targets and times, or None if they are missing or unclear."""
+    settings = (raw or {}).get("scheduleSettings") or []
+    if len(settings) != 1:
+        return None
+    first, last = _clock(settings[0].get("timeFrom")), _clock(settings[0].get("timeTo"))
+    numbers = [_number(settings[0].get(name)) for name in ("min", "max", "step", "timeStep")]
+    if first is None or last is None or None in numbers or min(numbers[2:]) <= 0:
+        return None
+    lowest, highest, step, minutes = numbers
+    start, end = first.hour * 60 + first.minute, last.hour * 60 + last.minute
+    times = tuple(time(moment // 60, moment % 60) for moment in range(start, end + 1, int(minutes)))
+    return GoalLimits(lowest, highest, step, times)
+
+
+def _capabilities(raw: Iterable[dict] | None) -> frozenset[str]:
+    """Return the controls that Octopus itself offers for a device."""
+    return frozenset(
+        item.get("__typename")
+        for item in raw or []
+        if (item.get("capabilitySupport") or {}).get("supportType") == _SUPPORTED_HERE
+    )
+
+
+def _plain(number: float) -> int | str:
+    """Write a percentage the way Octopus accepts it: not as a decimal number."""
+    return int(number) if number == int(number) else str(number)
+
+
+def goal_input(device_id: str, goal: ChargeGoal) -> dict:
+    """Build the preferences input: all seven days, and no minimum unless there is one."""
+    row = {"time": goal.ready_by.strftime("%H:%M"), "max": _plain(goal.target)}
+    if goal.minimum is not None:
+        row["min"] = _plain(goal.minimum)
+    schedules = [{"dayOfWeek": day, **row} for day in _DAYS]
+    return {"deviceId": device_id, "mode": "CHARGE", "unit": "PERCENTAGE", "schedules": schedules}
+
+
 def parse_devices(raw: Iterable[dict] | None) -> list[ChargingDevice]:
     """Return the cars and chargers, leaving out other devices and retired ones."""
     devices = []
@@ -208,6 +335,9 @@ def parse_devices(raw: Iterable[dict] | None) -> list[ChargingDevice]:
                 suspended=bool(status.get("isSuspended")),
                 battery=_reading(status.get("stateOfCharge")),
                 power=_reading(status.get("activePower")),
+                goal=_goal(item.get("preferences")),
+                limits=_limits(item.get("preferenceSetting")),
+                capabilities=_capabilities(item.get("capabilities")),
             )
         )
     return devices

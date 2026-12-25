@@ -27,12 +27,16 @@ from homeassistant.util import dt as dt_util, slugify
 from .const import DOMAIN
 from .coordinator import CarData, OctopusIntelligentCoordinator
 from .lib.charging import (
+    CAN_SET_GOAL,
+    CAN_START_BOOST,
+    CAN_STOP_BOOST,
     SMART,
     STATUS_SCHEDULED,
     STATUS_SMART_CHARGING,
     STATUS_UNPLUGGED,
     STATUSES,
     ChargeSlot,
+    GoalLimits,
     Reading,
     charger_status,
     current_or_next,
@@ -102,6 +106,17 @@ def _charging_power(car: CarData, now: datetime) -> float | None:
     if _status(car, now) == STATUS_UNPLUGGED:
         return 0.0
     return car.device.power.value if car.device.power else None
+
+
+def can_set_goal(car: CarData) -> bool:
+    """Tell whether the target and the ready-by time of a car can be changed."""
+    device = car.device
+    return CAN_SET_GOAL in device.capabilities and device.goal is not None and device.limits is not None
+
+
+def can_boost(car: CarData) -> bool:
+    """Tell whether a car can be told to charge now, and to stop."""
+    return {CAN_START_BOOST, CAN_STOP_BOOST} <= car.device.capabilities
 
 
 def _reported(reading: Reading | None) -> dict[str, Any] | None:
@@ -220,7 +235,7 @@ BINARY_SENSORS = (
 class CarEntity(CoordinatorEntity[OctopusIntelligentCoordinator]):
     """Base of the entities of one car."""
 
-    entity_description: CarSensorDescription | CarBinarySensorDescription
+    entity_description: CarDescription
     _attr_has_entity_name = True
     _unrecorded_attributes = frozenset({"slots"})
 
@@ -228,7 +243,7 @@ class CarEntity(CoordinatorEntity[OctopusIntelligentCoordinator]):
         self,
         coordinator: OctopusIntelligentCoordinator,
         device_id: str,
-        description: CarSensorDescription | CarBinarySensorDescription,
+        description: CarDescription,
     ) -> None:
         super().__init__(coordinator)
         car = coordinator.data[device_id]
@@ -258,6 +273,25 @@ class CarEntity(CoordinatorEntity[OctopusIntelligentCoordinator]):
         return self._compute(self.entity_description.attributes_fn)
 
 
+class CarGoalEntity(CarEntity):
+    """Base of the controls that change the target or the ready-by time."""
+
+    _last_limits: GoalLimits
+
+    @property
+    def available(self) -> bool:
+        """Whether Octopus still returns a goal that can be changed."""
+        return super().available and can_set_goal(self.coordinator.data[self._device_id])
+
+    @property
+    def _limits(self) -> GoalLimits:
+        """Return what Octopus accepts. Home Assistant asks even when the car is gone."""
+        car = self.coordinator.data.get(self._device_id)
+        if car is not None and car.device.limits is not None:
+            self._last_limits = car.device.limits
+        return self._last_limits
+
+
 class CarSensor(CarEntity, SensorEntity):
     """A sensor of a car."""
 
@@ -280,7 +314,7 @@ class CarBinarySensor(CarEntity, BinarySensorEntity):
 def async_setup_car_entities(
     entry: OctopusSpainConfigEntry,
     async_add_entities: AddEntitiesCallback,
-    descriptions: Iterable[CarSensorDescription | CarBinarySensorDescription],
+    descriptions: Iterable[CarDescription],
     entity_class: Callable[..., Entity],
 ) -> None:
     """Add the entities of every car, now and whenever a car or reading appears."""

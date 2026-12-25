@@ -19,13 +19,22 @@ from .const import (
     CONF_PASSWORD,
     DOMAIN,
     SERVICE_DOWNLOAD_INVOICE,
+    SERVICE_SET_CHARGE_PREFERENCES,
+    SERVICE_START_BOOST_CHARGE,
 )
+from .actions import async_register_car_actions
 from .coordinator import OctopusCoordinator, OctopusIntelligentCoordinator
 from .runtime import OctopusSpainRuntimeData, OctopusSpainConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 SERVICE_DOWNLOAD_INVOICE_SCHEMA = vol.Schema(
     {vol.Optional(ATTR_ACCOUNT): cv.string}
@@ -87,6 +96,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: OctopusSpainConfigEntry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     _async_register_services(hass)
+    async_register_car_actions(hass)
 
     entry.async_on_unload(entry.add_update_listener(_async_update_options))
     return True
@@ -104,7 +114,12 @@ async def async_unload_entry(
             if entry.entry_id != config_entry.entry_id
         ]
         if not remaining:
-            hass.services.async_remove(DOMAIN, SERVICE_DOWNLOAD_INVOICE)
+            for service in (
+                SERVICE_DOWNLOAD_INVOICE,
+                SERVICE_SET_CHARGE_PREFERENCES,
+                SERVICE_START_BOOST_CHARGE,
+            ):
+                hass.services.async_remove(DOMAIN, service)
     return unloaded
 
 

@@ -11,12 +11,17 @@ from python_graphql_client import GraphqlClient
 from homeassistant.util import dt as dt_util
 
 from .charging import (
+    BOOST_MUTATION,
     DEVICES_QUERY,
     PLANNED_QUERY,
     SESSIONS_QUERY,
+    SET_GOAL_MUTATION,
+    SMART_CONTROL_MUTATION,
+    ChargeGoal,
     ChargeSession,
     ChargeSlot,
     ChargingDevice,
+    goal_input,
     parse_devices,
     parse_sessions,
     parse_slots,
@@ -47,6 +52,25 @@ class OctopusApiError(Exception):
 
 class OctopusLoginError(OctopusApiError):
     """Octopus did not accept the login."""
+
+
+class OctopusRefusedError(OctopusApiError):
+    """Octopus refused a change. ``reasons`` holds its reason codes, if it gave any."""
+
+    def __init__(self, message: str, codes: set[str], reasons: list[str]) -> None:
+        super().__init__(message, codes)
+        self.reasons = reasons
+
+
+class OctopusUnconfirmedError(OctopusApiError):
+    """A change was sent but Octopus did not answer: it may or may not have worked."""
+
+
+def _refusal_reasons(response: Any) -> list[str]:
+    """Return the BC_... reasons that come with a refused boost charge."""
+    errors = (response.get("errors") if isinstance(response, dict) else None) or []
+    extensions = [error.get("extensions") or {} for error in errors if isinstance(error, dict)]
+    return [reason for item in extensions for reason in item.get("boostChargeRefusalReasons") or []]
 
 
 def _error_codes(response: Any) -> set[str]:
@@ -234,6 +258,57 @@ class OctopusSpain:
         """Return a device's latest charging sessions."""
         variables = {"account": account, "device": device_id}
         return parse_sessions(await self._read(SESSIONS_QUERY, variables, "devices"))
+
+    async def _write(self, mutation: str, change: dict, field: str) -> None:
+        """Send a change to Octopus, once.
+
+        It is never repeated, not even after a timeout or an expired token, because the
+        first one may have worked. Raises unless Octopus confirms the change.
+        """
+        try:
+            async with asyncio.timeout(READ_TIMEOUT_SECONDS):
+                if not await self.ensure_token():
+                    raise OctopusLoginError("Octopus did not accept the login")
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            raise OctopusApiError(f"Octopus did not answer ({type(err).__name__})") from err
+
+        client = GraphqlClient(endpoint=GRAPH_QL_ENDPOINT, headers={"authorization": self._token})
+        try:
+            async with asyncio.timeout(READ_TIMEOUT_SECONDS):
+                response = await client.execute_async(mutation, {"input": change})
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            raise OctopusUnconfirmedError(f"Octopus did not answer ({type(err).__name__})") from err
+
+        result = ((response if isinstance(response, dict) else {}).get("data") or {}).get(field)
+        if not result:
+            raise OctopusRefusedError(
+                _error_message(response), _error_codes(response), _refusal_reasons(response)
+            )
+
+    async def set_charge_goal(self, device_id: str, goal: ChargeGoal) -> None:
+        """Change the target and the ready-by time, for every day of the week."""
+        await self._write(SET_GOAL_MUTATION, goal_input(device_id, goal), "setDevicePreferences")
+
+    async def set_smart_control(self, device_id: str, enabled: bool) -> None:
+        """Pause or resume smart charging."""
+        change = {"deviceId": device_id, "action": "UNSUSPEND" if enabled else "SUSPEND"}
+        await self._write(SMART_CONTROL_MUTATION, change, "updateDeviceSmartControl")
+
+    async def start_boost(
+        self, device_id: str, *, end_time: datetime | None = None, target: int | None = None
+    ) -> None:
+        """Charge now, until a time, a battery level or the car's own limit."""
+        change: dict[str, Any] = {"deviceId": device_id, "action": "BOOST"}
+        if end_time is not None:
+            change["endTime"] = end_time.replace(second=0, microsecond=0).isoformat()
+        elif target is not None:
+            change["targetSocPercentage"] = target
+        await self._write(BOOST_MUTATION, change, "updateBoostCharge")
+
+    async def stop_boost(self, device_id: str) -> None:
+        """Stop charging now and go back to the smart schedule."""
+        change = {"deviceId": device_id, "action": "CANCEL"}
+        await self._write(BOOST_MUTATION, change, "updateBoostCharge")
 
     async def login(self):
         mutation = """

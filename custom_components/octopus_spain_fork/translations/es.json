@@ -92,6 +92,42 @@
           "description": "Número de cuenta de Octopus. Si se omite, se descarga la factura de todas las cuentas."
         }
       }
+    },
+    "set_charge_preferences": {
+      "name": "Ajustar la carga",
+      "description": "Cambia cuánto cargar el coche, a qué hora debe estar listo o las dos cosas a la vez. Se aplica todos los días.",
+      "fields": {
+        "device_id": {
+          "name": "Coche",
+          "description": "El coche o cargador."
+        },
+        "percentage": {
+          "name": "Porcentaje",
+          "description": "Nivel de batería al que llegar. Con un cargador que no conoce el nivel, el porcentaje que añadir."
+        },
+        "ready_by": {
+          "name": "Listo a las",
+          "description": "Hora a la que el coche debe estar cargado. Octopus España acepta de 04:00 a 11:00, cada media hora."
+        }
+      }
+    },
+    "start_boost_charge": {
+      "name": "Cargar ahora",
+      "description": "Empieza a cargar en el momento, al precio normal de tu tarifa. Sin hora de fin ni porcentaje, sigue hasta el límite del coche.",
+      "fields": {
+        "device_id": {
+          "name": "Coche",
+          "description": "El coche o cargador."
+        },
+        "end_time": {
+          "name": "Hora de fin",
+          "description": "Cuándo parar. No se puede combinar con un porcentaje."
+        },
+        "percentage": {
+          "name": "Porcentaje",
+          "description": "Nivel de batería en el que parar. No se puede combinar con una hora de fin."
+        }
+      }
     }
   },
   "entity": {
@@ -133,6 +169,74 @@
       "ev_smart_charging": {
         "name": "Carga inteligente"
       }
+    },
+    "number": {
+      "ev_charge_target": {
+        "name": "Objetivo de carga"
+      },
+      "ev_charge_amount": {
+        "name": "Carga a añadir"
+      }
+    },
+    "select": {
+      "ev_ready_by": {
+        "name": "Listo a las"
+      }
+    },
+    "switch": {
+      "ev_smart_control": {
+        "name": "Permitir carga inteligente"
+      },
+      "ev_boost": {
+        "name": "Cargar ahora a precio normal"
+      }
+    }
+  },
+  "exceptions": {
+    "unconfirmed": {
+      "message": "Octopus no ha respondido, así que el cambio puede haber funcionado o no. Mira el estado dentro de un minuto antes de repetirlo."
+    },
+    "refused": {
+      "message": "Octopus ha rechazado el cambio: {reason}"
+    },
+    "not_sent": {
+      "message": "El cambio no se ha enviado: {reason}"
+    },
+    "car_not_ready": {
+      "message": "Octopus no ha terminado de dar de alta este coche."
+    },
+    "smart_control_paused": {
+      "message": "La carga inteligente está en pausa. Actívala primero."
+    },
+    "car_not_plugged_in": {
+      "message": "Octopus no ve el coche enchufado en casa."
+    },
+    "already_boosting": {
+      "message": "El coche ya está cargando."
+    },
+    "car_full": {
+      "message": "La batería ha llegado a su límite. Si el objetivo de carga es bajo, súbelo: también limita al coche."
+    },
+    "target_already_reached": {
+      "message": "La batería ya está en ese nivel."
+    },
+    "goal_not_supported": {
+      "message": "Octopus no permite cambiar la carga de este coche, o tiene días distintos que Home Assistant no puede conservar."
+    },
+    "boost_not_supported": {
+      "message": "Octopus no permite cargar este coche en el momento."
+    },
+    "target_not_allowed": {
+      "message": "Octopus acepta de {lowest}% a {highest}%, en pasos de {step}."
+    },
+    "time_not_allowed": {
+      "message": "Octopus acepta horas de {first} a {last}, cada media hora."
+    },
+    "end_time_not_allowed": {
+      "message": "La hora de fin debe ser al menos un minuto después de ahora y dentro de 14 días."
+    },
+    "car_not_found": {
+      "message": "Ese dispositivo no es un coche conectado a Octopus."
     }
   }
 }

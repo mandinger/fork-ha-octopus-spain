@@ -5,3 +5,47 @@ download_invoice:
       example: "A-12345678"
       selector:
         text:
+
+set_charge_preferences:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: octopus_spain_fork
+    percentage:
+      required: false
+      example: 80
+      selector:
+        number:
+          min: 10
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+    ready_by:
+      required: false
+      example: "07:30:00"
+      selector:
+        time:
+
+start_boost_charge:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: octopus_spain_fork
+    end_time:
+      required: false
+      example: "2027-01-15 18:30:00"
+      selector:
+        datetime:
+    percentage:
+      required: false
+      example: 90
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          unit_of_measurement: "%"

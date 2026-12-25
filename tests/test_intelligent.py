@@ -1,11 +1,13 @@
 """Tests for smart charging inside Home Assistant: coordinator, entities and setup."""
 
+import asyncio
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 import json
 from pathlib import Path
 
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, EntityCategory
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
@@ -16,7 +18,9 @@ from custom_components.octopus_spain_fork.lib import charging
 from custom_components.octopus_spain_fork.lib.octopus_spain_fork import (
     OctopusApiError,
     OctopusLoginError,
+    OctopusRefusedError,
     OctopusSpain,
+    OctopusUnconfirmedError,
     _empty_account_payload,
 )
 
@@ -43,6 +47,8 @@ class FakeOctopus:
         self.plan = PLAN
         self.sessions = SESSIONS
         self.calls = {"devices": 0, "plan": 0, "sessions": 0}
+        self.changes = []
+        self.refusal: Exception | None = None
 
     def _answer(self, name, value):
         self.calls[name] += 1
@@ -91,6 +97,17 @@ def octopus(monkeypatch, freezer, tmp_path, hass):
     async def sessions(_self, _account, _device_id):
         return fake._answer("sessions", fake.sessions)
 
+    def change(name):
+        async def send(_self, _device_id, *args, **kwargs):
+            await asyncio.sleep(0)
+            fake.changes.append((name, *args, *(item for item in kwargs.items() if item[1] is not None)))
+            if fake.refusal:
+                raise fake.refusal
+
+        return send
+
+    for name in ("set_charge_goal", "set_smart_control", "start_boost", "stop_boost"):
+        monkeypatch.setattr(OctopusSpain, name, change(name))
     for name, function in {
         "login": login,
         "accounts": accounts,
@@ -125,6 +142,13 @@ async def _after(hass, freezer, **delta) -> None:
     await hass.async_block_till_done()
 
 
+def _device(hass):
+    """Return the Home Assistant device of the car."""
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    return next(device for device in devices if (DOMAIN, BOOSTING.id) in device.identifiers)
+
+
 def _state(hass, key: str, domain: str = "sensor"):
     unique_id = f"{key}_{BOOSTING.id}_a_1234abcd"
     entity_id = er.async_get(hass).async_get_entity_id(domain, DOMAIN, unique_id)
@@ -156,10 +180,10 @@ async def test_sensors_of_a_planned_smart_charge(hass, entry):
 
 async def test_car_is_one_device_and_ids_end_with_the_account(hass, entry):
     await _setup(hass, entry)
-    device = dr.async_get(hass).async_get_device({(DOMAIN, BOOSTING.id)})
+    device = _device(hass)
     assert (device.name, device.manufacturer, device.model) == ("Example car", "Example", "EV One")
     entities = er.async_entries_for_device(er.async_get(hass), device.id)
-    assert len(entities) == 8
+    assert len(entities) == 12
     assert all(entity.unique_id.endswith("_a_1234abcd") for entity in entities)
 
 
@@ -315,7 +339,7 @@ async def test_deselecting_an_account_removes_every_kind_of_entity(hass, entry):
 
 async def test_only_a_car_that_is_gone_can_be_deleted(hass, entry, octopus, freezer):
     await _setup(hass, entry)
-    device = dr.async_get(hass).async_get_device({(DOMAIN, BOOSTING.id)})
+    device = _device(hass)
     assert not await async_remove_config_entry_device(hass, entry, device)
     octopus.devices = []
     await _after(hass, freezer, minutes=4)
@@ -336,3 +360,222 @@ async def test_unload_stops_the_slot_timer(hass, entry):
     coordinator = entry.runtime_data.intelligent
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert coordinator._cancel_slot_timer is None  # pylint: disable=protected-access
+
+
+# --- Controls ---------------------------------------------------------------
+
+GOAL = SMART.goal
+
+
+def _entity(hass, key: str, domain: str) -> str:
+    return _state(hass, key, domain).entity_id
+
+
+async def _set(hass, domain: str, service: str, key: str, **data) -> None:
+    await hass.services.async_call(domain, service, {"entity_id": _entity(hass, key, domain), **data}, blocking=True)
+    await hass.async_block_till_done()
+
+
+async def _act(hass, service: str, **data) -> None:
+    device = _device(hass)
+    await hass.services.async_call(DOMAIN, service, {"device_id": device.id, **data}, blocking=True)
+    await hass.async_block_till_done()
+
+
+async def test_controls_show_the_current_settings(hass, entry):
+    await _setup(hass, entry)
+    target = _state(hass, "ev_charge_target", "number")
+    assert (float(target.state), target.attributes["min"], target.attributes["max"], target.attributes["step"]) == (80, 10, 100, 1)
+    ready_by = _state(hass, "ev_ready_by", "select")
+    assert ready_by.state == "07:00"
+    assert (ready_by.attributes["options"][0], ready_by.attributes["options"][-1], len(ready_by.attributes["options"])) == ("04:00", "11:00", 15)
+    assert _state(hass, "ev_smart_control", "switch").state == "on"
+    assert _state(hass, "ev_boost", "switch").state == "off"
+
+
+async def test_controls_are_left_alone_by_commands_for_a_whole_room(hass, entry):
+    await _setup(hass, entry)
+    registry = er.async_get(hass)
+    controls = [item for item in registry.entities.values() if item.domain in ("number", "select", "switch")]
+    assert len(controls) == 4
+    # Home Assistant skips entities with a category when a room or device is the target.
+    assert {item.entity_category for item in controls} == {EntityCategory.CONFIG}
+
+
+@pytest.mark.parametrize(
+    ("changes", "missing"),
+    [
+        ({"capabilities": frozenset()}, {"ev_charge_target", "ev_ready_by", "ev_smart_control", "ev_boost"}),
+        ({"goal": None}, {"ev_charge_target", "ev_ready_by"}),
+        ({"limits": None}, {"ev_charge_target", "ev_ready_by"}),
+        ({"capabilities": SMART.capabilities - {charging.CAN_STOP_BOOST}}, {"ev_boost"}),
+    ],
+)
+async def test_only_the_controls_that_octopus_supports_exist(hass, entry, octopus, changes, missing):
+    octopus.devices = [replace(SMART, **changes)]
+    await _setup(hass, entry)
+    domains = {"ev_charge_target": "number", "ev_ready_by": "select", "ev_smart_control": "switch", "ev_boost": "switch"}
+    assert {key for key, domain in domains.items() if _state(hass, key, domain) is None} == missing
+
+
+async def test_a_charger_gets_a_percentage_to_add(hass, entry, octopus):
+    octopus.devices = [replace(SMART, goal=replace(GOAL, added=True, target=20.0))]
+    await _setup(hass, entry)
+    assert _state(hass, "ev_charge_target", "number") is None
+    assert float(_state(hass, "ev_charge_amount", "number").state) == 20
+
+
+async def test_target_keeps_the_time_and_shows_at_once(hass, entry, octopus, freezer):
+    await _setup(hass, entry)
+    await _set(hass, "number", "set_value", "ev_charge_target", value=90)
+    assert octopus.changes == [("set_charge_goal", replace(GOAL, target=90.0))]
+    # Octopus still returns the old value, but the control does not jump back.
+    assert float(_state(hass, "ev_charge_target", "number").state) == 90
+    await _after(hass, freezer, seconds=50)
+    assert float(_state(hass, "ev_charge_target", "number").state) == 90
+    # From here on Octopus agrees, and later changes made in the app show up.
+    octopus.devices = [replace(SMART, goal=replace(GOAL, target=90.0))]
+    await _after(hass, freezer, seconds=50)
+    octopus.devices = [replace(SMART, goal=replace(GOAL, target=60.0))]
+    await _after(hass, freezer, seconds=50)
+    assert float(_state(hass, "ev_charge_target", "number").state) == 60
+
+
+async def test_a_change_that_never_arrives_is_not_shown_for_ever(hass, entry, freezer):
+    await _setup(hass, entry)
+    await _set(hass, "number", "set_value", "ev_charge_target", value=90)
+    for _ in range(5):
+        await _after(hass, freezer, seconds=50)
+    assert float(_state(hass, "ev_charge_target", "number").state) == 80
+
+
+async def test_time_keeps_the_target(hass, entry, octopus):
+    await _setup(hass, entry)
+    await _set(hass, "select", "select_option", "ev_ready_by", option="09:30")
+    assert octopus.changes == [("set_charge_goal", replace(GOAL, ready_by=time(9, 30)))]
+    assert _state(hass, "ev_ready_by", "select").state == "09:30"
+
+
+async def test_two_changes_at_the_same_time_do_not_undo_each_other(hass, entry, octopus):
+    await _setup(hass, entry)
+    await asyncio.gather(
+        _set(hass, "number", "set_value", "ev_charge_target", value=90),
+        _set(hass, "select", "select_option", "ev_ready_by", option="09:30"),
+    )
+    assert octopus.changes[-1] == ("set_charge_goal", replace(GOAL, target=90.0, ready_by=time(9, 30)))
+
+
+async def test_both_in_one_step(hass, entry, octopus):
+    await _setup(hass, entry)
+    await _act(hass, "set_charge_preferences", percentage=70, ready_by="06:30:00")
+    assert octopus.changes == [("set_charge_goal", replace(GOAL, target=70.0, ready_by=time(6, 30)))]
+
+
+@pytest.mark.parametrize(
+    ("data", "key"),
+    [
+        ({"percentage": 5}, "target_not_allowed"),
+        ({"percentage": 80.5}, "target_not_allowed"),
+        ({"ready_by": "17:00:00"}, "time_not_allowed"),
+        ({"ready_by": "07:15:00"}, "time_not_allowed"),
+    ],
+)
+async def test_values_octopus_would_refuse_are_not_sent(hass, entry, octopus, data, key):
+    await _setup(hass, entry)
+    with pytest.raises(ServiceValidationError) as refused:
+        await _act(hass, "set_charge_preferences", **data)
+    assert refused.value.translation_key == key
+    assert not octopus.changes
+
+
+async def test_pause_and_resume(hass, entry, octopus, freezer):
+    await _setup(hass, entry)
+    await _set(hass, "switch", "turn_off", "ev_smart_control")
+    assert octopus.changes == [("set_smart_control", False)]
+    assert _state(hass, "ev_smart_control", "switch").state == "off"
+    assert _state(hass, "ev_status").state == "paused"
+    octopus.devices = [replace(SMART, suspended=True)]
+    await _after(hass, freezer, minutes=4)
+    await _set(hass, "switch", "turn_on", "ev_smart_control")
+    assert octopus.changes[-1] == ("set_smart_control", True)
+    assert _state(hass, "ev_smart_control", "switch").state == "on"
+
+
+async def test_charge_now_and_stop(hass, entry, octopus, freezer):
+    await _setup(hass, entry)
+    await _set(hass, "switch", "turn_on", "ev_boost")
+    assert octopus.changes == [("start_boost",)]
+    assert (_state(hass, "ev_boost", "switch").state, _state(hass, "ev_status").state) == ("on", "boosting")
+    octopus.devices = [BOOSTING]
+    await _after(hass, freezer, seconds=50)
+    await _set(hass, "switch", "turn_off", "ev_boost")
+    assert octopus.changes[-1] == ("stop_boost",)
+    assert _state(hass, "ev_boost", "switch").state == "off"
+    # Octopus goes straight back to a smart charge: the switch must not hide it.
+    octopus.devices = [SMART]
+    await _after(hass, freezer, seconds=50)
+    assert _state(hass, "ev_status").state == "scheduled"
+
+
+async def test_charge_now_until_a_level_or_a_time(hass, entry, octopus):
+    await hass.config.async_set_time_zone("Europe/Madrid")
+    await _setup(hass, entry)
+    await _act(hass, "start_boost_charge", percentage=90)
+    await _act(hass, "start_boost_charge", end_time="2026-01-16 18:30:00")
+    assert octopus.changes == [
+        ("start_boost", ("target", 90)),
+        ("start_boost", ("end_time", datetime(2026, 1, 16, 17, 30, tzinfo=timezone.utc))),
+    ]
+
+
+async def test_a_wrong_end_time_or_device_is_not_sent(hass, entry, octopus):
+    await _setup(hass, entry)
+    for moment in (NOW - timedelta(hours=1), NOW + timedelta(days=15)):
+        with pytest.raises(ServiceValidationError) as refused:
+            await _act(hass, "start_boost_charge", end_time=moment.isoformat())
+        assert refused.value.translation_key == "end_time_not_allowed"
+    with pytest.raises(ServiceValidationError) as refused:
+        await hass.services.async_call(DOMAIN, "start_boost_charge", {"device_id": "nope"}, blocking=True)
+    assert refused.value.translation_key == "car_not_found"
+    assert not octopus.changes
+
+
+@pytest.mark.parametrize(
+    ("refusal", "key"),
+    [
+        (OctopusRefusedError("no", {"KT-CT-4357"}, ["BC_DEVICE_NOT_AT_HOME"]), "car_not_plugged_in"),
+        (OctopusRefusedError("no", {"KT-CT-4357"}, ["BC_DEVICE_FULLY_CHARGED"]), "car_full"),
+        (OctopusRefusedError("Something new", {"KT-CT-1"}, ["BC_SOMETHING_NEW"]), "refused"),
+        (OctopusUnconfirmedError("no answer"), "unconfirmed"),
+        (OctopusLoginError("no login"), "not_sent"),
+    ],
+)
+async def test_a_failed_change_is_explained_and_not_shown_as_done(hass, entry, octopus, refusal, key):
+    await _setup(hass, entry)
+    octopus.refusal = refusal
+    with pytest.raises(HomeAssistantError) as failed:
+        await _set(hass, "switch", "turn_on", "ev_boost")
+    assert failed.value.translation_key == key
+    assert len(octopus.changes) == 1
+    assert _state(hass, "ev_boost", "switch").state == "off"
+
+
+async def test_refreshes_faster_for_a_few_minutes_after_a_change(hass, entry, octopus, freezer):
+    await _setup(hass, entry)
+    await _set(hass, "number", "set_value", "ev_charge_target", value=90)
+    before = octopus.calls["plan"]
+    for _ in range(3):
+        await _after(hass, freezer, seconds=50)
+    assert octopus.calls["plan"] - before == 3
+    await _after(hass, freezer, minutes=4)
+    before = octopus.calls["plan"]
+    for _ in range(3):
+        await _after(hass, freezer, seconds=50)
+    assert octopus.calls["plan"] - before <= 1
+
+
+async def test_actions_disappear_with_the_last_entry(hass, entry):
+    await _setup(hass, entry)
+    assert {"set_charge_preferences", "start_boost_charge"} <= hass.services.async_services()[DOMAIN].keys()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert not hass.services.async_services().get(DOMAIN)

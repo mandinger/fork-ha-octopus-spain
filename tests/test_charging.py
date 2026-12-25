@@ -1,15 +1,20 @@
 """Tests for the smart-charging models and rules (lib/charging.py)."""
 
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 import json
 from pathlib import Path
+import re
 
 import pytest
 
+from custom_components.octopus_spain_fork.coordinator import _REFUSALS
 from custom_components.octopus_spain_fork.intelligent import BINARY_SENSORS, SENSORS
 from custom_components.octopus_spain_fork.lib import charging
 from custom_components.octopus_spain_fork.lib.charging import ChargeSlot
+from custom_components.octopus_spain_fork.number import NUMBERS
+from custom_components.octopus_spain_fork.select import SELECTS
+from custom_components.octopus_spain_fork.switch import SWITCHES
 
 FIXTURES = Path(__file__).parent / "fixtures" / "intelligent"
 CAR = json.loads((FIXTURES / "car_boosting.json").read_text(encoding="utf-8"))
@@ -45,6 +50,67 @@ def test_parse_devices_survives_missing_readings_and_name():
     status = {"currentState": "SMART_CONTROL_NOT_AVAILABLE", "stateOfCharge": None, "activePower": None}
     car = charging.parse_devices([{**raw, "name": None, "status": status}])[0]
     assert (car.name, car.battery, car.power, car.suspended) == ("Example EV One", None, None, False)
+
+
+def _with(**changes):
+    """Return the car after changing parts of the raw answer."""
+    return charging.parse_devices([{**CAR["devices"]["data"]["devices"][0], **changes}])[0]
+
+
+def _preferences(**changes):
+    return {**CAR["devices"]["data"]["devices"][0]["preferences"], **changes}
+
+
+def test_parse_devices_reads_the_goal_and_what_octopus_accepts():
+    car = _car()
+    assert car.goal == charging.ChargeGoal(80.0, time(7, 0), None, added=False)
+    assert (car.limits.lowest, car.limits.highest, car.limits.step) == (10.0, 100.0, 1.0)
+    assert (car.limits.times[0], car.limits.times[1], car.limits.times[-1]) == (time(4), time(4, 30), time(11))
+    assert {charging.CAN_SET_GOAL, charging.CAN_PAUSE, charging.CAN_START_BOOST, charging.CAN_STOP_BOOST} < car.capabilities
+
+
+def test_goal_of_a_charger_is_a_percentage_to_add():
+    assert _with(preferences=_preferences(targetType="RELATIVE_STATE_OF_CHARGE")).goal.added is True
+
+
+def test_a_goal_that_writing_would_damage_is_not_offered():
+    rows = _preferences()["schedules"]
+    different_day = [{**rows[0], "max": 50.0}, *rows[1:]]
+    for changes in (
+        {"schedules": different_day},
+        {"schedules": rows[:6]},
+        {"schedules": [*rows[:6], rows[0]]},
+        {"schedules": None},
+        {"mode": "HEAT"},
+        {"targetType": "ABSOLUTE_TEMPERATURE"},
+    ):
+        assert _with(preferences=_preferences(**changes)).goal is None, changes
+    assert _with(preferences=None).goal is None
+
+
+def test_limits_are_never_guessed():
+    setting = CAR["devices"]["data"]["devices"][0]["preferenceSetting"]["scheduleSettings"][0]
+    assert _with(preferenceSetting=None).limits is None
+    assert _with(preferenceSetting={"scheduleSettings": [setting, setting]}).limits is None
+    for name in ("timeFrom", "timeTo", "timeStep", "min", "max", "step"):
+        assert _with(preferenceSetting={"scheduleSettings": [{**setting, name: None}]}).limits is None, name
+
+
+def test_controls_of_other_apps_are_not_offered():
+    third_party = [{"__typename": charging.CAN_PAUSE, "capabilitySupport": {"supportType": "THIRD_PARTY_SERVICE"}}]
+    assert _with(capabilities=third_party).capabilities == frozenset()
+    assert _with(capabilities=None).capabilities == frozenset()
+
+
+def test_goal_input_sends_the_same_seven_days():
+    goal = charging.ChargeGoal(85.0, time(9, 30), None, added=False)
+    change = charging.goal_input("car", goal)
+    assert (change["deviceId"], change["mode"], change["unit"]) == ("car", "CHARGE", "PERCENTAGE")
+    assert [row.pop("dayOfWeek")[:3] for row in change["schedules"]] == ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+    # Octopus refuses an empty minimum, so it is left out. Whole numbers go without decimals.
+    assert all(row == {"time": "09:30", "max": 85} and isinstance(row["max"], int) for row in change["schedules"])
+    kept = charging.goal_input("car", replace(goal, minimum=20.0, target=82.5))["schedules"][0]
+    assert (kept["min"], kept["max"]) == (20, "82.5")
 
 
 def test_parse_slots_orders_them_and_drops_unreadable_ones():
@@ -174,6 +240,25 @@ def test_status_of_other_states():
 def test_every_entity_and_status_has_a_name(name):
     path = Path(__file__).parents[1] / "custom_components" / "octopus_spain_fork" / name
     names = json.loads(path.read_text(encoding="utf-8"))["entity"]
-    assert set(names["sensor"]) == {item.key for item in SENSORS}
-    assert set(names["binary_sensor"]) == {item.key for item in BINARY_SENSORS}
+    entities = {
+        "binary_sensor": BINARY_SENSORS,
+        "number": NUMBERS,
+        "select": SELECTS,
+        "sensor": SENSORS,
+        "switch": SWITCHES,
+    }
+    assert {kind: set(texts) for kind, texts in names.items()} == {
+        kind: {item.key for item in items} for kind, items in entities.items()
+    }
     assert set(names["sensor"]["ev_status"]["state"]) == set(charging.STATUSES)
+
+
+@pytest.mark.parametrize("name", ["strings.json", "translations/en.json", "translations/es.json"])
+def test_every_error_and_action_has_a_text(name):
+    folder = Path(__file__).parents[1] / "custom_components" / "octopus_spain_fork"
+    texts = json.loads((folder / name).read_text(encoding="utf-8"))
+    code = "".join((folder / module).read_text(encoding="utf-8") for module in ("coordinator.py", "actions.py"))
+    used = set(re.findall(r'translation_key="(\w+)"', code)) | set(_REFUSALS.values()) | {"refused"}
+    assert set(texts["exceptions"]) == used
+    services = set(re.findall(r"^(\w+):", (folder / "services.yaml").read_text(encoding="utf-8"), re.MULTILINE))
+    assert set(texts["services"]) == services

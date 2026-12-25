@@ -1,22 +1,27 @@
 from __future__ import annotations
 
+import asyncio
 import logging
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from collections.abc import Awaitable, Callable, Iterable
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    AFTER_CHANGE_DURATION,
+    AFTER_CHANGE_UPDATE_INTERVAL,
     CAR_UPDATE_INTERVAL,
     CHARGING_SESSIONS_INTERVAL,
     CHARGING_SESSIONS_SETTLE,
     CONSUMPTION_IMPORT_DELAY_DAYS,
+    DOMAIN,
     LOGIN_RETRY,
     NO_CAR_UPDATE_INTERVAL,
     PLAN_MAX_AGE,
@@ -24,13 +29,21 @@ from .const import (
 )
 from .invoice_pdf import InvoicePdfManager
 from .lib.charging import (
+    STATE_BOOSTING,
+    STATE_READY,
     STATUS_BY_STATE,
     ChargeSession,
     ChargeSlot,
     ChargingDevice,
     last_finished,
 )
-from .lib.octopus_spain_fork import OctopusApiError, OctopusLoginError, OctopusSpain
+from .lib.octopus_spain_fork import (
+    OctopusApiError,
+    OctopusLoginError,
+    OctopusRefusedError,
+    OctopusSpain,
+    OctopusUnconfirmedError,
+)
 
 _LOGGER = logging.getLogger(__name__)
 PDF_REFRESH_BUFFER = timedelta(minutes=5)
@@ -361,6 +374,27 @@ class _Remembered:
     state_changed_at: datetime | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class _Change:
+    """A change that Octopus accepted but a refresh has not shown yet."""
+
+    apply: Callable[[ChargingDevice], ChargingDevice]
+    until: datetime
+
+
+# Why Octopus refuses a boost, and the message that explains it.
+_REFUSALS = {
+    "BC_DEVICE_NOT_YET_LIVE": "car_not_ready",
+    "BC_DEVICE_RETIRED": "car_not_ready",
+    "BC_DEVICE_SUSPENDED": "smart_control_paused",
+    "BC_DEVICE_DISCONNECTED": "car_not_plugged_in",
+    "BC_DEVICE_NOT_AT_HOME": "car_not_plugged_in",
+    "BC_BOOST_CHARGE_IN_PROGRESS": "already_boosting",
+    "BC_DEVICE_FULLY_CHARGED": "car_full",
+    "BC_TARGET_SOC_NOT_ABOVE_CURRENT": "target_already_reached",
+}
+
+
 class OctopusIntelligentCoordinator(DataUpdateCoordinator[dict[str, CarData]]):
     """Smart charging (Intelligent Octopus Go) data, by device id.
 
@@ -388,6 +422,10 @@ class OctopusIntelligentCoordinator(DataUpdateCoordinator[dict[str, CarData]]):
         self._remembered: dict[str, _Remembered] = {}
         self._unknown_states: set[str] = set()
         self._cancel_slot_timer: CALLBACK_TYPE | None = None
+        self._changes: dict[tuple[str, str], _Change] = {}
+        self._changed_at: datetime | None = None
+        # One change at a time, so that each one starts from the result of the last.
+        self._write_lock = asyncio.Lock()
 
     async def _async_update_data(self) -> dict[str, CarData]:
         data: dict[str, CarData] = {}
@@ -400,7 +438,10 @@ class OctopusIntelligentCoordinator(DataUpdateCoordinator[dict[str, CarData]]):
         except OctopusApiError as err:
             raise UpdateFailed(str(err)) from err
         # Once a car has been seen, keep looking for it even if an answer omits it.
-        self.update_interval = CAR_UPDATE_INTERVAL if self._remembered else NO_CAR_UPDATE_INTERVAL
+        if self._changed_at and dt_util.utcnow() - self._changed_at < AFTER_CHANGE_DURATION:
+            self.update_interval = AFTER_CHANGE_UPDATE_INTERVAL
+        else:
+            self.update_interval = CAR_UPDATE_INTERVAL if self._remembered else NO_CAR_UPDATE_INTERVAL
         self._schedule_slot_timer(data)
         return data
 
@@ -435,7 +476,131 @@ class OctopusIntelligentCoordinator(DataUpdateCoordinator[dict[str, CarData]]):
                 _LOGGER.debug("Could not read the charging sessions: %s", err)
 
         last_charge = last_finished(memory.sessions, memory.slots, now)
-        return CarData(account, device, memory.slots, last_charge)
+        return CarData(account, self._with_changes(device), memory.slots, last_charge)
+
+    def _with_changes(self, device: ChargingDevice) -> ChargingDevice:
+        """Show accepted changes until a refresh confirms them, or for a few minutes.
+
+        Without this, a control would jump back to its old value until Octopus
+        returns the new one.
+        """
+        now = dt_util.utcnow()
+        for key, change in list(self._changes.items()):
+            if key[0] != device.id:
+                continue
+            changed = change.apply(device)
+            if changed == device or now >= change.until:
+                del self._changes[key]
+            else:
+                device = changed
+        return device
+
+    async def _async_change(
+        self,
+        device_id: str,
+        kind: str,
+        request: Awaitable[None],
+        apply: Callable[[ChargingDevice], ChargingDevice],
+    ) -> None:
+        """Send a change, show it at once and refresh to see what it did."""
+        self._changed_at = now = dt_util.utcnow()
+        try:
+            await request
+        except OctopusUnconfirmedError as err:
+            await self.async_request_refresh()
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="unconfirmed") from err
+        except OctopusRefusedError as err:
+            reason = next((_REFUSALS[item] for item in err.reasons if item in _REFUSALS), "refused")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key=reason,
+                translation_placeholders={"reason": str(err)},
+            ) from err
+        except OctopusApiError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="not_sent",
+                translation_placeholders={"reason": str(err)},
+            ) from err
+        self._changes[device_id, kind] = _Change(apply, now + AFTER_CHANGE_DURATION)
+        car = self.data[device_id]
+        self.data[device_id] = replace(car, device=apply(car.device))
+        self.async_update_listeners()
+
+    async def async_set_goal(
+        self, device_id: str, *, target: float | None = None, ready_by: time | None = None
+    ) -> None:
+        """Change the target, the ready-by time or both, keeping the rest."""
+        async with self._write_lock:
+            device = self.data[device_id].device
+            goal, limits = device.goal, device.limits
+            if goal is None or limits is None:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="goal_not_supported")
+            if target is not None:
+                if not limits.lowest <= target <= limits.highest or (target - limits.lowest) % limits.step:
+                    raise ServiceValidationError(
+                        translation_domain=DOMAIN,
+                        translation_key="target_not_allowed",
+                        translation_placeholders={
+                            "lowest": f"{limits.lowest:g}",
+                            "highest": f"{limits.highest:g}",
+                            "step": f"{limits.step:g}",
+                        },
+                    )
+                goal = replace(goal, target=target)
+            if ready_by is not None:
+                if ready_by not in limits.times:
+                    raise ServiceValidationError(
+                        translation_domain=DOMAIN,
+                        translation_key="time_not_allowed",
+                        translation_placeholders={
+                            "first": f"{limits.times[0]:%H:%M}",
+                            "last": f"{limits.times[-1]:%H:%M}",
+                        },
+                    )
+                goal = replace(goal, ready_by=ready_by)
+            await self._async_change(
+                device_id,
+                "goal",
+                self._api.set_charge_goal(device_id, goal),
+                lambda item, goal=goal: replace(item, goal=goal),
+            )
+        await self.async_request_refresh()
+
+    async def async_set_smart_control(self, device_id: str, enabled: bool) -> None:
+        """Pause or resume smart charging."""
+        async with self._write_lock:
+            await self._async_change(
+                device_id,
+                "smart_control",
+                self._api.set_smart_control(device_id, enabled),
+                lambda item: replace(item, suspended=not enabled),
+            )
+        await self.async_request_refresh()
+
+    async def async_start_boost(
+        self, device_id: str, *, end_time: datetime | None = None, target: int | None = None
+    ) -> None:
+        """Charge now at the normal price, until a time, a battery level or the car's limit."""
+        async with self._write_lock:
+            await self._async_change(
+                device_id,
+                "boost",
+                self._api.start_boost(device_id, end_time=end_time, target=target),
+                lambda item: replace(item, state=STATE_BOOSTING),
+            )
+        await self.async_request_refresh()
+
+    async def async_stop_boost(self, device_id: str) -> None:
+        """Stop charging now and go back to the smart schedule."""
+        async with self._write_lock:
+            await self._async_change(
+                device_id,
+                "boost",
+                self._api.stop_boost(device_id),
+                lambda item: replace(item, state=STATE_READY) if item.state == STATE_BOOSTING else item,
+            )
+        await self.async_request_refresh()
 
     @callback
     def _schedule_slot_timer(self, data: dict[str, CarData]) -> None:
