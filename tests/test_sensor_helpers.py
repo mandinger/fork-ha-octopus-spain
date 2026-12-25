@@ -270,6 +270,19 @@ def test_last_day_prefers_the_daily_totals(hourly, last_day, expected):
     assert (sensor.native_value, sensor.extra_state_attributes.get("Fecha")) == expected
 
 
-def test_account_device_is_named_after_number_and_address():
-    assert _account_device("A-1234", {"address": "Calle Falsa 1,\n 28001  Madrid"})["name"] == "A-1234 · Calle Falsa 1, 28001 Madrid"
+@pytest.mark.parametrize(
+    ("address", "short"),
+    [
+        ("CL Mayor, 5, PS. Bajo PTA. 1, 28001, Madrid, Madrid", "CL Mayor, 5"),
+        ("Calle  Falsa 1,\n 28001 Madrid", "Calle Falsa 1"),
+        ("CL 8 de Marzo, 12, 28001", "CL 8 de Marzo, 12"),
+        ("Camino Real, s/n, Madrid", "Camino Real, s/n"),
+        ("Partida Sur, Polop", "Partida Sur"),
+    ],
+)
+def test_account_device_is_named_after_number_and_street(address, short):
+    assert _account_device("A-1234", {"address": address})["name"] == f"A-1234 · {short}"
+
+
+def test_account_device_without_an_address():
     assert _account_device("A-1234", {"address": None})["name"] == _account_device("A-1234", None)["name"] == "A-1234"

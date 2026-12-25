@@ -1,4 +1,5 @@
 import logging
+import re
 from inspect import isawaitable
 from datetime import datetime, date, time, timedelta
 from decimal import Decimal, InvalidOperation
@@ -206,9 +207,18 @@ def _remove_deselected_account_entities(
             devices.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
 
 
+def _street_and_number(address: str | None) -> str:
+    """Shorten "CL Mayor, 5, PS. 1, 28001, Madrid" to "CL Mayor, 5"."""
+    parts = [" ".join(part.split()) for part in (address or "").split(",")]
+    # The number may come after a comma. Five digits are a postcode.
+    if len(parts) > 1 and re.match(r"(\d{1,4}(?!\d)|s/?n\b)", parts[1], re.IGNORECASE):
+        return ", ".join(parts[:2])
+    return parts[0]
+
+
 def _account_device(account: str, contract: Mapping[str, Any] | None) -> DeviceInfo:
-    """Return the device that groups an account's entities, named after its number and address."""
-    address = " ".join(((contract or {}).get("address") or "").split())
+    """Return the device that groups an account's entities, named after its number and street."""
+    address = _street_and_number((contract or {}).get("address"))
     return DeviceInfo(
         identifiers={(DOMAIN, account)},
         name=f"{account} · {address}" if address else account,

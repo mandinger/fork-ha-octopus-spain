@@ -2,7 +2,7 @@
 
 Referencia completa de todo lo que expone la integración. La actualización de datos se realiza cada **2 horas** contra la API GraphQL de Octopus Energy España (Kraken). La autenticación puede ser por **API key** (recomendado) o email/contraseña; ver [README](../README.md#configuración).
 
-Cada cuenta es un dispositivo en Home Assistant, con el número de cuenta y la dirección como nombre, y agrupa todas sus entidades. Home Assistant muestra ese nombre delante del de cada entidad; si prefieres uno más corto, renombra el dispositivo. Los `entity_id` incluyen el número de cuenta, p. ej. `sensor.tarifa_a_12345678`, y nunca la dirección.
+Cada cuenta es un dispositivo en Home Assistant, con el número de cuenta, la calle y el número como nombre, y agrupa todas sus entidades. Home Assistant muestra ese nombre delante del de cada entidad; si prefieres uno más corto, renombra el dispositivo. Los `entity_id` incluyen el número de cuenta, p. ej. `sensor.tarifa_a_12345678`, y nunca la dirección.
 
 ## Saldos
 
