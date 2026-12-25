@@ -192,6 +192,28 @@ async def test_car_is_one_device_and_ids_end_with_the_account(hass, entry):
     assert all(entity.unique_id.endswith("_a_1234abcd") for entity in entities)
 
 
+async def test_account_entities_are_grouped_until_the_account_is_deselected(hass, entry):
+    registry, devices = er.async_get(hass), dr.async_get(hass)
+
+    def account_device(account):
+        found = dr.async_entries_for_config_entry(devices, entry.entry_id)
+        return next((device for device in found if (DOMAIN, account) in device.identifiers), None)
+
+    await _setup(hass, entry)
+    device = account_device(ACCOUNT)
+    ours = [item for item in er.async_entries_for_config_entry(registry, entry.entry_id) if BOOSTING.id not in item.unique_id]
+    assert ours and all(item.device_id == device.id for item in ours)
+    # Ids keep the form they had before there was a device.
+    assert "sensor.factura_a_1234abcd_emitida" in {item.entity_id for item in ours}
+    assert all(ACCOUNT not in item.original_name for item in ours)
+    assert not await async_remove_config_entry_device(hass, entry, device)
+
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_ACCOUNTS: ["A-9999FFFF"]})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert account_device(ACCOUNT) is None and account_device("A-9999FFFF")
+
+
 async def test_boost_is_not_a_smart_charge(hass, entry, octopus):
     octopus.devices = [BOOSTING]
     octopus.plan = (charging.ChargeSlot(NOW - timedelta(hours=1), NOW + timedelta(hours=2), "BOOST", 9.0),)

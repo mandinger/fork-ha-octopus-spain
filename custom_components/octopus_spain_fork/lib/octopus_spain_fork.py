@@ -1034,6 +1034,7 @@ class OctopusSpain:
             query getSupplyPoints($account: String!) {
               account(accountNumber: $account) {
                 properties {
+                  address
                   electricitySupplyPoints {
                     cups
                     status
@@ -1098,11 +1099,13 @@ class OctopusSpain:
 
         properties = account_data.get("properties") or []
         supply_point = None
+        address = None
         for prop in properties:
             points = (prop or {}).get("electricitySupplyPoints") or []
             points = [point for point in points if isinstance(point, dict)]
             if points:
                 supply_point = points[0]
+                address = prop.get("address")
                 if len(points) > 1 or len(properties) > 1:
                     _LOGGER.debug(
                         "Account %s has multiple properties/supply points; using the first one",
@@ -1134,6 +1137,7 @@ class OctopusSpain:
                 return None
 
         return {
+            "address": address,
             "cups": supply_point.get("cups"),
             "status": supply_point.get("status"),
             "self_consumption": supply_point.get("selfConsumption"),

@@ -18,7 +18,6 @@ Lista priorizada de mejoras identificadas al revisar el código y la superficie 
 - **Simplificar `_InvoiceRefreshMixin`**: los temporizadores que refrescan la URL firmada 5 min antes de caducar pierden relevancia ahora que el PDF se guarda localmente; se pueden retirar o reducir.
 - **Dividir `sensor.py`** (~2000 líneas): separar en `entity.py` / `statistics.py` / `sensor.py`.
 - **Eliminar `lib/graphql_helpers/generated.py`**: codegen no usado por el runtime.
-- **`DeviceInfo` por cuenta**: agrupar las entidades de cada cuenta bajo un dispositivo en el registro de HA.
 - **Almacenamiento privado de PDFs**: opción para guardar en `config/media` (autenticado, accesible vía Media Browser) en lugar de `config/www` (sin autenticación), u opción de ruta configurable.
 - **Arreglar los `timedelta` "chapuzas"** señalados en el comentario de `lib/octopus_spain_fork.py` (ventanas de fechas de la query de facturación).
 - ~~**Tests**~~ ✅ Hecho (2026-07-07): carpeta `tests/` con pytest (paginación, `OctopusApiError`, regresiones issue #29 y KT-CT-3949, helpers de sensores) + workflows de CI (tests/ruff/pylint) y `pyproject.toml` con uv. Pendiente: fixtures de payloads reales adicionales y tests de entidades con `pytest-homeassistant-custom-component`.

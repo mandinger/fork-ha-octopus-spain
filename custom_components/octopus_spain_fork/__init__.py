@@ -126,9 +126,10 @@ async def async_unload_entry(
 async def async_remove_config_entry_device(
     hass: HomeAssistant, config_entry: OctopusSpainConfigEntry, device_entry: DeviceEntry
 ) -> bool:
-    """Let the user delete a car that Octopus no longer returns."""
-    cars = config_entry.runtime_data.intelligent.data
-    return not any(domain == DOMAIN and car in cars for domain, car in device_entry.identifiers)
+    """Let the user delete a car or an account that Octopus no longer returns."""
+    data = config_entry.runtime_data
+    known = {*data.intelligent.data, *(data.coordinator.data or {})}
+    return not any(domain == DOMAIN and item in known for domain, item in device_entry.identifiers)
 
 
 async def _async_update_options(

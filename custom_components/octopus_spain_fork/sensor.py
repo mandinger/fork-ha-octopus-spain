@@ -26,7 +26,8 @@ from homeassistant.helpers.event import (
     async_track_time_change,
 )
 from tariff_td import Tariff20TD
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -199,6 +200,39 @@ def _remove_deselected_account_entities(
                 entity_entry.unique_id,
                 account,
             )
+    devices = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
+        if any(domain == DOMAIN and item in deselected for domain, item in device.identifiers):
+            devices.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
+
+
+def _account_device(account: str, contract: Mapping[str, Any] | None) -> DeviceInfo:
+    """Return the device that groups an account's entities, named after its number and address."""
+    address = " ".join(((contract or {}).get("address") or "").split())
+    return DeviceInfo(
+        identifiers={(DOMAIN, account)},
+        name=f"{account} · {address}" if address else account,
+        manufacturer="Octopus Energy",
+        entry_type=DeviceEntryType.SERVICE,
+    )
+
+
+def _group_in_device(
+    sensors: list[SensorEntity], account: str, contract: Mapping[str, Any] | None
+) -> None:
+    """Put an account's sensors in its device.
+
+    Home Assistant shows the device's name before theirs, so theirs no longer need the
+    account. Entity ids are set to what they always were: otherwise new ones would
+    contain the device's name, and with it the address.
+    """
+    device = _account_device(account, contract)
+    for sensor in sensors:
+        name = sensor._attr_name
+        sensor.entity_id = f"sensor.{slugify(name)}"
+        sensor._attr_name = name.replace(f" ({account})", "")
+        sensor._attr_has_entity_name = True
+        sensor._attr_device_info = device
 
 
 def _coerce_date(raw: Any) -> date | None:
@@ -251,7 +285,10 @@ async def async_setup_entry(
     # later via Options), keeping only the accounts that survived filtering.
     _remove_deselected_account_entities(hass, entry, coordinator.all_accounts, accounts)
     single_account = len(accounts) == 1
+    # The holiday calendar loads its modules on first use, which must not block the event loop.
+    await hass.async_add_executor_job(lambda: Tariff20TD(p1=0, p2=0, p3=0))
     for account in accounts:
+        first_of_account = len(sensors)
         # Wallets
         sensors.append(
             OctopusWallet(account, "solar_wallet", "Solar Wallet", coordinator, single_account)
@@ -375,6 +412,7 @@ async def async_setup_entry(
         # Billing cycle and payment forecast
         sensors.extend(_billing_sensors(account, coordinator))
         sensors.extend(_insight_sensors(account, coordinator, account_data.get("contract")))
+        _group_in_device(sensors[first_of_account:], account, account_data.get("contract"))
     async_add_entities(sensors)
     async_setup_car_entities(entry, async_add_entities, CAR_SENSORS, CarSensor)
 
@@ -1324,7 +1362,7 @@ class OctopusCurrentPrice(CoordinatorEntity[OctopusCoordinator], SensorEntity):
 
 
 class OctopusLastDayConsumption(CoordinatorEntity[OctopusCoordinator], SensorEntity):
-    """Consumption (kWh) of the last day available in the seeded hourly data."""
+    """Consumption (kWh) of the last day with data."""
 
     def __init__(self, account: str, coordinator: OctopusCoordinator) -> None:
         super().__init__(coordinator=coordinator)
@@ -1352,8 +1390,14 @@ class OctopusLastDayConsumption(CoordinatorEntity[OctopusCoordinator], SensorEnt
         self.async_write_ha_state()
 
     def _update_value(self) -> None:
-        rows = (self.coordinator.data.get(self._account) or {}).get("hourly_consumption")
-        result = _last_day_consumption(rows)
+        account_data = self.coordinator.data.get(self._account) or {}
+        result = _last_day_consumption(account_data.get("hourly_consumption"))
+        # The hourly rows cover two days in UTC: they can miss the day's first hours, or
+        # be empty when Octopus publishes late. Prefer the daily totals if they are as recent.
+        if usage := account_data.get("month_usage"):
+            day = date.fromisoformat(usage["last_day"])
+            if result is None or day >= result[1]:
+                result = round(sum(usage["latest"]), 3), day
         if result is None:
             self._state = None
             self._attrs = {}

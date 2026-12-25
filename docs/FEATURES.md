@@ -2,7 +2,7 @@
 
 Referencia completa de todo lo que expone la integración. La actualización de datos se realiza cada **2 horas** contra la API GraphQL de Octopus Energy España (Kraken). La autenticación puede ser por **API key** (recomendado) o email/contraseña; ver [README](../README.md#configuración).
 
-Todos los nombres de entidad se sufijan con la cuenta entre paréntesis, p. ej. `Tarifa (A-12345678)`, y los `entity_id` incluyen el slug de la cuenta.
+Cada cuenta es un dispositivo en Home Assistant, con el número de cuenta y la dirección como nombre, y agrupa todas sus entidades. Home Assistant muestra ese nombre delante del de cada entidad; si prefieres uno más corto, renombra el dispositivo. Los `entity_id` incluyen el número de cuenta, p. ej. `sensor.tarifa_a_12345678`, y nunca la dirección.
 
 ## Saldos
 
@@ -132,7 +132,7 @@ La integración no ofrece consumo en tiempo real: importa retroactivamente los d
 
 ## Consumo del último día
 
-`sensor.octopus_last_day_consumption_<cuenta>` ("Consumo Último Día"): total en kWh del último día con datos horarios disponibles, con el atributo `Fecha`. Útil para tarjetas y automatizaciones sin pasar por estadísticas.
+`sensor.octopus_last_day_consumption_<cuenta>` ("Consumo Último Día"): total en kWh del último día con datos, con el atributo `Fecha`. Útil para tarjetas y automatizaciones sin pasar por estadísticas.
 
 ## Coche eléctrico (Intelligent Octopus Go)
 

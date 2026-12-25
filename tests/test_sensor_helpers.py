@@ -9,6 +9,8 @@ import pytest
 
 from custom_components.octopus_spain_fork.sensor import (
     OctopusConsumptionStatisticsImporter,
+    OctopusLastDayConsumption,
+    _account_device,
     _account_for_unique_id,
     _last_day_consumption,
     _tariff_period_prices,
@@ -247,3 +249,27 @@ async def test_daily_rows_of_the_three_periods_cause_no_mismatch_warning(madrid_
     )
 
     assert "mismatch" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("hourly", "last_day", "expected"),
+    [
+        ([], "2026-06-05", (7.5, "2026-06-05")),
+        # The hourly rows of the same day miss its first hours.
+        ([_row(5, 10, "2.0")], "2026-06-05", (7.5, "2026-06-05")),
+        ([_row(6, 10, "2.0")], "2026-06-05", (2.0, "2026-06-06")),
+        ([_row(6, 10, "2.0")], None, (2.0, "2026-06-06")),
+        ([], None, (None, None)),
+    ],
+)
+def test_last_day_prefers_the_daily_totals(hourly, last_day, expected):
+    usage = {"last_day": last_day, "latest": (1.5, 2.0, 4.0)} if last_day else None
+    data = {"A-1234": {"hourly_consumption": hourly, "month_usage": usage}}
+    sensor = OctopusLastDayConsumption("A-1234", SimpleNamespace(data=data))
+    sensor._update_value()
+    assert (sensor.native_value, sensor.extra_state_attributes.get("Fecha")) == expected
+
+
+def test_account_device_is_named_after_number_and_address():
+    assert _account_device("A-1234", {"address": "Calle Falsa 1,\n 28001  Madrid"})["name"] == "A-1234 · Calle Falsa 1, 28001 Madrid"
+    assert _account_device("A-1234", {"address": None})["name"] == _account_device("A-1234", None)["name"] == "A-1234"
