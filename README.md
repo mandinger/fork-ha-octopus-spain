@@ -80,7 +80,7 @@ Además del sensor agregado "Última Factura Octopus", el componente expone sens
 - sensor.factura_pdf: Estado del PDF (atributos url remota y copia local)
 - sensor.factura_id: Identificador de la factura
 
-Nota: Si tienes varias cuentas en Octopus, los nombres visibles de las entidades incluirán el identificador de la cuenta entre paréntesis, p. ej. "Factura (mi_cuenta): Total neto".
+Nota: las entidades de cada cuenta se agrupan en un dispositivo con el número de cuenta, la calle y el número. Los `entity_id` incluyen el número de cuenta, p. ej. `sensor.factura_a_12345678_total_neto`.
 
 Para ver una tarjeta de ejemplo con estos sensores, consulta el panel de muestra en [ha/dashboard.yml](ha/dashboard.yml).
 
@@ -158,9 +158,11 @@ cuando se produzca un cambio en el atributo "Emitida" de última fáctura.
 
 Ejemplo de panel (dashboard):
 
-Puedes encontrar un panel de ejemplo listo para usar en [ha/dashboard.yml](ha/dashboard.yml). Copia su contenido en tu dashboard (modo YAML) o adáptalo a tus necesidades.
+Puedes encontrar un panel de ejemplo en [ha/dashboard.yml](ha/dashboard.yml), con cuatro pestañas: Resumen, Facturas, Contrato y Coche. Solo usa tarjetas incluidas en Home Assistant. Sustituye el número de cuenta y el nombre del coche como explica el propio archivo, y pégalo en tu panel (*Editar → Editor de configuración en bruto*).
 
-![card.png](img/dashboard.png)
+![Panel de ejemplo: resumen](img/dashboard.png)
+
+![Panel de ejemplo: coche](img/dashboard-coche.png)
 
 ## Licencia
 
