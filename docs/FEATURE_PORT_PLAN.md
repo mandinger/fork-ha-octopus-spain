@@ -4,13 +4,11 @@ What this fork can take over from the UK `HomeAssistant-OctopusEnergy` integrati
 **Intelligent Octopus Go** (smart EV charging). First written in July 2026 without an enrolled account;
 the EV part was rewritten on 2026-12-25 against the current API.
 
-**Status:** a real enrolled account is now available. The live schema and Octopus's public pages have
-been checked. Nothing has been read from the account yet, so Phase 0 comes first and no EV code is
-written before it.
+**Status:** Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
+data and every planned control. Still to see: the car unplugged, a smart charge planned, and a smart
+charge running. Nothing has been changed on the account.
 
-How sure we are is marked where it matters:
-- **Schema**: seen in the live schema on 2026-12-25 (the copy in `docs/InstrospectionQuery.json`).
-- **Reported**: another project saw it on a real account. Confirm it before relying on it.
+"Reported" marks something another project saw on a real account that we have not confirmed ourselves.
 
 ## How Intelligent Go works in Spain
 
@@ -23,13 +21,17 @@ From [Octopus's FAQ](https://octopusenergy.es/intelligent-octopus-go) and
 - "Cargar ahora" (a boost charge) is billed at the normal home price.
 - The customer sets a target percentage and a ready-by time between 04:00 and 11:00. Octopus picks the hours.
 - One car per home, and no other service should be controlling the car or charger.
-- The price is unclear: the FAQ says 0.068 €/kWh, while the product page also lists 0.07 €/kWh from
-  12:00 to 17:00 and 0.13 €/kWh for the rest of the day.
+- The price depends on the hour: **0.068 €/kWh from 12:00 to 17:00** (the solar hours) and **0.13 €/kWh
+  the rest of the day**, confirmed by a customer's contract. No public page says whether taxes are
+  included. The site lists home prices with taxes, so these probably include them too.
 
 What that means here:
 - "Smart charging now" is **not** a cheap-rate signal for the house, unlike in the UK. Names and docs must not suggest it is.
 - Anything that starts a boost must say that it costs the normal price.
 - "Setting the schedule" means setting the target and the ready-by time.
+- Almost all of the saving is in the solar hours. The car must be plugged in at home then, and still need charge.
+- Prices must be compared on the same tax basis. The API gives home prices both ways (`variableTerm`,
+  `variableTermWithTaxes`).
 
 ## What the API offers
 
@@ -47,28 +49,44 @@ What that means here:
 New since the March snapshot: live charging power (`activePower`), battery size, the `capabilities`
 list, and a boost that ends at a time or at a battery level.
 
-**Limits.** 50,000 points an hour and a complexity of 200 per request
-([API basics](https://docs.oees-kraken.energy/graphql/guides/basics/)). Reported per-field limits:
-`flexPlannedDispatches` 5 a minute and `obtainKrakenToken` 3 a minute. They are counted per user, so
-the integration shares them with the Octopus app.
+**Limits**, read from `rateLimitInfo`: `flexPlannedDispatches` 5 a minute, `obtainKrakenToken` 3 a
+minute, `completedDispatches` and each control 300 an hour. Points are not a concern: 200,000 an hour on
+the account we read (50,000 is [the default](https://docs.oees-kraken.energy/graphql/guides/basics/)), and
+one run of every query used under 300. Limits are counted per user, so the integration shares them with
+the Octopus app. A single request may not exceed a complexity of 200.
 
-## Phase 0: confirm with the real account (read-only)
+## Phase 0: what the real account shows
 
-`scripts/probe_intelligent.py` sends queries only and prints redacted answers. It stays uncommitted. Its
-answers, with every identifier replaced, become the test fixtures (this repository is public).
+Read with `scripts/probe_intelligent.py`, which sends queries only and prints redacted answers. It stays
+uncommitted. Checked on an account with a car connected directly (no smart charger) during a boost, and
+on a second account without a car.
 
-| Question | What it decides |
-|---|---|
-| Does the car report battery level and charging power? | Whether those two sensors exist |
-| Is the target a battery level or an added amount (`targetType`)? | Name and meaning of the target. Reported: chargers use added percentage points |
-| Which target range, steps and ready-by times are allowed (`preferenceSetting`)? | Limits of the controls |
-| Which `capabilities` are listed, and with which support type? | Which controls exist |
-| Do planned charges include `energyAddedKwh`? | The planned energy sensor |
-| Is `cost` filled in on charging sessions? | Phase 3. Reported: always empty in Italy |
-| How do the add-on and its monthly credit appear (campaign, agreement, `reasonCode`)? | Phase 3 |
-| How many points does one refresh use? | The refresh interval |
+| Question | Answer | What it means |
+|---|---|---|
+| Battery level and charging power? | Both, each with its own time. Power only updates when it changes | Both sensors can exist |
+| What is the target? | A battery level (`ABSOLUTE_STATE_OF_CHARGE`) | "Charge to 80%". Reported: chargers use added percentage points instead |
+| Allowed values? | 10 to 100% in steps of 1, and 04:00 to 11:00 every 30 minutes | A number and a select |
+| Which controls? | Preferences, pause, boost and cancel boost, all `FLEX_SERVICE` | Every planned control is possible. There is no charging duration cap |
+| Planned charges? | A boost is listed too, as type `BOOST`. Energy is negative | Check the type, and use absolute values |
+| Past charges? | A session in progress is listed with its **planned** end and energy. In the two sessions we saw, `cost` was empty, and `dispatches` was empty once finished | Only trust finished sessions, and calculate the cost ourselves |
+| Energy already charged? | `completedDispatches`: kWh per half hour, 12 hours back. It varies, so it looks measured; still to be compared with the battery level. `source` is `unknown` during a boost | Best source for statistics. Tell smart from boost by comparing with the sessions |
+| Longer history for the car? | No: `measurements` with the car's id fails (`KT-CT-7899`) | Keep our own history |
+| The EV price? | Not in the API: `agreementRates` answers `KT-CT-1111` | It has to be a setting |
+| The monthly credit? | It has its own ledger, `FLEXIBILITY_TARIFFS_CREDIT_STORAGE_LEDGER`, still empty | Read that ledger. Its labels can be checked after the first credit |
+| No car? | `devices` is an empty list, `completedDispatches` answers `KT-CT-4301` | Create no entities |
 
-Run it three times: car unplugged, plugged in with a charge planned, and during a smart charge.
+Test fixtures copy these shapes with invented values, because this repository is public.
+
+### Open question: can charging stay inside the solar hours?
+
+Octopus picks the hours, and the ready-by time cannot be later than 11:00, so there is no direct way to ask.
+
+1. **Look first.** Plug the car in before 12:00, below its target, and read the plan. If Octopus already
+   uses 12:00 to 17:00, showing the plan is enough.
+2. **If it does not**, two ideas can be tried with the Phase 2 controls:
+   - Pause at 17:00 and resume at 12:00. Risk: a paused car may start charging by itself at the home price.
+   - Keep a low target, raise it at 12:00 and lower it again at 17:00. Risk: Octopus may plan the whole
+     charge after 17:00, so nothing gets charged.
 
 ## Phase 1: sensors
 
@@ -99,12 +117,12 @@ Grouped under one Home Assistant device per car or charger, with translated name
 | Entity | Type | Source | Created |
 |---|---|---|---|
 | Status | sensor (enum) | `currentState`, `isSuspended` | always |
-| Smart charging now | binary sensor | inside a `SMART` slot | always |
+| Smart charging now | binary sensor | inside a planned slot of type `SMART` (a boost does not count) | always |
 | Next charge start, next charge end | sensor (timestamp) | first slot not finished | always |
-| Planned energy | sensor (kWh) | sum of the slots left | if the API fills it in |
+| Planned energy | sensor (kWh) | sum of the slots left; attributes: kWh in solar hours, kWh in other hours | always |
 | Battery | sensor (%) | `stateOfCharge` | if the car reports it |
 | Charging power | sensor (kW) | `activePower` | if the car reports it |
-| Last charge | sensor (kWh) | newest session; attributes: start, end, type, battery added, cost, problem | always |
+| Last charge | sensor (kWh) | newest **finished** session; attributes: start, end, type, battery added, problem | always |
 
 The target and ready-by time arrive in Phase 2 as controls, so nobody has to move from a sensor to a control later.
 
@@ -124,9 +142,11 @@ Status values, from the API's own descriptions:
 
 ### Energy dashboard
 
-Two hourly statistics per account, smart and boost kWh, built from finished sessions with each session
-spread over its hours. They are keyed by account, not by device, because re-registering a car gives it
-a new device id and would start a new series.
+Two hourly statistics per account, smart and boost kWh, built from the half hours in
+`completedDispatches`. Hourly data is enough to separate solar hours from the rest. If Home Assistant was
+off for more than 12 hours, the gap is filled from the finished session, spread over its hours. They are
+keyed by account, not by device, because re-registering a car gives it a new device id and would start a
+new series.
 
 ## Phase 2: controls
 
@@ -169,22 +189,27 @@ night, and an alert when a charge ends early.
 
 ## Phase 3: cost and savings
 
-- **Monthly EV credit**, once Phase 0 shows how it is labelled on the account.
-- **Estimated saving this month**: smart kWh × (home price at that hour − EV price). It needs the EV price
-  from the contract, as a setting if the API does not give it.
+Needs two settings, the solar price and the price for other hours, entered with taxes. Defaults: 0.068 and
+0.13 €/kWh.
+
+- **Cost of the planned charge** and **of the last charge**, by hour. A boost uses the home price.
+- **Estimated credit this month**: for each hour, smart kWh × (home price − EV price). Whether an hour
+  where the home price is lower counts as zero or is charged is not documented, so assume zero and check
+  it against the first real credit.
+- **Monthly EV credit** from the flexibility ledger.
 
 ## Left out on purpose
 
 Registering, re-authenticating or removing a car, grid export (V2G), test charges (deprecated) and the
-charging duration cap, unless Phase 0 shows that the cap applies in Spain.
+charging duration cap (it does not apply in Spain).
 
 ## Work order
 
 Each step is one or more commits on `feature/intelligent-go`, with tests.
 
 1. Refresh the schema snapshot and this plan.
-2. Phase 0, and its redacted fixtures.
-3. Client: token renewal, `devices()`, `planned_dispatches()`, `charging_sessions()`.
+2. Phase 0, and fixtures with invented values.
+3. Client: token renewal, `devices()`, `planned_dispatches()`, `completed_dispatches()`, `charging_sessions()`.
 4. Setup changes: first refresh and cleanup.
 5. Second coordinator, entities and translations.
 6. Energy dashboard statistics.
