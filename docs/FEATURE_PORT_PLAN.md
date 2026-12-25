@@ -1,207 +1,219 @@
-# UK → Spain feature port plan — Intelligent Go first
+# Feature port plan: Intelligent Go first
 
-> Implementation plan produced from a comparison of this fork against the UK
-> `HomeAssistant-OctopusEnergy` integration (BottlecapDave) and the Spanish Kraken
-> introspection schema (`docs/InstrospectionQuery.json`). Read-only Intelligent Go is the
-> primary deliverable; the rest of the portable UK feature set is catalogued below.
+What this fork can take over from the UK `HomeAssistant-OctopusEnergy` integration, starting with
+**Intelligent Octopus Go** (smart EV charging). First written in July 2026 without an enrolled account;
+the EV part was rewritten on 2026-12-25 against the current API.
 
-## Context
+**Status:** a real enrolled account is now available. The live schema and Octopus's public pages have
+been checked. Nothing has been read from the account yet, so Phase 0 comes first and no EV code is
+written before it.
 
-This fork (`custom_components/octopus_spain_fork`) is a **sensor-only** integration on the
-shared **Kraken** GraphQL platform (`https://api.oees-kraken.energy/v1/graphql/`). The UK
-integration is far richer, and there is a standing request for **Intelligent Octopus Go**
-(EV smart-charging / dispatches).
+How sure we are is marked where it matters:
+- **Schema**: seen in the live schema on 2026-12-25 (the copy in `docs/InstrospectionQuery.json`).
+- **Reported**: another project saw it on a real account. Confirm it before relying on it.
 
-Key finding: **the Spanish endpoint exposes the full SmartFlex / intelligent-dispatch API
-surface** — it is simply unused today. Confirmed present in the Spanish schema: query fields
-`devices`, `flexPlannedDispatches` (→ `SmartFlexDispatch`), `plannedDispatches` /
-`completedDispatches` (→ `UpsideDispatchType`), `registeredKrakenflexDevice`,
-`vehicleChargingPreferences`; types `SmartFlexVehicle` / `SmartFlexChargePoint`; mutations
-`updateDeviceSmartControl`, `setVehicleChargePreferences`, `deleteBoostCharge`.
+## How Intelligent Go works in Spain
 
-**Constraints / decisions:**
-- Building this for *other* enrolled users — we cannot validate end-to-end against a live
-  enrolled Spanish account. Code must degrade gracefully to **"no entities"** when the account
-  has no device / returns empty data.
-- **Intelligent Go ships read-only first** (no control mutations in phase 1).
-- Plan also covers **every other portable UK feature**.
-- **Step 0 is a throwaway read-only probe**; everything after it is gated on that probe
-  returning data. If the probe is empty for all test accounts, phase 1 still ships safely
-  (creates no entities) but stays unverifiable until an enrolled user tests it.
+From [Octopus's FAQ](https://octopusenergy.es/intelligent-octopus-go) and
+[product page](https://octopusenergy.es/tarifa-intelligent-go), read on 2026-12-25:
 
----
+- It is an add-on to the home tariff. Only the energy the car takes while Octopus controls the charge
+  is cheap. The rest of the house pays its normal price, also during a smart charge.
+- The invoice shows the normal price. The difference comes back the next month as credit.
+- "Cargar ahora" (a boost charge) is billed at the normal home price.
+- The customer sets a target percentage and a ready-by time between 04:00 and 11:00. Octopus picks the hours.
+- One car per home, and no other service should be controlling the car or charger.
+- The price is unclear: the FAQ says 0.068 €/kWh, while the product page also lists 0.07 €/kWh from
+  12:00 to 17:00 and 0.13 €/kWh for the rest of the day.
 
-## Compatibility matrix (all UK features → Spain status)
+What that means here:
+- "Smart charging now" is **not** a cheap-rate signal for the house, unlike in the UK. Names and docs must not suggest it is.
+- Anything that starts a boost must say that it costs the normal price.
+- "Setting the schedule" means setting the target and the ready-by time.
 
-| UK feature | Spain status | Action |
+## What the API offers
+
+| Need | Use | Not this (removal date) |
 |---|---|---|
-| **Intelligent Octopus Go** (dispatches, EV/charger, smart/boost charge) | Schema present, unused | **PORT — primary** |
-| Cost tracker (client-side cost of a power sensor, day/week/month) | Not present; API-independent | **PORT — portable** |
-| Tariff comparison (compare product vs. consumption) | Partially feasible; Spain product model differs | Port (lower confidence) |
-| Target-rate / cheapest-hours sensors | Not present; valuable for 2.0TD/surplus | Optional port (Spain-adapted) |
-| "Data last retrieved" diagnostic sensors | Not present; generic | Optional polish |
-| Electricity/gas consumption & cost sensors | Consumption statistics already present (Energy Dashboard) | Already covered (Spain form) |
-| Rates / standing charge / off-peak | `current_price` + P1/P2/P3 already present | Already covered (Spain form) |
-| Gas | `GasFiltersInput` in schema, no gas product wired | Defer (needs a gas user) |
-| Octoplus (saving sessions, free electricity, points) | UK loyalty program | **Skip — UK-only** |
-| Wheel of Fortune | UK-only | **Skip** |
-| Greenness / Greener Nights forecast | UK grid | **Skip** |
-| Heat pump / Cosy 6 (climate, water_heater) | UK product | **Skip** |
-| Home Mini / Home Pro live consumption | UK hardware | **Skip** |
+| Car, status, settings | `devices(accountNumber)` | `registeredKrakenflexDevice`, `vehicleChargingPreferences` (2026-03-01) |
+| Status | `status.currentState`, `isSuspended` | `status.current` (2027-05-17) |
+| What the device supports | `capabilities` | guessing from `provider` (2027-04-15) |
+| Planned charges | `flexPlannedDispatches(deviceId)` | `plannedDispatches` (2026-01-16) |
+| Past charges, energy, cost | `chargingSessions` on the device | `costOfCharge` (already removed) |
+| Target and ready-by time | `setDevicePreferences` | `setVehicleChargePreferences` (2026-01-26) |
+| Charge now, stop | `updateBoostCharge` | `triggerBoostCharge`, `deleteBoostCharge` (2026-01-26) |
+| Pause, resume | `updateDeviceSmartControl` | `suspendControl`, `resumeControl` (2025-12-11) |
 
-Net new portable work: **Intelligent Go** (primary), **Cost tracker**, then optional
-Tariff comparison / cheapest-hours / diagnostics.
+New since the March snapshot: live charging power (`activePower`), battery size, the `capabilities`
+list, and a boost that ends at a time or at a battery level.
 
----
+**Limits.** 50,000 points an hour and a complexity of 200 per request
+([API basics](https://docs.oees-kraken.energy/graphql/guides/basics/)). Reported per-field limits:
+`flexPlannedDispatches` 5 a minute and `obtainKrakenToken` 3 a minute. They are counted per user, so
+the integration shares them with the Octopus app.
 
-## Shared foundation (needed before any new entity platform)
+## Phase 0: confirm with the real account (read-only)
 
-1. **Add platforms.** `__init__.py` `PLATFORMS = [Platform.SENSOR]` → add
-   `Platform.BINARY_SENSOR` (and later `SWITCH`, `NUMBER`, `TIME`/`SELECT` for phase-2
-   controls). Mirror the eager `importlib.import_module(f"{__name__}.sensor")` for each new
-   platform module.
-2. **Second coordinator for fast-changing data.** The existing `OctopusCoordinator`
-   (`coordinator.py`) polls every `UPDATE_INTERVAL = 2` **hours** — too slow for dispatches.
-   Add `OctopusIntelligentCoordinator(DataUpdateCoordinator)` with a ~5-minute interval
-   (`INTELLIGENT_UPDATE_MINUTES = 5`). Keep it isolated so a SmartFlex outage never affects
-   billing/consumption.
-3. **Extend runtime data.** `runtime.py` `OctopusSpainRuntimeData` gains an optional field
-   `intelligent: OctopusIntelligentCoordinator | None = None`, set in `async_setup_entry`.
-4. **API client methods.** Add methods to `OctopusSpain` (`lib/octopus_spain_fork.py`)
-   following the existing per-call pattern exactly: fresh
-   `GraphqlClient(endpoint=GRAPH_QL_ENDPOINT, headers={"authorization": self._token})`,
-   re-login if `self._token is None`, reuse `_error_message` + the issue-#29 null-guard
-   (`(response.get("data") or {}).get(...) or {}`).
+`scripts/probe_intelligent.py` sends queries only and prints redacted answers. It stays uncommitted. Its
+answers, with every identifier replaced, become the test fixtures (this repository is public).
 
----
+| Question | What it decides |
+|---|---|
+| Does the car report battery level and charging power? | Whether those two sensors exist |
+| Is the target a battery level or an added amount (`targetType`)? | Name and meaning of the target. Reported: chargers use added percentage points |
+| Which target range, steps and ready-by times are allowed (`preferenceSetting`)? | Limits of the controls |
+| Which `capabilities` are listed, and with which support type? | Which controls exist |
+| Do planned charges include `energyAddedKwh`? | The planned energy sensor |
+| Is `cost` filled in on charging sessions? | Phase 3. Reported: always empty in Italy |
+| How do the add-on and its monthly credit appear (campaign, agreement, `reasonCode`)? | Phase 3 |
+| How many points does one refresh use? | The refresh interval |
 
-## Step 0 — Feasibility probe (throwaway, read-only)
+Run it three times: car unplugged, plugged in with a charge planned, and during a smart charge.
 
-Write a small script under `scripts/` (pattern of `scripts/generate_graphql_helpers.py`) or a
-one-off pytest that logs in with a real token and runs:
+## Phase 1: sensors
 
-```graphql
-query ($account: String!) {
-  devices(accountNumber: $account) {
-    id name deviceType provider status
-    __typename
-    ... on SmartFlexVehicle { make model }
-    ... on SmartFlexChargePoint { make model }
-  }
-  plannedDispatches(accountNumber: $account) { start end delta deltaKwh meta { source location } }
-  completedDispatches(accountNumber: $account) { start end delta deltaKwh meta { source location } }
-}
-```
+### Changes to the current code
 
-Purpose: confirm which fields resolve (schema has them; entitlement/permission may differ),
-learn the real `deviceType`/`provider`/`status` enum values and dispatch shapes for Spain, and
-decide whether account-scoped `plannedDispatches` is enough or device-scoped
-`flexPlannedDispatches(deviceId:)` is needed. **Do not commit the probe.**
+1. **Token renewal.** `login()` only runs in the two-hour cycle, but tokens last an hour (reported). Add one shared
+   renewal that reads the token's expiry, renews five minutes early and lets only one login run at a time.
+2. **First refresh.** `async_config_entry_first_refresh()` runs inside the sensor platform. Move it to
+   `async_setup_entry` in `__init__.py`, before the platforms load.
+3. **Cleanup.** `_remove_deselected_account_entities` only removes `sensor` entities. Extend it to the new
+   platforms. It finds the account by suffix, so every new `unique_id` must end in `_<account slug>`.
 
----
+### Second coordinator
 
-## Phase 1 — Intelligent Go, read-only (primary deliverable)
+`OctopusIntelligentCoordinator`, next to the billing one, so an EV failure never affects billing.
 
-### API client (`lib/octopus_spain_fork.py`)
-- `async def devices(self, account)` → list of `{id, name, device_type, provider, status,
-  make, model}`. Empty list on no devices / errors (never raise for "no device").
-- `async def dispatches(self, account)` → `{"planned": [...], "completed": [...]}`, each item
-  normalized to `{start, end, delta_kwh, source, location}`. Tolerate field-level errors.
-  Confirm exact `meta`/`delta`/`deltaKwh` fields against the Step-0 probe.
+- Only runs for accounts with a device. The two-hour cycle checks whether one has appeared, so accounts
+  without an EV cost one extra request every two hours and get **no entities**. `KT-CT-4301` means "no device", not an error.
+- Reads the device and its planned charges every 3 minutes, and charging sessions every 30 minutes.
+- Keeps the last plan when a request fails or hits a limit (`KT-CT-1199`). A failed read must never look
+  like "nothing planned".
+- "Smart charging now" also updates exactly when a slot starts or ends, not at the next refresh.
 
-### Coordinator (`coordinator.py`, new class)
-`OctopusIntelligentCoordinator`: each ~5-min cycle, per account fetch `devices` + `dispatches`;
-store `data[account] = {"devices": [...], "planned": [...], "completed": [...]}`.
+### Entities
 
-### Entities (read-only) — gate creation on ≥1 device; no device ⇒ create nothing
-Create `binary_sensor.py`; add sensors to `sensor.py`. Follow `(account)`-suffixed naming and
-`unique_id` conventions.
+Grouped under one Home Assistant device per car or charger, with translated names (Spanish and English).
 
-| Entity | Platform | Represents |
+| Entity | Type | Source | Created |
+|---|---|---|---|
+| Status | sensor (enum) | `currentState`, `isSuspended` | always |
+| Smart charging now | binary sensor | inside a `SMART` slot | always |
+| Next charge start, next charge end | sensor (timestamp) | first slot not finished | always |
+| Planned energy | sensor (kWh) | sum of the slots left | if the API fills it in |
+| Battery | sensor (%) | `stateOfCharge` | if the car reports it |
+| Charging power | sensor (kW) | `activePower` | if the car reports it |
+| Last charge | sensor (kWh) | newest session; attributes: start, end, type, battery added, cost, problem | always |
+
+The target and ready-by time arrive in Phase 2 as controls, so nobody has to move from a sensor to a control later.
+
+Status values, from the API's own descriptions:
+
+| API state | Status |
+|---|---|
+| `SMART_CONTROL_CAPABLE` | ready |
+| `SMART_CONTROL_IN_PROGRESS` | scheduled (planned **or** charging, so not proof of charging) |
+| `BOOSTING` | charging now |
+| `SMART_CONTROL_OFF`, or `isSuspended` | paused |
+| `SMART_CONTROL_NOT_AVAILABLE` | unplugged or away |
+| `LOST_CONNECTION` | connection lost |
+| `AUTHENTICATION_PENDING`, `AUTHENTICATION_COMPLETE`, `TEST_CHARGE_IN_PROGRESS`, `TEST_CHARGE_NOT_AVAILABLE`, `SETUP_COMPLETE` | setting up |
+| `AUTHENTICATION_FAILED`, `TEST_CHARGE_FAILED`, `PENDING_RETIREMENT`, `RETIRED` | needs attention |
+| anything new | unknown, logged once |
+
+### Energy dashboard
+
+Two hourly statistics per account, smart and boost kWh, built from finished sessions with each session
+spread over its hours. They are keyed by account, not by device, because re-registering a car gives it
+a new device id and would start a new series.
+
+## Phase 2: controls
+
+| Control | Home Assistant form | Mutation | Needs capability |
+|---|---|---|---|
+| Charge target | number | `setDevicePreferences` | `FlexUpdatePreferencesCapability` |
+| Ready by | select, listing only allowed times | `setDevicePreferences` | same |
+| Both in one step | action `set_charge_preferences` | `setDevicePreferences` | same |
+| Smart charging on or off | switch | `updateDeviceSmartControl` | `FlexSuspendDeviceCapability` |
+| Charge now (normal price) | switch | `updateBoostCharge` | `FlexTriggerBoostChargeCapability`, `FlexCancelBoostChargeCapability` |
+| Charge now until a time or battery level | action `start_boost_charge` | `updateBoostCharge` | same |
+
+A control is created only if the capability's support type is `FLEX_SERVICE`. `THIRD_PARTY_SERVICE`
+means it can only be used in another company's app.
+
+Rules for every write:
+1. **Send once.** Renew the token beforehand and never repeat a write, not even after a timeout. Then read
+   the device again to see what happened.
+2. **Report refusals** as a translated error with Octopus's reason (`boostChargeRefusalReasons`, for
+   example not at home or already full). An empty answer counts as a failure.
+3. **Send all seven days with the same target and time.** Reported: Spain refuses different days with
+   `KT-CT-4321`, and refuses `min: null`, so leave `min` out when it is empty. If the account already
+   has different days, refuse the change instead of flattening them.
+4. **Take limits from `preferenceSetting`**, never from constants.
+5. **Use `EntityCategory.CONFIG`**, so turning off everything in a room does not stop a charge.
+6. For a boost, send an end time or a battery level, never both. Reported: end times must fall on :00 or :30.
+
+Each control is tested once on the real car, and **the account owner approves each test beforehand**:
+
+| Order | Test | Effect |
 |---|---|---|
-| `OctopusIntelligentDispatching` | binary_sensor | ON when a dispatch is active now; attrs `planned_dispatches`, `completed_dispatches`, `current_start/end`, `next_start/end`, `provider`. |
-| `OctopusIntelligentState` | sensor | Device `status`/`currentState` string. |
-| `OctopusIntelligentNextDispatchStart` / `...End` | sensor (timestamp) | Next planned dispatch window. |
-| `OctopusIntelligentDeviceInfo` | sensor (diagnostic) | make/model/provider/device_type attrs. |
+| 1 | Save the target and time that are already set | None, but it proves the format is right |
+| 2 | Change the target by one step and put it back | Octopus recalculates the plan twice |
+| 3 | Pause and resume with no charge planned soon | Smart charging is off for a moment |
+| 4 | Start a boost and stop it after two minutes | A few cents at the normal price |
 
-"Dispatch active now" = any planned/started window where `start <= now < end`; "next" = earliest
-future planned window (logic mirrored conceptually from UK
-`custom_components/octopus_energy/intelligent/__init__.py`).
+Things Home Assistant adds that the app does not have, as documented examples: a different target on
+weekdays and weekends, 100% before a trip in the calendar, a reminder when the car is still unplugged at
+night, and an alert when a charge ends early.
 
-### Wiring
-- `async_setup_entry`: build `OctopusIntelligentCoordinator`, do a **non-fatal** first refresh
-  (a SmartFlex failure must never block the whole entry), store on `runtime_data.intelligent`,
-  forward the `BINARY_SENSOR` platform, eager-import the new module.
-- Add translations (`strings.json`, `translations/en.json`, `translations/es.json`).
+## Phase 3: cost and savings
 
-### Tests
-`tests/test_intelligent.py` (style of `tests/test_lib.py`): device-present, device-absent,
-`{"data": null}` (issue #29), active vs. no-active-dispatch. Assert normalizers + "dispatching
-now / next" logic, and that empty `devices` creates zero entities.
+- **Monthly EV credit**, once Phase 0 shows how it is labelled on the account.
+- **Estimated saving this month**: smart kWh × (home price at that hour − EV price). It needs the EV price
+  from the contract, as a setting if the API does not give it.
 
----
+## Left out on purpose
 
-## Phase 2 — Intelligent Go controls (deferred; documented, not built yet)
+Registering, re-authenticating or removing a car, grid export (V2G), test charges (deprecated) and the
+charging duration cap, unless Phase 0 shows that the cap applies in Spain.
 
-When a live enrolled account can validate mutations, add control platforms (`switch.py`,
-`number.py`, `time.py`/`select.py`):
-- **Smart-charge suspend/resume switch** → `updateDeviceSmartControl(SmartControlAction)`.
-- **Boost-charge switch** → boost mutation + `deleteBoostCharge`.
-- **Target SoC number / ready-by time+select** → `setVehicleChargePreferences` /
-  `vehicleChargingPreferences`.
-Mutations write to a user's car/charger — must not ship unvalidated.
+## Work order
 
----
+Each step is one or more commits on `feature/intelligent-go`, with tests.
 
-## Other portable features
+1. Refresh the schema snapshot and this plan.
+2. Phase 0, and its redacted fixtures.
+3. Client: token renewal, `devices()`, `planned_dispatches()`, `charging_sessions()`.
+4. Setup changes: first refresh and cleanup.
+5. Second coordinator, entities and translations.
+6. Energy dashboard statistics.
+7. `docs/FEATURES.md`, README and version. **First release, read-only.**
+8. Controls, one at a time, each with its approved live test. **Second release.**
+9. Cost and savings.
 
-- **Cost tracker** (recommended second): port UK `cost_tracker/` conceptually — config sub-entry
-  naming a source consumption sensor + price → day/week/month cost sensors. Pure client-side
-  math (no Kraken calls). Needs a config-flow "kind" + `update_cost_tracker`/`reset_cost_tracker`
-  services.
-- **Tariff comparison** (optional, lower confidence): only after confirming Spanish product/tariff
-  codes are queryable; Spain's product model (`activeAgreement.product`, `atrTariffs`,
-  `currentAtrTariffCode`) differs from UK.
-- **Cheapest-hours / target-rate sensor** (optional, Spain-adapted): valuable for 2.0TD/variable +
-  surplus; compute cheapest N-hour windows from Spain price data (`current_price` / P1-P3).
-  Design fresh, don't port UK code.
-- **Diagnostic "data last retrieved" sensors** (optional polish): expose each coordinator's last
-  success timestamp.
+Tests cover at least: no device creates no entities, `{"data": null}`, a failed plan request keeps the
+last plan, slot start and end to the second, daylight saving changes, every status value, and that a
+write is never sent twice.
 
-### Config-flow note
-`config_flow.py` currently only handles account auth (email/password or API key) — **no sub-entry
-kinds** like the UK flow. Intelligent phase 1 needs **no config change** (auto-discovered from
-`devices`). Cost tracker / comparison require introducing an options-driven or sub-entry config
-surface; that is part of those features' scope, not the foundation.
+## Other UK features
 
----
+| UK feature | Spain | Decision |
+|---|---|---|
+| Cost tracker (cost of a power sensor by day, week, month) | Needs no API | **Next after the EV work** |
+| Cheapest hours, target rates | Useful with 2.0TD prices and solar surplus | Optional, designed for Spain |
+| Tariff comparison | Spanish product model differs | Optional, lower confidence |
+| "Data last retrieved" sensors | Generic | Optional |
+| Consumption, cost, rates | Already covered in Spanish form | Done |
+| Gas | In the schema, not connected | Wait for a user with gas |
+| Octoplus, Wheel of Fortune, Greener Nights, heat pump, Home Mini and Pro | UK only | Skip |
 
-## Files to create / modify (phase 1)
+The cost tracker and the tariff comparison also need a place in the options flow, which today only
+handles sign-in and account selection.
 
-**Create:** `custom_components/octopus_spain_fork/binary_sensor.py`; `tests/test_intelligent.py`;
-(throwaway) `scripts/probe_intelligent.py`.
+## References
 
-**Modify:** `lib/octopus_spain_fork.py` (add `devices()`+`dispatches()`), `coordinator.py`
-(add `OctopusIntelligentCoordinator`), `runtime.py` (add `intelligent` field), `__init__.py`
-(build/refresh coordinator, add `BINARY_SENSOR`, eager-import), `sensor.py` (add intelligent
-sensors), `const.py` (`INTELLIGENT_UPDATE_MINUTES`), `strings.json` + `translations/*.json`,
-`docs/FEATURES.md`.
-
----
-
-## Verification
-
-1. **Probe (Step 0):** run `scripts/probe_intelligent.py` with a real token; record whether
-   `devices`/`plannedDispatches` return data and the exact enum/field shapes. Gating check.
-2. **Unit tests:** `uv run pytest tests/ -q` (CI runs tests + ruff + pylint).
-3. **No-device safety:** with a mocked empty `devices` response, `async_setup_entry` loads
-   cleanly and creates **zero** intelligent entities (the "building blind" guarantee).
-4. **Lint:** `uv run ruff check` and `uv run pylint custom_components/octopus_spain_fork`.
-5. **Live (enrolled user, if reachable):** confirm the dispatching binary_sensor toggles across a
-   real dispatch window. Otherwise mark phase 1 "ships safe, awaiting live confirmation."
-
-## Open risks
-- Entitlement unknown: schema ≠ account access. Step 0 probe resolves this.
-- Exact `UpsideDispatchType.meta` / `delta` vs `deltaKwh` shapes must be confirmed from the probe.
-- Spanish device `provider`/`status` enum values may differ from UK — read them from the probe,
-  don't hardcode UK enum strings.
+- [octopus-kia](https://github.com/zako-devops/octopus-kia): Spain. Boost, stop and target changes tested on a real car in November 2026.
+- [HomeAssistant-OctopusEnergyIT](https://github.com/samuelebistoletti/HomeAssistant-OctopusEnergyIT): Italy. Same API; source of most reported limits.
+- [octopus_germany](https://github.com/thecem/octopus_germany): Germany. Same API.
+- [HomeAssistant-OctopusEnergy](https://github.com/BottlecapDave/HomeAssistant-OctopusEnergy): UK. The original feature set.
