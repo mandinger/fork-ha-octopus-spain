@@ -26,6 +26,7 @@ from .charging import (
     parse_sessions,
     parse_slots,
 )
+from .tariffs import CATALOGUE_QUERY, USAGE_QUERY, Tariff, Usage, parse_catalogue, parse_usage, product_type
 
 GRAPH_QL_ENDPOINT = "https://api.oees-kraken.energy/v1/graphql/"
 SOLAR_WALLET_LEDGER = "SOLAR_WALLET_LEDGER"
@@ -258,6 +259,15 @@ class OctopusSpain:
         """Return a device's latest charging sessions."""
         variables = {"account": account, "device": device_id}
         return parse_sessions(await self._read(SESSIONS_QUERY, variables, "devices"))
+
+    async def tariff_catalogue(self) -> list[Tariff]:
+        """Return the home tariffs that Octopus sells today."""
+        return parse_catalogue(await self._read(CATALOGUE_QUERY, {}, "productsWithoutEstimates"))
+
+    async def usage_by_period(self, account: str, start: datetime, end: datetime) -> Usage | None:
+        """Return the usage in punta, llano and valle, or None if there is too little of it."""
+        variables = {"account": account, "start": start.isoformat(), "end": end.isoformat()}
+        return parse_usage(await self._read(USAGE_QUERY, variables, "account"))
 
     async def _write(self, mutation: str, change: dict, field: str) -> None:
         """Send a change to Octopus, once.
@@ -1023,6 +1033,7 @@ class OctopusSpain:
                         code
                         displayName
                         fullName
+                        params
                         prices {
                           variableTerm
                           variableTermWithTaxes
@@ -1119,6 +1130,7 @@ class OctopusSpain:
             "product_code": product.get("code"),
             "product_display_name": product.get("displayName"),
             "product_full_name": product.get("fullName"),
+            "product_type": product_type(product.get("params")),
             "prices": {
                 "variable_term": to_float_list(prices.get("variableTerm")),
                 "variable_term_with_taxes": to_float_list(prices.get("variableTermWithTaxes")),
