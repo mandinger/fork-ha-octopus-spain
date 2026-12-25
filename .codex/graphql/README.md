@@ -1,9 +1,9 @@
 # GraphQL API Reference (Generated)
 
 - Source: `docs/InstrospectionQuery.json`
-- Generated on: 2026-03-20
-- Total types in schema: 1857
-- Documented types: 1849
+- Generated on: 2026-12-25
+- Total types in schema: 2539
+- Documented types: 2531
 
 ## Files
 

@@ -1,6 +1,6 @@
 # Interfaces
 
-Total `INTERFACE` types: **47**
+Total `INTERFACE` types: **52**
 
 ## `AbstractSupplyPointProcessInterface`
 
@@ -10,7 +10,8 @@ Interface for all lifecycle journey processes that inherit from AbstractSupplyPo
 |---|---|---|---|---|
 | `id` | `ID` |  | No | The ID or the primary key of the lifecycle process. |
 | `status` | `LifecycleSupplyPointProcessStatus` |  | No | The status of the process. |
-| `supplyPoints` | `SupplyPointConnectionTypeConnection!` | `before: String, after: String, first: Int, last: Int` | No | The supply points associated with the process. |
+| `supplyPoints` | `SupplyPointConnectionTypeConnection!` | `before: String, after: String, first: Int, last: Int` | Yes (The 'supplyPoints' field is deprecated. Please use 'supplyPointsInterface' instead. It returns SupplyPointInterfaceConnection, whose node is CommonSupplyPointInterface, and supports inline fragments (e.g. `... on WaterSupplyPointType`, `... on ElectricitySupplyPointType`). - Marked as deprecated on 2026-07-23. - Scheduled for removal on or after 2027-01-23.) | The supply points associated with the process. |
+| `supplyPointsInterface` | `SupplyPointInterfaceConnection!` | `before: String, after: String, first: Int, last: Int` | No | The supply points associated with the process. Node type is the CommonSupplyPointInterface; use inline fragments (e.g. `... on WaterSupplyPointType`, `... on ElectricitySupplyPointType`) to access concrete types. |
 
 ## `AccessibilityInterface`
 
@@ -26,13 +27,15 @@ Properties relating to the accessibility of features.
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
 | `accountType` | `AccountTypeChoices` |  | No | The type of account. |
+| `accountUserAccessors` | `AccountUserAccessorAccessConnectionTypeConnection` | `scope: AccessScope = ALL, roleCodes: [String!], offset: Int, before: String, after: String, first: Int, last: Int` | No | Account users that have access to this account, with their access information. |
 | `activeHardshipAgreements` | `[HardshipAgreementType]` |  | No | List of active hardship agreements for the user when is_in_hardship is True. |
 | `activeReferralSchemes` | `ReferralSchemeTypes` |  | No | The referral schemes currently active for this account. |
 | `address` | `RichAddressType` |  | No | The billing address of this account, stored in the new libaddressinput-based format. Note that `name` and `organization` are very unlikely to be supplied here; the `billing_name` field on the account itself is generally used for that purpose instead. |
 | `annualStatements` | `AnnualStatementConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No | Fetch annual statements for the account. |
 | `applications` | `AccountApplicationConnectionTypeConnection` | `status: AccountApplicationStatus, before: String, after: String, first: Int, last: Int` | No | Applications by this account to become our customer. More recent applications will be listed first. |
 | `assistanceAgreements` | `[AssistanceAgreementType]` |  | No | Assistance agreements for account. |
-| `balance` | `Int!` | `includeAllLedgers: Boolean = false` | No | The current account balance. |
+| `balance` | `Int!` | `includeAllLedgers: Boolean = false` | Yes (The 'balance' field is deprecated. Please use 'balanceDetails.amountAsMinorUnits' instead. - Marked as deprecated on 2026-11-16. - Scheduled for removal on or after 2027-12-01.) | The current account balance in the smallest sub-unit of the currency (e.g. pence for GBP, cents for USD). A positive value means the account is in credit (the customer has paid more than they owe). A negative value means the account is in debit (the customer owes money to the supplier). |
+| `balanceDetails` | `Money!` | `includeAllLedgers: Boolean = false` | No | The current account balance. A positive value means the account is in credit (the customer has paid more than they owe). A negative value means the account is in debit (the customer owes money to the supplier). |
 | `bill` | `BillInterface` | `id: ID, identifier: String, billType: BillTypeEnum, ledgerNumber: String` | No | Fetch a specific issued bill (invoice/statement) for the account. |
 | `billingAddress` | `String` |  | No | The billing address of the account. |
 | `billingAddressLine1` | `String` |  | No |  |
@@ -47,7 +50,8 @@ Properties relating to the accessibility of features.
 | `billingName` | `String` |  | No | The billing name of the account. |
 | `billingOptions` | `BillingOptionsType` |  | No | Information about the account's billing cycle. |
 | `billingSubName` | `String` |  | No | The billing sub name of the account. |
-| `bills` | `BillConnectionTypeConnection` | `includeBillsWithoutPDF: Boolean = false, includeOpenStatements: Boolean = false, includeHeldStatements: Boolean = false, includeHistoricStatements: Boolean = true, onlyCurrentEmail: Boolean = false, ledgerNumber: String, fromDate: Date, toDate: Date, issuedFromDate: Date, issuedToDate: Date, orderBy: BillsOrderBy = FROM_DATE_DESC, offset: Int, before: String, after: String, first: Int, last: Int` | No | Fetch issued bills (invoices/statements) for the account. |
+| `billingTriggerConfiguration` | `BillingTriggerConfiguration` |  | No | The active billing trigger configuration for the account. |
+| `bills` | `BillConnectionTypeConnection` | `includeBillsWithoutPDF: Boolean = false, includeOpenStatements: Boolean = false, includeHeldStatements: Boolean = false, includeHistoricStatements: Boolean = true, includeInvoices: Boolean = true, onlyCurrentEmail: Boolean = false, ledgerNumber: String, fromDate: Date, toDate: Date, issuedFromDate: Date, issuedToDate: Date, orderBy: BillsOrderBy = FROM_DATE_DESC, offset: Int, before: String, after: String, first: Int, last: Int` | No | Fetch issued bills (invoices/statements) for the account. |
 | `brand` | `String` |  | No | The brand of the account. |
 | `business` | `BusinessType` |  | No | Business info related to a business account. |
 | `businessType` | `BusinessTypeOptions` |  | Yes (The 'businessType' field is deprecated. Use `business.businessType` instead - Marked as deprecated on 2022-03-09. - Scheduled for removal on or after 2024-01-01.) | The company type of a business account. |
@@ -59,6 +63,7 @@ Properties relating to the accessibility of features.
 | `consents` | `[ConsentType!]!` |  | No | Consents linked to this account. |
 | `contributionAgreements` | `[ContributionAgreementType]` |  | No | Contribution agreements for account. |
 | `createdAt` | `DateTime` |  | No | The datetime that the account was originally created. |
+| `customerAssets` | `[CustomerAssetType]` |  | No | Get customer assets for an account. |
 | `debtCollectionProceedings` | `[DebtCollectionProceedingType]` |  | No | Debt collection proceedings for account. |
 | `directDebitInstructions` | `DirectDebitInstructionConnectionTypeConnection` | `statuses: [DirectDebitInstructionStatus], before: String, after: String, first: Int, last: Int` | No | The direct debit instructions of the account |
 | `documentAccessibility` | `DocumentAccessibilityChoices` |  | No | The document accessibility preference of the account. |
@@ -70,14 +75,16 @@ Properties relating to the accessibility of features.
 | `metadata` | `[Metadata]` |  | No | Metadata associated with the account. |
 | `notes` | `[AccountNoteType]` |  | No | Notes for the account. |
 | `number` | `String` |  | No | A code that uniquely identifies the account. |
-| `overdueBalance` | `Int` |  | No | The current account overdue balance. |
+| `overdueBalance` | `Int` |  | Yes (The 'overdueBalance' field is deprecated. Please use 'overdueBalanceDetails.amountAsMinorUnits' instead. - Marked as deprecated on 2026-11-16. - Scheduled for removal on or after 2027-12-01.) | The current account overdue balance. WARNING: This field will always return 0 for accounts where invoices are the main billing document type. |
+| `overdueBalanceDetails` | `Money` |  | No | The current account overdue balance. WARNING: This field will always return 0 for accounts where invoices are the main billing document type. |
 | `paginatedFileAttachments` | `AccountFileAttachmentConnectionTypeConnection` | `id: Int, category: String, before: String, after: String, first: Int, last: Int` | No | Files attached to this account. |
-| `paginatedPaymentForecast` | `PaymentForecastConnectionTypeConnection` | `dateTo: Date, ledgerNumber: String, before: String, after: String, first: Int, last: Int` | No | Paginated payment forecasts for an account. Starts from today's date (inclusive). The interface supports `last` but does not guarantee 'lastness'. |
+| `paginatedPaymentForecast` | `PaymentForecastConnectionTypeConnection` | `dateTo: Date, ledgerNumber: String, before: String, after: String, first: Int, last: Int` | Yes (The 'paginatedPaymentForecast' field is deprecated. Please use the 'paymentForecast' field on the ledger instead. - Marked as deprecated on 2026-09-24. - Scheduled for removal on or after 2027-09-24.) | Paginated payment forecasts for an account. Starts from today's date (inclusive). The interface supports `last` but does not guarantee 'lastness'. |
+| `partnerAccessors` | `PartnerAccessorAccessConnectionTypeConnection` | `scope: AccessScope = ALL, roleCodes: [String!], offset: Int, before: String, after: String, first: Int, last: Int` | No | Partners that have access to this account, with their access information. |
 | `paymentForecast` | `[PaymentForecastType]` | `dateTo: Date!, ledgerNumber: String` | Yes (The 'paymentForecast' field is deprecated. Please use 'paginatedPaymentForecast' instead. - Marked as deprecated on 2024-01-03. - Scheduled for removal on or after 2025-01-01.) | A list displaying the payment forecast for an account. The list starts from today's date (inclusive). |
-| `paymentMethods` | `PaymentInstructionConnectionTypeConnection` | `statuses: [PaymentInstructionStatus], before: String, after: String, first: Int, last: Int` | No | The payment instructions of the account. |
-| `paymentPlans` | `PaymentPlanConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No | The payment plans that have been created for this account. |
+| `paymentMethods` | `PaymentInstructionConnectionTypeConnection` | `statuses: [PaymentInstructionStatus], setupChannel: SetupChannel, before: String, after: String, first: Int, last: Int` | No | The payment instructions of the account. |
+| `paymentPlans` | `PaymentPlanConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | Yes (The 'paymentPlans' field is deprecated. Please use 'paymentPlans' on the Ledger type instead. - Marked as deprecated on 2026-09-10. - Scheduled for removal on or after 2027-09-10.) | The payment plans that have been created for this account. |
 | `paymentSchedules` | `PaymentScheduleConnectionTypeConnection` | `activeOnDate: Date, active: Boolean, includeDormant: Boolean = true, ledgerType: Int, ledgerNumber: String, reason: PaymentScheduleReasonOptions, before: String, after: String, first: Int, last: Int` | No | The schedules that describe how we would expect to take payments for an account on a given month. |
-| `payments` | `AccountPaymentConnectionTypeConnection` | `ledgerNumber: String, status: AccountPaymentStatusOptions, reason: PaymentReasonOptions, includePromises: Boolean = true, before: String, after: String, first: Int, last: Int` | No | The payments made into an account from a payment instruction. |
+| `payments` | `AccountPaymentConnectionTypeConnection` | `ledgerNumber: String, status: AccountPaymentStatusOptions, reason: PaymentReasonOptions, includePromises: Boolean = true, before: String, after: String, first: Int, last: Int` | Yes (The 'payments' field is deprecated. Please use 'payments' on the Ledger type instead. - Marked as deprecated on 2026-09-30. - Scheduled for removal on or after 2027-09-30.) | The payments made into an account from a payment instruction. |
 | `portfolio` | `PortfolioType` |  | No | The portfolio this account is linked to. |
 | `preferredLanguageForComms` | `String` |  | No | The language that the account preferred for communications. |
 | `provisionalTransactions` | `ProvisionalTransactionConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No |  |
@@ -85,12 +92,12 @@ Properties relating to the accessibility of features.
 | `referrals` | `ReferralConnectionTypeConnection` | `status: ReferralStatus, before: String, after: String, first: Int, last: Int` | No | The referrals created by this account. |
 | `referralsCreated` | `Int` |  | No | Number of referrals created by this account. |
 | `reminders` | `AccountReminderConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No | The reminders associated with an account. |
-| `repayments` | `AccountRepaymentConnectionTypeConnection` | `statuses: [AccountRepaymentStatusOptions], before: String, after: String, first: Int, last: Int` | No | The repayments that have been requested for this account. |
+| `repayments` | `AccountRepaymentConnectionTypeConnection` | `statuses: [AccountRepaymentStatusOptions], before: String, after: String, first: Int, last: Int` | Yes (The 'repayments' field is deprecated. Please use the 'repayments' field on the ledger instead. - Marked as deprecated on 2026-09-18. - Scheduled for removal on or after 2027-09-18.) | The repayments that have been requested for this account. |
 | `requestRefundEligibility` | `RequestRefundEligibilityType` | `ledgerNumber: String` | No | Details about the eligibility status for requesting a refund. |
 | `rewards` | `[RewardType]` |  | No | The rewards applied to this account. |
 | `splitBillingAddress` | `[String]` |  | No | List of billing address lines. |
 | `status` | `AccountStatus` |  | No | The current status of the account. |
-| `transactions` | `TransactionConnectionTypeConnection` | `transactionTypes: [TransactionTypeFilter] = [], transactionTypesExcluded: [TransactionTypeFilter] = [], ledgerNumber: String, includeAllLedgers: Boolean, fromDate: Date, toDate: Date, orderBy: TransactionsOrderBy = POSTED_DATE_DESC, offset: Int, before: String, after: String, first: Int, last: Int` | No | Fetch transactions that have taken place on the account. |
+| `transactions` | `TransactionConnectionTypeConnection` | `transactionTypes: [TransactionTypeFilter] = [], transactionTypesExcluded: [TransactionTypeFilter] = [], ledgerNumber: String, includeAllLedgers: Boolean, fromDate: Date, toDate: Date, idempotencyKey: UUID, orderBy: TransactionsOrderBy = POSTED_DATE_DESC, offset: Int, before: String, after: String, first: Int, last: Int` | No | Fetch transactions that have taken place on the account. |
 | `urn` | `String` |  | No | Unique reference number from a 3rd party enrolment. |
 
 ## `ActionInterface`
@@ -109,9 +116,20 @@ Actions are events created by buttons and other interaction.
 | `agreedTo` | `DateTime` |  | No | The datetime the agreement was terminated. |
 | `id` | `Int` |  | No | The ID of the agreement. |
 | `isRevoked` | `Boolean` |  | No | Whether the agreement is revoked. |
+| `ratesAgreedAt` | `DateTime` |  | No | The datetime the rates were agreed. |
 | `rescissionDeadlineAt` | `DateTime` |  | No | The deadline datetime for rescinding the agreement. |
 | `validFrom` | `DateTime` |  | No | The start datetime of the agreement. |
 | `validTo` | `DateTime` |  | No | The end datetime of the agreement. |
+
+## `AuxiliaryResultInterface`
+
+An auxiliary result produced when costing a charge.
+
+| Field | Type | Args | Deprecated | Description |
+|---|---|---|---|---|
+| `agreement` | `Agreement` |  | No | The agreement the auxiliary result was costed against. |
+| `name` | `String!` |  | No | The name of the auxiliary result. |
+| `period` | `AuxiliaryResultPeriodType!` |  | No | The period the auxiliary result covers. |
 
 ## `BackendScreenInterface`
 
@@ -129,12 +147,12 @@ A backend screen is the top-level container for mobile UI.
 |---|---|---|---|---|
 | `attachments` | `BillingAttachmentConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No |  |
 | `billType` | `BillTypeEnum` |  | No | The type of the bill. |
-| `fromDate` | `Date` |  | No | The date of the bill is covered from. |
+| `fromDate` | `Date` |  | No | The date of the bill is covered from. This may differ from the service/consumption period shown on the bill document. |
 | `id` | `ID` |  | No | The ID of the bill. |
 | `issuedDate` | `Date` |  | No | The date the bill was sent to the customer. |
 | `reversalsAfterClose` | `StatementReversalsAfterClose!` |  | No | How many charges have been reversed after the close date. |
 | `temporaryUrl` | `String` |  | Yes (The 'temporaryUrl' field is deprecated. This field is deprecated. Use the 'attachments' field instead. - Marked as deprecated on 2024-09-16. - Scheduled for removal on or after 2025-09-01.) | Requesting this field generates a temporary URL at which bill is available. This URL will expire after approximately an hour. It is intended for redirection purposes, NOT persistence in any form (e.g. inclusion in emails or the body of a web page). This field can raise an error with errorClass NOT_FOUND if the bill document has not been created/issued yet. This field is deprecated use 'attachments' field instead. |
-| `toDate` | `Date` |  | No | The date of the bill is covered to. |
+| `toDate` | `Date` |  | No | The date of the bill is covered to. This may differ from the service/consumption period shown on the bill document. |
 
 ## `BillTransactionType`
 
@@ -145,6 +163,7 @@ Transactions are a record of money being added or subtracted from a ledger
 | `amounts` | `TransactionAmountType` |  | No | The net, tax and gross amounts for the transaction. Note: for payments and repayments, only the net amount is returned. |
 | `createdAt` | `DateTime` |  | No | The date time when the transaction is created. |
 | `id` | `ID` |  | No | The unique identifier for the transaction. |
+| `latestBillingDocumentIdentifier` | `ID` |  | No | The unique identifier for the most recent billing document linked with the transaction.Note: a transaction may be linked with multiple documents, but this field will only return the identifier for the most recent billing document. |
 | `note` | `String` |  | No | Returns the note field value for the transaction, which contains additional info. |
 | `postedDate` | `Date` |  | No | The date the transaction was posted. |
 | `reasonCode` | `String` |  | No | Returns the reason. |
@@ -167,6 +186,7 @@ The button interface.
 | `account` | `Account` |  | No | If known, this is the account that a call is about. For inbound calls, we attempt to identify the account based on the phone number of the incoming call. For outbound calls, the account will be automatically set if the call was initiated from an account page. For all call types, the account can be updated, for example to correct a misidentification of an incoming call. |
 | `id` | `ID!` |  | No | The ID of the call. |
 | `metadata` | `[CallMetadataItemType]!` |  | No | Metadata related to the call, for example metrics or data passed via an interactive voice response (IVR). |
+| `tags` | `[CallTagType]!` |  | No | Tags that have been applied to the call, for example during call wrap-up. |
 
 ## `CharacteristicValueInterface`
 
@@ -187,9 +207,9 @@ The button interface.
 
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
-| `fromDate` | `Date` |  | No | The date of the constituent bill covered from. |
+| `fromDate` | `Date` |  | No | The date of the constituent bill covered from. This may differ from the service/consumption period shown on the bill document. |
 | `id` | `ID` |  | No | The ID of the constituent bill. |
-| `toDate` | `Date` |  | No | The date of the constituent bill covered to. |
+| `toDate` | `Date` |  | No | The date of the constituent bill covered to. This may differ from the service/consumption period shown on the bill document. |
 
 ## `ContractJourneyInterface`
 
@@ -199,7 +219,6 @@ Represents a Contract Journey.
 |---|---|---|---|---|
 | `contractDetails` | `ContractDetails` |  | No | The details of the associated contract. |
 | `journeyType` | `ContractJourneyType` |  | No | The type of the contract journey. |
-| `notes` | `[ContractNoteType]` |  | No | Notes associated with this contract journey. |
 | `number` | `NonEmptyString!` |  | No | The number of the contract journey. |
 | `orderReference` | `String` |  | No | The order reference associated with the contract journey. |
 | `requestedAt` | `DateTime` |  | No | The date and time when the contract journey was requested. |
@@ -237,6 +256,22 @@ Represents a Contract Journey.
 | `isUploaded` | `Boolean` |  | No | Is the file uploaded to S3? |
 | `sizeInBytes` | `Int` |  | No |  |
 
+## `FlexCapabilitySupportInterface`
+
+How a device capability is supported.
+
+| Field | Type | Args | Deprecated | Description |
+|---|---|---|---|---|
+| `supportType` | `FlexCapabilitySupportType!` |  | No | Who provides support for the capability. |
+
+## `FlexDeviceCapabilityInterface`
+
+A capability that is available for a device.
+
+| Field | Type | Args | Deprecated | Description |
+|---|---|---|---|---|
+| `capabilitySupport` | `FlexCapabilitySupportInterface!` |  | No | How this capability is supported. |
+
 ## `FlexDevicePreferenceScheduleSettingInterface`
 
 | Field | Type | Args | Deprecated | Description |
@@ -266,7 +301,7 @@ Represents a Contract Journey.
 
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
-| `readings` | `Readings` | `startAt: DateTime!, endAt: DateTime!, readingType: ReadingTypes!, timeGranularity: TimeGranularities, timezone: String = "Europe/Madrid", units: [Units]` | No | Get readings from a readable device e.g., a supply point, device, or register. |
+| `readings` | `Readings` | `startAt: DateTime!, endAt: DateTime!, readingType: ReadingTypes!, timeGranularity: TimeGranularities, timezone: String = "Europe/Madrid", units: [Units], extras: [String!]` | No | Get readings from a readable device e.g., a supply point, device, or register. The possible errors that can be raised are: - KT-CT-4721: Unsupported reading type. - KT-CT-4729: Unknown reading extra requested. - KT-CT-4731: Unsupported time granularity. - KT-CT-1113: Disabled GraphQL field requested. |
 
 ## `IdentifiableInterface`
 
@@ -302,8 +337,11 @@ Represents data associated with a LeaveSupplier journey. i.e. concrete implement
 | `acceptsPayments` | `Boolean` |  | No | Whether payments can be posted onto this ledger. |
 | `affectsAccountBalance` | `Boolean` |  | No | Whether this ledger's balance contributes to the account's balance. |
 | `agreements` | `AgreementConnection` | `before: String, after: String, first: Int, last: Int` | No | The charged supply agreements of the ledger. |
-| `amountOwedByCustomer` | `Int` |  | No | The amount owed from the customer perspective. A positive value implies the customer owes the business, while a negative amount implies the customer is in credit. |
-| `balance` | `Int` |  | No | The current balance on the ledger in minor units of currency. |
+| `amountOwedByCustomer` | `Int` |  | Yes (The 'amountOwedByCustomer' field is deprecated. Please use 'amountOwedByCustomerDetails.amountAsMinorUnits' instead. - Marked as deprecated on 2026-11-16. - Scheduled for removal on or after 2027-12-01.) | The amount owed from the customer perspective. A positive value implies the customer owes the business, while a negative amount implies the customer is in credit. |
+| `amountOwedByCustomerDetails` | `Money!` |  | No | The amount owed from the customer perspective. A positive value implies the customer owes the business, while a negative amount implies the customer is in credit. |
+| `balance` | `Int` |  | Yes (The 'balance' field is deprecated. Please use 'balanceDetails.amountAsMinorUnits' instead. - Marked as deprecated on 2026-11-16. - Scheduled for removal on or after 2027-12-01.) | The current balance on the ledger in minor units of currency. |
+| `balanceDetails` | `Money!` |  | No | The current balance on the ledger. |
+| `billingTriggerConfiguration` | `BillingTriggerConfiguration` |  | No | The active billing trigger configuration for the ledger. The possible errors that can be raised are: - KT-CT-9709: Billing trigger configuration only supports SupplementaryLedger type. - KT-CT-1113: Disabled GraphQL field requested. |
 | `creditTransferPermissionsData` | `CreditTransferPermissionsDataType` |  | No | Permissions data for credit transfers involving the given ledger. |
 | `debtLedger` | `LedgerInterface` |  | No | The debt ledger assigned to this ledger. |
 | `id` | `ID` |  | Yes (The 'ledgerId' field is deprecated. Please use 'ledgerNumber' instead. This is in the form of 'L-123456789A' - Marked as deprecated on 2024-10-22. - Scheduled for removal on or after 2025-06-25.) |  |
@@ -312,10 +350,15 @@ Represents data associated with a LeaveSupplier journey. i.e. concrete implement
 | `name` | `String` |  | No | The display name of the ledger. |
 | `number` | `String` |  | No | The canonical name of the ledger. |
 | `paymentAdequacy` | `PaymentAdequacyDetailsType` |  | No |  |
+| `paymentForecast` | `PaymentForecastConnectionTypeConnection` | `dateTo: Date, before: String, after: String, first: Int, last: Int` | No | Paginated payment forecasts for this ledger. Starts from today's date (inclusive). The interface supports `last` but does not guarantee 'lastness'. |
+| `paymentPlans` | `PaymentPlanConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No | The payment plans for this ledger. |
 | `paymentPreferenceAtTime` | `PaymentPreferenceUnion` | `atTime: DateTime!` | No | The customer's preferred payment method at a point in time. The possible errors that can be raised are: - KT-CT-3976: The ledger has no configured payment preference. - KT-CT-3977: Ledger was not accepting payments at this time. - KT-CT-1113: Disabled GraphQL field requested. |
 | `paymentPreferences` | `PaymentPreferenceConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No | The customer's preferred payment methods. |
+| `paymentSchedules` | `ScheduleConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No | The payment schedules for this ledger. These schedules describe how we would expect to take payments on a given month. |
+| `payments` | `AccountPaymentConnectionTypeConnection` | `status: AccountPaymentStatusOptions, reason: PaymentReasonOptions, includePromises: Boolean = true, before: String, after: String, first: Int, last: Int` | No | The payments made into this ledger. |
 | `refundRequests` | `RefundRequestConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No | Refund requests for a given ledger. |
 | `repaymentRequests` | `RepaymentRequestConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No | Repayment requests for a given ledger. |
+| `repayments` | `AccountRepaymentConnectionTypeConnection` | `statuses: [AccountRepaymentStatusOptions], before: String, after: String, first: Int, last: Int` | No | The repayments that have been requested for this ledger. |
 | `statements` | `StatementBillingDocumentConnectionTypeConnection` | `before: String, after: String, first: Int, last: Int` | No | A statement is a billing document that contains all entries on a ledger during a period of time. A customer can understand how their ledger's balance has changed by looking at each statement in series. |
 | `transactions` | `TransactionConnectionTypeConnection` | `transactionTypes: [TransactionTypeFilter] = [], fromDate: Date, toDate: Date, orderBy: TransactionsOrderBy = POSTED_DATE_DESC, before: String, after: String, first: Int, last: Int` | No | Transactions on the given ledger. |
 | `usablePaymentInstructions` | `PaymentInstructionConnectionTypeConnection` | `usableAt: DateTime, before: String, after: String, first: Int, last: Int` | No | The usable payment instructions for this ledger. |
@@ -341,8 +384,6 @@ The media interface.
 
 ## `Node`
 
-An object with an ID
-
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
 | `id` | `ID!` |  | No | The ID of the object |
@@ -358,7 +399,7 @@ An object with an ID
 
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
-| `prices` | `PowerAndEnergyPrices` | `powerDecimalPlaces: Int` | No | Active power and energy prices for this product. |
+| `prices` | `PowerAndEnergyPrices` | `decimalPlaces: Int` | No | Active power and energy prices for this product. |
 
 ## `PropertyInterface`
 
@@ -377,12 +418,21 @@ An object with an ID
 | `richAddress` | `PropertyRichAddressType` |  | No | Property rich address. |
 | `splitAddress` | `[String]` |  | No | List of address lines. |
 
+## `QuoteTermInterface`
+
+| Field | Type | Args | Deprecated | Description |
+|---|---|---|---|---|
+| `identifier` | `String` |  | No | Unique identifier for the term. |
+| `isVariable` | `Boolean` |  | No | Whether this term uses variable rates. |
+| `type` | `NonEmptyString` |  | No | The type of the term. |
+
 ## `ReferralInterface`
 
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
 | `code` | `String` |  | No | The referral code. |
-| `combinedPaymentAmount` | `Int` |  | No | The payment amount in the smallest unit of the clients currency received by the referrer and the referee combined. |
+| `combinedPaymentAmount` | `Int` |  | Yes (The 'combinedPaymentAmount' field is deprecated. Please use 'combinedPaymentAmountDetails.amountAsMinorUnits' instead. - Marked as deprecated on 2026-11-16. - Scheduled for removal on or after 2027-12-01.) | The payment amount in the smallest unit of the clients currency received by the referrer and the referee combined. |
+| `combinedPaymentAmountDetails` | `Money!` |  | No | The payment amount received by the referrer and the referee combined. |
 | `paymentDate` | `Date` |  | No | The date when the payment was made. |
 | `paymentStatus` | `String` |  | No | The status of the payment. |
 | `referredUserJoinDate` | `DateTime` |  | No | The date the referred user joined. |
@@ -400,6 +450,15 @@ An object with an ID
 | `paymentStatus` | `ReferralStatusChoices` |  | No | The status of the reward payment. |
 | `rewardAmount` | `Int` |  | No | Reward amount given to the account in the smallest unit of the clients currency. |
 | `schemeType` | `ReferralSchemeTypeChoices` |  | No | The type of reward scheme. |
+
+## `RoleInterface`
+
+| Field | Type | Args | Deprecated | Description |
+|---|---|---|---|---|
+| `code` | `String!` |  | No | The unique code of the role. |
+| `description` | `String!` |  | No | The description of the role. |
+| `name` | `String!` |  | No | The unique displayable name of the role. |
+| `permissionCodes` | `[String]!` |  | No | The permissions associated with the role. |
 
 ## `SelectFromList`
 
@@ -433,16 +492,19 @@ Some general information about a device.
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
 | `alerts` | `[SmartFlexDeviceAlertInterface]` |  | No | Active alert message(s) for a device, showing the latest first. |
+| `capabilities` | `[FlexDeviceCapabilityInterface!]` |  | No | The capabilities available for this device. |
 | `deviceType` | `KrakenFlexDeviceTypes!` |  | No | The type of device. |
 | `id` | `ID!` |  | No | A UUID that identifies this device registration. Re-registering this device will result in a different ID. |
 | `integrationDeviceId` | `String` |  | No | The third-party integration device ID. |
+| `isSimulated` | `Boolean!` |  | No | Whether this is a simulated device rather than a real one. |
 | `name` | `String` |  | No | The user-friendly name for the device. |
 | `onboardingWizard` | `SmartFlexOnboardingWizard` |  | No | The current onboarding wizard for a device. |
 | `preferenceSetting` | `FlexDevicePreferenceSettingInterface` |  | No | The preference setting for this device. |
 | `preferences` | `SmartFlexDevicePreferencesInterface` |  | No | The device's preference details. |
 | `propertyId` | `String` |  | No | The id of the property linked to the device. |
-| `provider` | `ProviderChoices!` |  | No | The third-party that enables control of this device. |
+| `provider` | `ProviderChoices!` |  | Yes (The 'provider' field is deprecated. Please use `capabilities` to find out which operations a device supports, instead of inferring them from its provider. - Marked as deprecated on 2026-10-15. - Scheduled for removal on or after 2027-04-15.) | The third-party that enables control of this device. |
 | `reAuthenticationState` | `DeviceReAuthenticationInterface` |  | No | The re-authentication state of this device, if applicable. |
+| `site` | `FlexSite!` |  | No | The Flex site this device belongs to. |
 | `status` | `SmartFlexDeviceStatusInterface!` |  | No | Information about the current status of this device. |
 
 ## `SmartFlexDevicePreferencesInterface`
@@ -462,7 +524,7 @@ Details about a device's preferences.
 
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
-| `current` | `SmartFlexDeviceLifecycleStatus` |  | No | The current status of the device. |
+| `current` | `SmartFlexDeviceLifecycleStatus` |  | Yes (The 'current' field is deprecated. Please use `currentState` instead, which describes the state of the device in more detail. - Marked as deprecated on 2026-11-17. - Scheduled for removal on or after 2027-05-17. You can read more about this deprecation on: https://announcements.kraken.tech/announcements/01a1ea49-168b-72f2-91dd-ac4978824b50/) | The current status of the device. |
 | `currentState` | `SmartFlexDeviceState` |  | No | The current state of this SmartFlex device state machine. |
 | `isSuspended` | `Boolean` |  | No | Whether control of the device is currently disabled. |
 
@@ -494,7 +556,8 @@ The next step of the SmartFlex onboarding wizard.
 
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
-| `currentBalance` | `Int` |  | No | The current final balance of the ledger in pence. |
+| `currentBalance` | `Int` |  | Yes (The 'currentBalance' field is deprecated. Please use 'currentBalanceDetails.amountAsMinorUnits' instead. - Marked as deprecated on 2026-11-16. - Scheduled for removal on or after 2027-12-01.) | The current final balance of the ledger in pence. |
+| `currentBalanceDetails` | `Money!` |  | No | The current final balance of the ledger. |
 | `id` | `ID` |  | Yes (The 'ledgerId' field is deprecated. Please use 'ledgerNumber' instead. This is in the form of 'L-123456789A' - Marked as deprecated on 2024-10-22. - Scheduled for removal on or after 2025-06-25.) |  |
 | `ledgerType` | `String` |  | No |  |
 | `name` | `String` |  | No | The display name of the ledger. |
@@ -537,9 +600,11 @@ Transactions are a record of money being added or subtracted from the overall ac
 | Field | Type | Args | Deprecated | Description |
 |---|---|---|---|---|
 | `accountNumber` | `String` |  | No | Unique identifier of the account the transaction belongs to. |
-| `amount` | `Int` |  | Yes (The 'amount' field is deprecated. Use `amounts` instead for a breakdown of the relevant net, tax, and gross amounts. - Marked as deprecated on 2023-12-06. - Scheduled for removal on or after 2024-06-01.) | Gross amount including tax (when payable). Refer to the `amounts` field for a breakdown of this information. |
+| `amount` | `Int` |  | Yes (The 'amount' field is deprecated. Please use 'amountDetails.amountAsMinorUnits' instead. - Marked as deprecated on 2026-11-16. - Scheduled for removal on or after 2027-12-01.) | Gross amount including tax (when payable). Refer to the `amounts` field for a breakdown of this information. |
+| `amountDetails` | `Money!` |  | No | Gross amount including tax (when payable). Refer to the `amounts` field for a breakdown of this information. |
 | `amounts` | `TransactionAmountType` |  | No | The net, tax and gross amounts for the transaction. Note: for payments and repayments, only the net amount is returned. |
-| `balanceCarriedForward` | `Int` |  | No | The customer's resulting balance after this transaction has been applied, in the smallest unit of currency. |
+| `balanceCarriedForward` | `Int` |  | Yes (The 'balanceCarriedForward' field is deprecated. Please use 'balanceCarriedForwardDetails.amountAsMinorUnits' instead. - Marked as deprecated on 2026-11-16. - Scheduled for removal on or after 2027-12-01.) | The customer's resulting balance after this transaction has been applied, in the smallest unit of currency. |
+| `balanceCarriedForwardDetails` | `Money!` |  | No | The customer's resulting balance after this transaction has been applied. |
 | `billingDocumentIdentifier` | `ID` |  | No | The unique identifier for the most recent billing document linked with the transaction.Note: a transaction may be linked with multiple documents, but this field will only return the identifier for the most recent billing document. |
 | `createdAt` | `DateTime` |  | No | The date time when the transaction is created. |
 | `hasStatement` | `Boolean` |  | No | Returns True if the transaction is linked with a statement. |

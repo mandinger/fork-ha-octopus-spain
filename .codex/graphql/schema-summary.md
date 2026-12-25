@@ -9,14 +9,14 @@
 
 | Kind | Count |
 |---|---:|
-| `SCALAR` | 20 |
-| `ENUM` | 212 |
-| `INTERFACE` | 47 |
+| `SCALAR` | 22 |
+| `ENUM` | 302 |
+| `INTERFACE` | 52 |
 | `UNION` | 28 |
-| `OBJECT` | 1081 |
-| `INPUT_OBJECT` | 461 |
+| `OBJECT` | 1461 |
+| `INPUT_OBJECT` | 666 |
 
 ## Root Field Counts
 
-- Queries: 183
-- Mutations: 314
+- Queries: 247
+- Mutations: 416

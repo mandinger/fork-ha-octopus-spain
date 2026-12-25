@@ -1,0 +1,250 @@
+{
+  "_comment": "Response shapes from a real Spanish account during a boost charge. Every value is invented.",
+  "devices": {
+    "data": {
+      "devices": [
+        {
+          "__typename": "SmartFlexVehicle",
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "Example car",
+          "deviceType": "ELECTRIC_VEHICLES",
+          "isSimulated": false,
+          "alerts": [],
+          "status": {
+            "isSuspended": false,
+            "currentState": "BOOSTING",
+            "stateOfCharge": {
+              "value": "55.200",
+              "timestamp": "2026-01-15T12:40:10+00:00"
+            },
+            "activePower": {
+              "value": "7.0",
+              "timestamp": "2026-01-15T12:05:30+00:00"
+            },
+            "stateOfChargeLimit": {
+              "upperSocLimit": 90,
+              "timestamp": "2026-01-15T10:00:00Z",
+              "isLimitViolated": false
+            },
+            "testDispatchFailureReason": "NONE"
+          },
+          "preferences": {
+            "targetType": "ABSOLUTE_STATE_OF_CHARGE",
+            "unit": "PERCENTAGE",
+            "mode": "CHARGE",
+            "gridExport": "NOT_APPLICABLE",
+            "isChargingDurationCapped": "NOT_APPLICABLE",
+            "schedules": [
+              {
+                "dayOfWeek": "MONDAY",
+                "time": "07:00:00",
+                "min": null,
+                "max": 80.0,
+                "upperLimit": 100.0
+              },
+              {
+                "dayOfWeek": "TUESDAY",
+                "time": "07:00:00",
+                "min": null,
+                "max": 80.0,
+                "upperLimit": 100.0
+              },
+              {
+                "dayOfWeek": "WEDNESDAY",
+                "time": "07:00:00",
+                "min": null,
+                "max": 80.0,
+                "upperLimit": 100.0
+              },
+              {
+                "dayOfWeek": "THURSDAY",
+                "time": "07:00:00",
+                "min": null,
+                "max": 80.0,
+                "upperLimit": 100.0
+              },
+              {
+                "dayOfWeek": "FRIDAY",
+                "time": "07:00:00",
+                "min": null,
+                "max": 80.0,
+                "upperLimit": 100.0
+              },
+              {
+                "dayOfWeek": "SATURDAY",
+                "time": "07:00:00",
+                "min": null,
+                "max": 80.0,
+                "upperLimit": 100.0
+              },
+              {
+                "dayOfWeek": "SUNDAY",
+                "time": "07:00:00",
+                "min": null,
+                "max": 80.0,
+                "upperLimit": 100.0
+              }
+            ]
+          },
+          "preferenceSetting": {
+            "deviceType": "ELECTRIC_VEHICLES",
+            "mode": "CHARGE",
+            "unit": "PERCENTAGE",
+            "scheduleSettings": [
+              {
+                "timeFrom": "04:00:00",
+                "timeTo": "11:00:00",
+                "timeStep": 30,
+                "min": "10.00",
+                "max": "100.00",
+                "step": "1.00",
+                "minConstraint": {
+                  "min": "20",
+                  "max": "60"
+                },
+                "maxConstraint": null,
+                "targetConstraint": null
+              }
+            ]
+          },
+          "capabilities": [
+            {
+              "__typename": "FlexSuspendDeviceCapability",
+              "capabilitySupport": {
+                "supportType": "FLEX_SERVICE"
+              }
+            },
+            {
+              "__typename": "FlexUpdatePreferencesCapability",
+              "capabilitySupport": {
+                "supportType": "FLEX_SERVICE"
+              }
+            },
+            {
+              "__typename": "FlexCancelBoostChargeCapability",
+              "capabilitySupport": {
+                "supportType": "FLEX_SERVICE"
+              }
+            },
+            {
+              "__typename": "FlexDeauthenticateDeviceCapability",
+              "capabilitySupport": {
+                "supportType": "FLEX_SERVICE"
+              }
+            },
+            {
+              "__typename": "FlexReauthenticateDeviceCapability",
+              "capabilitySupport": {
+                "supportType": "FLEX_SERVICE"
+              }
+            },
+            {
+              "__typename": "FlexTriggerBoostChargeCapability",
+              "capabilitySupport": {
+                "supportType": "FLEX_SERVICE"
+              }
+            }
+          ],
+          "reAuthenticationState": {
+            "isEligible": true
+          },
+          "make": "Example",
+          "model": "EV One",
+          "vehicleBatterySize": "50.00",
+          "chargePointPowerOutput": "7.400"
+        }
+      ]
+    }
+  },
+  "planned": {
+    "data": {
+      "flexPlannedDispatches": [
+        {
+          "start": "2026-01-15T12:05:12+00:00",
+          "end": "2026-01-15T14:05:41+00:00",
+          "type": "BOOST",
+          "energyAddedKwh": "-14.099778055555556"
+        }
+      ]
+    }
+  },
+  "completed": {
+    "data": {
+      "completedDispatches": [
+        {
+          "start": "2026-01-15T12:00:00+00:00",
+          "end": "2026-01-15T12:30:00+00:00",
+          "delta": "-2.75",
+          "meta": {
+            "source": "unknown",
+            "location": "AT_HOME"
+          }
+        },
+        {
+          "start": "2026-01-15T03:00:00+00:00",
+          "end": "2026-01-15T03:30:00+00:00",
+          "delta": "-3.41",
+          "meta": {
+            "source": "unknown",
+            "location": "AT_HOME"
+          }
+        }
+      ]
+    }
+  },
+  "sessions": {
+    "data": {
+      "devices": [
+        {
+          "chargingSessions": {
+            "edges": [
+              {
+                "node": {
+                  "__typename": "SmartFlexChargingSession",
+                  "start": "2026-01-14T21:30:00+00:00",
+                  "end": "2026-01-15T06:00:00+00:00",
+                  "stateOfChargeChange": "20.5",
+                  "stateOfChargeFinal": "48.0",
+                  "energyAdded": {
+                    "value": "10.91",
+                    "unit": "KILOWATT_HOUR"
+                  },
+                  "cost": null,
+                  "type": "SMART",
+                  "targetType": "ABSOLUTE_STATE_OF_CHARGE",
+                  "dispatches": null,
+                  "problems": []
+                }
+              },
+              {
+                "node": {
+                  "__typename": "SmartFlexChargingSession",
+                  "start": "2026-01-15T12:05:12+00:00",
+                  "end": "2026-01-15T14:05:41+00:00",
+                  "stateOfChargeChange": null,
+                  "stateOfChargeFinal": null,
+                  "energyAdded": {
+                    "value": "14.10",
+                    "unit": "KILOWATT_HOUR"
+                  },
+                  "cost": null,
+                  "type": "BOOST",
+                  "targetType": "ABSOLUTE_STATE_OF_CHARGE",
+                  "dispatches": [
+                    {
+                      "start": "2026-01-15T12:05:12+00:00",
+                      "end": "2026-01-15T14:05:41+00:00",
+                      "type": "BOOST",
+                      "energyAddedKwh": "-14.10"
+                    }
+                  ],
+                  "problems": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

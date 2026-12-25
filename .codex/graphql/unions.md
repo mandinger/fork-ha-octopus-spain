@@ -8,7 +8,7 @@ Total `UNION` types: **28**
 
 ## `AccountEvent`
 
-- Possible types: `EmailEventType`, `PrintEventType`, `SMSEventType`
+- Possible types: `EmailEventType`, `PrintEventType`, `SMSEventType`, `PushNotificationEventType`
 
 ## `ActionType`
 
@@ -37,6 +37,12 @@ Items are sections making up a card.
 Supporting information about a charge
 
 - Possible types: `SupplyOrServiceCharge`
+
+## `CollectionMethodUnion`
+
+How payments are collected.
+
+- Possible types: `AutomaticCollectionType`, `ManualCollectionType`
 
 ## `ContractParty`
 
@@ -70,17 +76,11 @@ Items are sections making up a screen. They can be different types, hence Union.
 
 - Possible types: `TextType`, `ImageType`, `AnimationType`, `RectangularButtonType`, `PillButtonType`, `CardComponentType`
 
-## `LegacyOrderCustomerType`
+## `KnowledgeDatabaseIngestionSource`
 
-Union type representing a customer, either an account or a business.
+The source system that produced a Knowledge Database article.
 
-- Possible types: `Account`, `BusinessType`
-
-## `LegacyOrderLinePeriodType`
-
-Union type representing either a date range or a duration for an order line period.
-
-- Possible types: `LegacyOrderLineDateRangeType`, `LegacyOrderLineDurationType`
+- Possible types: `KnowledgeDatabaseWebCrawlerIngestionSource`, `KnowledgeDatabaseKnowledgeOwlIngestionSource`, `KnowledgeDatabaseInkSnippetIngestionSource`, `KnowledgeDatabaseGitbookIngestionSource`, `KnowledgeDatabaseStoryblokIngestionSource`, `KnowledgeDatabaseApiIngestionSource`
 
 ## `LineMessage`
 
@@ -108,12 +108,6 @@ One of PreferredInstructionType or UserManagedPaymentType
 
 - Possible types: `SIPSElectricityData`, `SIPSGasData`
 
-## `SalesRecordType`
-
-A union type representing different kinds of sales records.
-
-- Possible types: `KrakenDrivenSalesInfoType`, `KrakenTrackedSalesInfoType`, `ExternalSalesInfoType`
-
 ## `SectionContent`
 
 - Possible types: `CardComponentType`, `CarouselItemType`
@@ -125,6 +119,12 @@ A union type representing different kinds of sales records.
 ## `SpecialCircumstanceRecordUnion`
 
 - Possible types: `SpecialCircumstanceRecordType`, `TemporarySpecialCircumstanceRecordType`
+
+## `StoredBankDetailsUnion`
+
+Masked bank details stored for a payment method. Clients can override the member types.
+
+- Possible types: `StoredIbanBankDetailsType`, `StoredSortCodeBankDetailsType`
 
 ## `UnlinkUserFromLineResponse`
 

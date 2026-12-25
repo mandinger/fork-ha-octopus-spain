@@ -6,7 +6,7 @@ Total directives: **5**
 
 Marks an element of a GraphQL schema as no longer supported.
 
-- Locations: `FIELD_DEFINITION`, `ARGUMENT_DEFINITION`, `INPUT_FIELD_DEFINITION`, `ENUM_VALUE`
+- Locations: `FIELD_DEFINITION`, `ARGUMENT_DEFINITION`, `INPUT_FIELD_DEFINITION`, `ENUM_VALUE`, `DIRECTIVE_DEFINITION`
 
 | Arg | Type | Default | Description |
 |---|---|---|---|

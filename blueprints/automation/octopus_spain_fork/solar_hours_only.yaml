@@ -1,0 +1,131 @@
+blueprint:
+  name: "Octopus: cargar el coche solo en horas solares"
+  description: >-
+    Con Intelligent Octopus Go, la carga inteligente es más barata de 12:00 a 17:00.
+    Octopus elige las horas, pero solo carga hasta el objetivo. Esta automatización lo
+    sube en las horas solares y lo baja el resto del tiempo.
+
+
+    - **Enchufado en horas solares:** el objetivo que elijas.
+
+    - **Enchufado a otras horas:** el nivel actual de la batería, para que no cargue más.
+    Si está por debajo del mínimo que elijas, carga hasta ese mínimo.
+
+    - **Desenchufado, o con "Cargar ahora" activado:** el objetivo de las horas solares,
+    porque Octopus también usa el objetivo como límite de carga del propio coche.
+
+
+    Mientras esté activa, cambia el objetivo aquí y no en la app de Octopus.
+  domain: automation
+  source_url: https://github.com/mandinger/fork-ha-octopus-spain/blob/main/blueprints/automation/octopus_spain_fork/solar_hours_only.yaml
+  homeassistant:
+    min_version: "2026.3.1"
+  input:
+    status_entity:
+      name: Estado del coche
+      description: El sensor "Estado" del coche.
+      selector:
+        entity:
+          filter:
+            - integration: octopus_spain_fork
+              domain: sensor
+              device_class: enum
+    battery_entity:
+      name: Batería del coche
+      description: El sensor "Batería" del coche.
+      selector:
+        entity:
+          filter:
+            - integration: octopus_spain_fork
+              domain: sensor
+              device_class: battery
+    target_entity:
+      name: Objetivo de carga
+      description: El control "Objetivo de carga" del coche.
+      selector:
+        entity:
+          filter:
+            - integration: octopus_spain_fork
+              domain: number
+    solar_target:
+      name: Objetivo en horas solares
+      description: Hasta qué nivel cargar a precio reducido.
+      default: 100
+      selector:
+        number:
+          min: 10
+          max: 100
+          unit_of_measurement: "%"
+    minimum:
+      name: Mínimo para la mañana siguiente
+      description: >-
+        Si el coche se enchufa con menos batería, Octopus carga hasta este nivel aunque no
+        sean horas solares.
+      default: 50
+      selector:
+        number:
+          min: 10
+          max: 100
+          unit_of_measurement: "%"
+    start:
+      name: Inicio de las horas solares
+      default: "12:00:00"
+      selector:
+        time:
+    end:
+      name: Fin de las horas solares
+      default: "17:00:00"
+      selector:
+        time:
+
+mode: queued
+max: 5
+max_exceeded: silent
+
+triggers:
+  - trigger: time
+    at: !input start
+  - trigger: time
+    at: !input end
+  - trigger: state
+    entity_id: !input status_entity
+  # Catches up after a restart or a change that Octopus did not accept.
+  - trigger: time_pattern
+    minutes: "/10"
+
+variables:
+  status_entity: !input status_entity
+  battery_entity: !input battery_entity
+  target_entity: !input target_entity
+  solar_target: !input solar_target
+  minimum: !input minimum
+  start: !input start
+  end: !input end
+  status: "{{ states(status_entity) }}"
+  plugged_in: "{{ status in ['ready', 'scheduled', 'smart_charging'] }}"
+  solar_hours: "{{ start <= now().strftime('%H:%M:%S') < end }}"
+  current: "{{ states(target_entity) | float(-1) }}"
+  # The most it may charge outside the solar hours.
+  limit: "{{ [states(battery_entity) | float(0) | round(0, 'floor'), minimum] | max }}"
+  wanted: >-
+    {% if status in ['unplugged', 'boosting'] or (plugged_in and solar_hours) %}
+      {{ solar_target }}
+    {% elif plugged_in and current > limit %}
+      {{ limit }}
+    {% else %}
+      {{ current }}
+    {% endif %}
+
+conditions:
+  - condition: template
+    value_template: "{{ current >= 0 and wanted | float != current }}"
+
+actions:
+  # Two triggers can fire together. The second run finds that there is nothing left to do.
+  - condition: template
+    value_template: "{{ states(target_entity) | float(-1) != wanted | float }}"
+  - action: number.set_value
+    target:
+      entity_id: !input target_entity
+    data:
+      value: "{{ wanted | int }}"

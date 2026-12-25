@@ -59,6 +59,8 @@ from .const import (
     STATISTICS_BACKFILL_DAYS,
 )
 from .coordinator import OctopusCoordinator
+from .intelligent import SENSORS as CAR_SENSORS, CarSensor, async_setup_car_entities
+from .lib.tariffs import contracted_power, current_tariff
 from .runtime import OctopusSpainConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
@@ -188,8 +190,6 @@ def _remove_deselected_account_entities(
     registry = er.async_get(hass)
     slug_by_account = {account: _account_slug(account) for account in all_accounts}
     for entity_entry in _config_entry_entities(registry, entry):
-        if entity_entry.domain != "sensor":
-            continue
         account = _account_for_unique_id(entity_entry.unique_id, slug_by_account)
         if account in deselected:
             registry.async_remove(entity_entry.entity_id)
@@ -243,7 +243,6 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data.coordinator
-    await coordinator.async_config_entry_first_refresh()
 
     sensors = []
     accounts = list(coordinator.data)
@@ -375,7 +374,9 @@ async def async_setup_entry(
 
         # Billing cycle and payment forecast
         sensors.extend(_billing_sensors(account, coordinator))
+        sensors.extend(_tariff_comparison_sensors(account, coordinator, account_data.get("contract")))
     async_add_entities(sensors)
+    async_setup_car_entities(entry, async_add_entities, CAR_SENSORS, CarSensor)
 
 
 class OctopusWallet(CoordinatorEntity[OctopusCoordinator], SensorEntity):
@@ -1053,6 +1054,47 @@ def _contract_sensors(
     return sensors
 
 
+def _tariff_comparison_sensors(
+    account: str, coordinator: OctopusCoordinator, contract: Mapping[str, Any] | None
+) -> list[OctopusAccountFieldSensor]:
+    """Build the tariff comparison sensors, if this contract can be compared."""
+    if current_tariff(contract) is None or contracted_power(contract or {}) is None:
+        return []
+    return [
+        OctopusAccountFieldSensor(
+            account,
+            coordinator,
+            source_key="tariff_comparison",
+            key="cheapest_tariff",
+            name="Tarifa Más Barata",
+            icon="mdi:tag-search",
+            # The current tariff can share its name with today's version at another price.
+            value_fn=lambda c: (
+                f"Actual ({c['cheapest']['name']})" if c["cheapest"]["current"] else c["cheapest"]["name"]
+            ),
+            attrs_fn=lambda c: {
+                "code": c["cheapest"]["code"],
+                "is_current": c["cheapest"]["current"],
+                "tariffs": c["tariffs"],
+            },
+        ),
+        OctopusAccountFieldSensor(
+            account,
+            coordinator,
+            source_key="tariff_comparison",
+            key="tariff_saving",
+            name="Ahorro con Otra Tarifa",
+            icon="mdi:piggy-bank",
+            unit=CURRENCY_EURO,
+            state_class=SensorStateClass.MEASUREMENT,
+            value_fn=lambda c: c["saving"],
+            attrs_fn=lambda c: {
+                name: c[name] for name in ("first_day", "last_day", "days", "punta_kwh", "llano_kwh", "valle_kwh")
+            },
+        ),
+    ]
+
+
 def _billing_sensors(
     account: str, coordinator: OctopusCoordinator
 ) -> list[OctopusAccountFieldSensor]:
@@ -1536,7 +1578,8 @@ class OctopusConsumptionStatisticsImporter:
             )
             if parsed_daily is None:
                 continue
-            daily_by_day[day] = parsed_daily
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + parsed_daily
 
         if not daily_by_day:
             _LOGGER.debug("%s: monthly reconcile has no comparable daily totals", prefix)
@@ -1837,7 +1880,8 @@ class OctopusConsumptionStatisticsImporter:
             )
             if parsed_daily is None:
                 continue
-            daily_by_day[day] = parsed_daily
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + parsed_daily
 
         if not daily_by_day:
             _LOGGER.debug("%s: daily diagnostic returned 0 comparable rows", prefix)
@@ -2218,7 +2262,8 @@ class OctopusConsumptionStatisticsImporter:
             )
             if daily_value is None:
                 continue
-            daily_by_day[day] = daily_value
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + daily_value
 
         if not daily_by_day:
             return 0
