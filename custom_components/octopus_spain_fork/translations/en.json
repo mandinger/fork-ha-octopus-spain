@@ -93,5 +93,46 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "ev_status": {
+        "name": "Status",
+        "state": {
+          "smart_charging": "Smart charging",
+          "ready": "Ready",
+          "scheduled": "Charge scheduled",
+          "boosting": "Charging now at the normal price",
+          "paused": "Smart charging paused",
+          "unplugged": "Unplugged or away",
+          "connection_lost": "Connection lost",
+          "setting_up": "Setting up",
+          "needs_attention": "Needs attention"
+        }
+      },
+      "ev_charge_start": {
+        "name": "Charge start"
+      },
+      "ev_charge_end": {
+        "name": "Charge end"
+      },
+      "ev_planned_energy": {
+        "name": "Planned energy"
+      },
+      "ev_battery": {
+        "name": "Battery"
+      },
+      "ev_charging_power": {
+        "name": "Charging power"
+      },
+      "ev_last_charge": {
+        "name": "Last charge"
+      }
+    },
+    "binary_sensor": {
+      "ev_smart_charging": {
+        "name": "Smart charging"
+      }
+    }
   }
 }

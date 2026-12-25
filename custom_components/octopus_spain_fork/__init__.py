@@ -9,6 +9,7 @@ import voluptuous as vol
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.device_registry import DeviceEntry
 
 from .const import (
     ATTR_ACCOUNT,
@@ -19,12 +20,12 @@ from .const import (
     DOMAIN,
     SERVICE_DOWNLOAD_INVOICE,
 )
-from .coordinator import OctopusCoordinator
+from .coordinator import OctopusCoordinator, OctopusIntelligentCoordinator
 from .runtime import OctopusSpainRuntimeData, OctopusSpainConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 SERVICE_DOWNLOAD_INVOICE_SCHEMA = vol.Schema(
     {vol.Optional(ATTR_ACCOUNT): cv.string}
@@ -68,13 +69,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: OctopusSpainConfigEntry)
         api_key=entry_data.get(CONF_APIKEY),
         selected_accounts=entry_data.get(CONF_ACCOUNTS),
     )
-    entry.runtime_data = OctopusSpainRuntimeData(coordinator=coordinator)
+    intelligent = OctopusIntelligentCoordinator(
+        hass, entry, coordinator.api, accounts=lambda: coordinator.data or {}
+    )
+    entry.runtime_data = OctopusSpainRuntimeData(coordinator=coordinator, intelligent=intelligent)
 
     # Ensure config/www/octopus_spain_fork exists: HA only serves /local/ when
     # config/www existed at startup, so create it as early as possible.
     await hass.async_add_executor_job(coordinator.pdf_manager.ensure_base_dir)
 
-    await hass.async_add_executor_job(importlib.import_module, f"{__name__}.sensor")
+    await coordinator.async_config_entry_first_refresh()
+    # Smart charging is optional: if it fails, the rest must still load.
+    await intelligent.async_refresh()
+
+    for platform in PLATFORMS:
+        await hass.async_add_executor_job(importlib.import_module, f"{__name__}.{platform}")
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     _async_register_services(hass)
@@ -97,6 +106,14 @@ async def async_unload_entry(
         if not remaining:
             hass.services.async_remove(DOMAIN, SERVICE_DOWNLOAD_INVOICE)
     return unloaded
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, config_entry: OctopusSpainConfigEntry, device_entry: DeviceEntry
+) -> bool:
+    """Let the user delete a car that Octopus no longer returns."""
+    cars = config_entry.runtime_data.intelligent.data
+    return not any(domain == DOMAIN and car in cars for domain, car in device_entry.identifiers)
 
 
 async def _async_update_options(

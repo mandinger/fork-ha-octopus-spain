@@ -93,5 +93,46 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "ev_status": {
+        "name": "Estado",
+        "state": {
+          "smart_charging": "Carga inteligente",
+          "ready": "Listo",
+          "scheduled": "Carga programada",
+          "boosting": "Cargando ahora a precio normal",
+          "paused": "Carga inteligente en pausa",
+          "unplugged": "Desenchufado o fuera de casa",
+          "connection_lost": "Sin conexión",
+          "setting_up": "En configuración",
+          "needs_attention": "Requiere atención"
+        }
+      },
+      "ev_charge_start": {
+        "name": "Inicio de carga"
+      },
+      "ev_charge_end": {
+        "name": "Fin de carga"
+      },
+      "ev_planned_energy": {
+        "name": "Energía prevista"
+      },
+      "ev_battery": {
+        "name": "Batería"
+      },
+      "ev_charging_power": {
+        "name": "Potencia de carga"
+      },
+      "ev_last_charge": {
+        "name": "Última carga"
+      }
+    },
+    "binary_sensor": {
+      "ev_smart_charging": {
+        "name": "Carga inteligente"
+      }
+    }
   }
 }

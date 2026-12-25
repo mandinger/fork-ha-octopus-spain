@@ -1,16 +1,35 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from datetime import datetime, timedelta, time
 from typing import Any
 
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.helpers.event import async_track_point_in_utc_time
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .const import CONSUMPTION_IMPORT_DELAY_DAYS, UPDATE_INTERVAL
+from .const import (
+    CAR_UPDATE_INTERVAL,
+    CHARGING_SESSIONS_INTERVAL,
+    CONSUMPTION_IMPORT_DELAY_DAYS,
+    LOGIN_RETRY,
+    NO_CAR_UPDATE_INTERVAL,
+    PLAN_MAX_AGE,
+    UPDATE_INTERVAL,
+)
 from .invoice_pdf import InvoicePdfManager
-from .lib.octopus_spain_fork import OctopusApiError, OctopusSpain
+from .lib.charging import (
+    STATUS_BY_STATE,
+    ChargeSession,
+    ChargeSlot,
+    ChargingDevice,
+    last_finished,
+)
+from .lib.octopus_spain_fork import OctopusApiError, OctopusLoginError, OctopusSpain
 
 _LOGGER = logging.getLogger(__name__)
 PDF_REFRESH_BUFFER = timedelta(minutes=5)
@@ -66,6 +85,11 @@ class OctopusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # by the sensor platform to clean up entities for deselected accounts.
         self.all_accounts: list[str] = []
         self.pdf_manager = InvoicePdfManager(hass)
+
+    @property
+    def api(self) -> OctopusSpain:
+        """The API client, shared so that every coordinator uses the same token."""
+        return self._api
 
     async def _async_update_data(self) -> dict[str, Any]:
         if await self._api.login():
@@ -312,3 +336,135 @@ class OctopusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._data = new_data
         self.async_set_updated_data(new_data)
         return True
+
+
+@dataclass(frozen=True, slots=True)
+class CarData:
+    """What is known about one car or charger. ``slots`` is None when the plan is unknown."""
+
+    account: str
+    device: ChargingDevice
+    slots: tuple[ChargeSlot, ...] | None
+    last_charge: ChargeSession | None
+
+
+@dataclass(slots=True)
+class _Remembered:
+    """Answers kept between refreshes for one car."""
+
+    slots: tuple[ChargeSlot, ...] | None = None
+    slots_at: datetime | None = None
+    last_charge: ChargeSession | None = None
+    sessions_at: datetime | None = None
+    state: str | None = None
+
+
+class OctopusIntelligentCoordinator(DataUpdateCoordinator[dict[str, CarData]]):
+    """Smart charging (Intelligent Octopus Go) data, by device id.
+
+    Separate from the billing coordinator: it refreshes more often, and its
+    failures must never affect billing or consumption.
+    """
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        api: OctopusSpain,
+        accounts: Callable[[], Iterable[str]],
+    ) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name="Octopus Spain smart charging",
+            update_interval=CAR_UPDATE_INTERVAL,
+        )
+        self.data = {}
+        self._api = api
+        self._accounts = accounts
+        self._remembered: dict[str, _Remembered] = {}
+        self._unknown_states: set[str] = set()
+        self._cancel_slot_timer: CALLBACK_TYPE | None = None
+
+    async def _async_update_data(self) -> dict[str, CarData]:
+        data: dict[str, CarData] = {}
+        try:
+            for account in list(self._accounts()):
+                for device in await self._api.charging_devices(account):
+                    data[device.id] = await self._async_car(account, device)
+        except OctopusLoginError as err:
+            raise UpdateFailed(str(err), retry_after=LOGIN_RETRY.total_seconds()) from err
+        except OctopusApiError as err:
+            raise UpdateFailed(str(err)) from err
+        # Once a car has been seen, keep looking for it even if an answer omits it.
+        self.update_interval = CAR_UPDATE_INTERVAL if self._remembered else NO_CAR_UPDATE_INTERVAL
+        self._schedule_slot_timer(data)
+        return data
+
+    async def _async_car(self, account: str, device: ChargingDevice) -> CarData:
+        """Read the plan and the last charge of a car, keeping recent answers on failure."""
+        now = dt_util.utcnow()
+        memory = self._remembered.setdefault(device.id, _Remembered())
+        if device.state not in STATUS_BY_STATE and device.state not in self._unknown_states:
+            self._unknown_states.add(device.state)
+            _LOGGER.warning("Unknown car state %s; please report it so it can be added", device.state)
+
+        try:
+            memory.slots, memory.slots_at = await self._api.planned_charges(device.id), now
+        except OctopusApiError as err:
+            # Often the limit of 5 requests a minute, which the Octopus app shares.
+            _LOGGER.debug("Could not read the planned charges: %s", err)
+            if memory.slots_at is None or now - memory.slots_at > PLAN_MAX_AGE:
+                memory.slots = None
+
+        # A change of state can mean that a charge has just ended.
+        if (
+            memory.sessions_at is None
+            or memory.state != device.state
+            or now - memory.sessions_at >= CHARGING_SESSIONS_INTERVAL
+        ):
+            try:
+                sessions = await self._api.charging_sessions(account, device.id)
+                memory.last_charge, memory.sessions_at = last_finished(sessions, now), now
+                memory.state = device.state
+            except OctopusApiError as err:
+                _LOGGER.debug("Could not read the charging sessions: %s", err)
+
+        return CarData(account, device, memory.slots, memory.last_charge)
+
+    @callback
+    def _schedule_slot_timer(self, data: dict[str, CarData]) -> None:
+        """Update the entities at the exact time the next slot starts or ends."""
+        self._stop_slot_timer()
+        if self._shutdown_requested:
+            return
+        now = dt_util.utcnow()
+        times = [
+            moment
+            for car in data.values()
+            for slot in car.slots or ()
+            for moment in (slot.start, slot.end)
+            if moment > now
+        ]
+        if times:
+            self._cancel_slot_timer = async_track_point_in_utc_time(
+                self.hass, self._async_slot_changed, min(times)
+            )
+
+    @callback
+    def _async_slot_changed(self, _now: datetime) -> None:
+        self._cancel_slot_timer = None
+        self.async_update_listeners()
+        self._schedule_slot_timer(self.data)
+
+    @callback
+    def _stop_slot_timer(self) -> None:
+        if self._cancel_slot_timer is not None:
+            self._cancel_slot_timer()
+            self._cancel_slot_timer = None
+
+    async def async_shutdown(self) -> None:
+        """Stop refreshing and cancel the slot timer."""
+        self._stop_slot_timer()
+        await super().async_shutdown()

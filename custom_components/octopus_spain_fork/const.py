@@ -1,4 +1,5 @@
 """Constants for Octopus Energy Spain."""
+from datetime import timedelta
 from typing import Final
 
 DOMAIN = "octopus_spain_fork"
@@ -10,6 +11,15 @@ CONF_AUTH_TYPE: Final = "auth_type"
 # missing or empty, every discovered account is loaded (backward compatible).
 CONF_ACCOUNTS: Final = "accounts"
 UPDATE_INTERVAL = 2
+# Smart charging (Intelligent Octopus Go) is refreshed on its own schedule.
+# Accounts without a car are only checked now and then, in case one is added.
+CAR_UPDATE_INTERVAL: Final = timedelta(minutes=3)
+NO_CAR_UPDATE_INTERVAL: Final = timedelta(hours=UPDATE_INTERVAL)
+CHARGING_SESSIONS_INTERVAL: Final = timedelta(minutes=30)
+# How long the last known plan is trusted while Octopus does not return a new one.
+PLAN_MAX_AGE: Final = timedelta(minutes=30)
+# Kraken blocks users who log in too often, so wait after a refused login.
+LOGIN_RETRY: Final = timedelta(minutes=30)
 CONSUMPTION_IMPORT_DELAY_DAYS = 0
 # The statistics importer reconstructs a rolling window that normally starts at
 # the first of the current month. Distributor readings land 1-3 days late, so on

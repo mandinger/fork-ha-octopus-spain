@@ -59,6 +59,7 @@ from .const import (
     STATISTICS_BACKFILL_DAYS,
 )
 from .coordinator import OctopusCoordinator
+from .intelligent import SENSORS as CAR_SENSORS, CarSensor, async_setup_car_entities
 from .runtime import OctopusSpainConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
@@ -188,8 +189,6 @@ def _remove_deselected_account_entities(
     registry = er.async_get(hass)
     slug_by_account = {account: _account_slug(account) for account in all_accounts}
     for entity_entry in _config_entry_entities(registry, entry):
-        if entity_entry.domain != "sensor":
-            continue
         account = _account_for_unique_id(entity_entry.unique_id, slug_by_account)
         if account in deselected:
             registry.async_remove(entity_entry.entity_id)
@@ -243,7 +242,6 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data.coordinator
-    await coordinator.async_config_entry_first_refresh()
 
     sensors = []
     accounts = list(coordinator.data)
@@ -376,6 +374,7 @@ async def async_setup_entry(
         # Billing cycle and payment forecast
         sensors.extend(_billing_sensors(account, coordinator))
     async_add_entities(sensors)
+    async_setup_car_entities(entry, async_add_entities, CAR_SENSORS, CarSensor)
 
 
 class OctopusWallet(CoordinatorEntity[OctopusCoordinator], SensorEntity):

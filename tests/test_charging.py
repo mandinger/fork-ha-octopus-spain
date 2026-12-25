@@ -124,6 +124,8 @@ def test_status_tells_planned_from_running():
     assert charging.charger_status(car, (slot,), slot.start) == "smart_charging"
     assert charging.charger_status(car, (slot,), slot.end) == "scheduled"
     assert charging.charger_status(car, None, slot.start) == "scheduled"
+    # Right after a change the state can lag behind the plan.
+    assert charging.charger_status(car, (replace(slot, kind="BOOST"),), slot.start) == "scheduled"
 
 
 def test_status_of_other_states():
