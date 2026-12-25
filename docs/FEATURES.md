@@ -96,7 +96,7 @@ La integración no ofrece consumo en tiempo real: importa retroactivamente los d
 
 ## Coche eléctrico (Intelligent Octopus Go)
 
-Si tienes un coche o cargador conectado a Octopus, aparece como un dispositivo propio en Home Assistant. No hay que configurar nada, y sin coche no se crea ninguna entidad. De momento es **solo lectura**: Home Assistant muestra lo que hace Octopus, pero no cambia nada.
+Si tienes un coche o cargador conectado a Octopus, aparece como un dispositivo propio en Home Assistant. No hay que configurar nada, y sin coche no se crea ninguna entidad.
 
 | Entidad | Estado | Atributos |
 |---|---|---|
@@ -134,24 +134,54 @@ A diciembre de 2026, según la [web de Octopus](https://octopusenergy.es/tarifa-
 
 ⚠️ El precio reducido es **solo para el coche**. A diferencia del Reino Unido, el resto de la casa paga su precio normal también durante una carga inteligente.
 
-### Ejemplo: aprovechar las horas solares
+### Controles
 
-Avisa antes de las 12:00 si el coche no está enchufado:
+Están en la sección *Configuración* del dispositivo. Por eso no les afectan las órdenes para una habitación entera, como "apagar todo". Solo aparecen los que Octopus permite para tu coche.
+
+| Control | Qué hace |
+|---|---|
+| Objetivo de carga | Nivel de batería al que llegar, todos los días. Con un cargador que no conoce el nivel se llama **Carga a añadir** |
+| Listo a las | Hora a la que el coche debe estar cargado: de 04:00 a 11:00, cada media hora |
+| Permitir carga inteligente | Apagado, Octopus deja de controlar la carga |
+| Cargar ahora a precio normal | Empieza a cargar en el momento. Al apagarlo, vuelve la carga inteligente |
+
+- **Octopus elige las horas**, no tú: solo se puede cambiar cuánto cargar y para cuándo.
+- ⚠️ **El objetivo también es el límite del propio coche.** Con un objetivo del 60 %, el coche tampoco pasará del 60 % en un cargador de carretera.
+- Cada cambio se envía una sola vez. Si Octopus lo rechaza, verás el motivo. Si no responde, mira el estado al cabo de un minuto antes de repetirlo.
+- El nuevo plan tarda uno o dos minutos en aparecer.
+
+### Acciones
+
+**`octopus_spain_fork.set_charge_preferences`** cambia el porcentaje, la hora o las dos cosas a la vez:
 
 ```yaml
-alias: Enchufar el coche para las horas solares
-triggers:
-  - trigger: time
-    at: "11:45:00"
-conditions:
-  - condition: state
-    entity_id: sensor.mi_coche_estado
-    state: unplugged
-actions:
-  - action: notify.notify
-    data:
-      message: Enchufa el coche antes de las 12:00 para cargar en horas solares.
+action: octopus_spain_fork.set_charge_preferences
+data:
+  device_id: <tu coche>
+  percentage: 80
+  ready_by: "07:30:00"
 ```
+
+**`octopus_spain_fork.start_boost_charge`** carga ahora, a precio normal, hasta una hora (`end_time`) **o** hasta un nivel (`percentage`). Sin ninguno de los dos, sigue hasta el límite del coche:
+
+```yaml
+action: octopus_spain_fork.start_boost_charge
+data:
+  device_id: <tu coche>
+  percentage: 90
+```
+
+### Cargar solo en horas solares
+
+El blueprint [solar_hours_only.yaml](../blueprints/automation/octopus_spain_fork/solar_hours_only.yaml) mueve el objetivo por ti:
+
+| El coche está | Objetivo |
+|---|---|
+| Enchufado, de 12:00 a 17:00 | El que elijas (100 % por defecto) |
+| Enchufado a otras horas | El nivel actual de la batería, o un mínimo si tiene menos (50 % por defecto) |
+| Desenchufado, o con "Cargar ahora" | El de las horas solares, para no dejar limitado el coche |
+
+Para usarlo, copia el archivo en `config/blueprints/automation/octopus_spain_fork/` y créalo en *Ajustes → Automatizaciones → Blueprints*. Mientras esté activo, cambia el objetivo en la automatización y no en la app de Octopus.
 
 ## Mejoras previstas
 

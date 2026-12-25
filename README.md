@@ -140,9 +140,9 @@ Uso en interfaz:
 - Mas detalles pendientes de documentación.
 
 ## Coche eléctrico (Intelligent Octopus Go)
-Si tienes un coche o cargador conectado a Octopus, verás un dispositivo con su estado, la carga en curso o la siguiente, la energía prevista separada por precio, el nivel de batería, la potencia y la última carga. Es de solo lectura.
+Si tienes un coche o cargador conectado a Octopus, verás un dispositivo con su estado, la carga en curso o la siguiente, la energía prevista separada por precio, el nivel de batería, la potencia y la última carga. También puedes cambiar el objetivo y la hora, pausar la carga inteligente o cargar en el momento.
 
-Los detalles, los precios y un ejemplo de automatización están en [FEATURES.md](docs/FEATURES.md#coche-eléctrico-intelligent-octopus-go).
+Los detalles, los precios y una automatización para cargar solo en horas solares están en [FEATURES.md](docs/FEATURES.md#coche-eléctrico-intelligent-octopus-go).
 
 ## Uso
 

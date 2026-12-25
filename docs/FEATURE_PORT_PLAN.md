@@ -4,8 +4,8 @@ What this fork can take over from the UK `HomeAssistant-OctopusEnergy` integrati
 **Intelligent Octopus Go** (smart EV charging). First written in July 2026 without an enrolled account;
 the EV part was rewritten on 2026-12-25 against the current API.
 
-**Status:** the sensors of Phase 1 are built and were checked against a real account; the energy
-statistics are not. Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
+**Status:** the sensors of Phase 1 and the controls of Phase 2 are built. The sensors were checked against a
+real account; the controls have not changed anything on one yet. The energy statistics are not built. Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
 data and every planned control, during a boost, during a smart charge and unplugged. Still to see: the
 half-hour energy of a smart charge. We have changed nothing on the account; the owner made every change
 in the Octopus app.
@@ -143,8 +143,6 @@ Grouped under one Home Assistant device per car or charger, with translated name
 | Charging power | sensor (kW) | `activePower` | if the car reports it |
 | Last charge | sensor (kWh) | newest **finished** session; attributes: start, end, type, battery added, problem | always |
 
-The target and ready-by time arrive in Phase 2 as controls, so nobody has to move from a sensor to a control later.
-
 Status values, from the API's own descriptions:
 
 | API state | Status |
@@ -172,6 +170,9 @@ flowed inside a long night session. Decide after seeing a smart charge the next 
 
 ## Phase 2: controls
 
+Built on 2026-12-25: `number.py`, `select.py`, `switch.py`, `actions.py`, the write rules in
+`coordinator.py`, and a blueprint for the solar hours. Tested with a fake Octopus only.
+
 | Control | Home Assistant form | Mutation | Needs capability |
 |---|---|---|---|
 | Charge target | number | `setDevicePreferences` | `FlexUpdatePreferencesCapability` |
@@ -180,13 +181,15 @@ flowed inside a long night session. Decide after seeing a smart charge the next 
 | Smart charging on or off | switch | `updateDeviceSmartControl` | `FlexSuspendDeviceCapability` |
 | Charge now (normal price) | switch | `updateBoostCharge` | `FlexTriggerBoostChargeCapability`, `FlexCancelBoostChargeCapability` |
 | Charge now until a time or battery level | action `start_boost_charge` | `updateBoostCharge` | same |
+| Solar hours only | blueprint, on top of the charge target | none of its own | same as the target |
 
 A control is created only if the capability's support type is `FLEX_SERVICE`. `THIRD_PARTY_SERVICE`
 means it can only be used in another company's app.
 
 Rules for every write:
-1. **Send once.** Renew the token beforehand and never repeat a write, not even after a timeout. Then read
-   the device again to see what happened.
+1. **Send once, one at a time.** Renew the token beforehand and never repeat a write, not even after a
+   timeout. Then read the device again to see what happened, every 45 seconds for three minutes. Until
+   Octopus returns the new value, the control shows the requested one, so it does not jump back.
 2. **Report refusals** as a translated error with Octopus's reason (`boostChargeRefusalReasons`, for
    example not at home or already full). An empty answer counts as a failure.
 3. **Send all seven days with the same target and time.** Reported: Spain refuses different days with
@@ -194,9 +197,10 @@ Rules for every write:
    has different days, refuse the change instead of flattening them.
 4. **Take limits from `preferenceSetting`**, never from constants.
 5. **Use `EntityCategory.CONFIG`**, so turning off everything in a room does not stop a charge.
-6. For a boost, send an end time or a battery level, never both. Reported: end times must fall on :00 or :30.
+6. For a boost, send an end time or a battery level, never both. The schema accepts any whole minute.
+   Reported from Italy: end times must fall on :00 or :30.
 
-Each control is tested once on the real car, and **the account owner approves each test beforehand**:
+Each control still has to be tested once on the real car, **by the account owner**:
 
 | Order | Test | Effect |
 |---|---|---|
@@ -236,7 +240,7 @@ Each step is one or more commits on `feature/intelligent-go`, with tests.
 5. ✅ Second coordinator, entities and translations.
 6. Energy dashboard statistics.
 7. `docs/FEATURES.md`, README and version. **First release, read-only.**
-8. Controls, one at a time, each with its approved live test. **Second release.**
+8. ✅ Controls and the solar hours blueprint. Still to do: the live tests. **Second release.**
 9. Cost and savings.
 
 Tests cover at least: no device creates no entities, `{"data": null}`, a failed plan request keeps the
