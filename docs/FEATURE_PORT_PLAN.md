@@ -6,8 +6,9 @@ the EV part was rewritten on 2026-12-25 against the current API.
 
 **Status:** the sensors of Phase 1 are built and were checked against a real account; the energy
 statistics are not. Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
-data and every planned control, during a boost and during a smart charge. Still to see: the car
-unplugged, and a finished smart charge by half hours. We have changed nothing on the account.
+data and every planned control, during a boost, during a smart charge and unplugged. Still to see: the
+half-hour energy of a smart charge. We have changed nothing on the account; the owner made every change
+in the Octopus app.
 
 "Reported" marks something another project saw on a real account that we have not confirmed ourselves.
 
@@ -70,9 +71,13 @@ during a smart charge, and on a second account without a car.
 | Which controls? | Preferences, pause, boost and cancel boost, all `FLEX_SERVICE` | Every planned control is possible. There is no charging duration cap |
 | Planned charges? | A boost is listed too, as type `BOOST`. Energy is negative | Check the type, and use absolute values |
 | After a change? | When the owner stopped a boost, the plan was empty for about two minutes. Then `SMART` slots appeared and the state went from `SMART_CONTROL_CAPABLE` to `SMART_CONTROL_IN_PROGRESS` | An empty plan with the state "ready" can just mean Octopus is still planning |
+| When the target is lowered? | Below the battery level, every slot disappeared and the charge stopped within a minute | A target change is enough to stop charging. See "solar hours" below |
+| Does the target affect the car? | Yes. Octopus also set the car's **own charge limit** to it (`stateOfChargeLimit.upperSocLimit`) | A low target also limits charging away from home |
+| Unplugged? | `SMART_CONTROL_NOT_AVAILABLE` and an empty plan. The power went to 0 about a minute later | Show 0 kW when unplugged, whatever the last reading says |
 | How long will it take? | The plan follows the registered charger power (`chargePointPowerOutput`), not the real one. The car drew about 40% more than planned | Do not work out the finish time from the plan alone |
-| Past charges? | A session in progress is listed with its **planned** end and energy. In the two sessions we saw, `cost` was empty, and `dispatches` was empty once finished | Only trust finished sessions, and calculate the cost ourselves |
-| Energy already charged? | `completedDispatches`: kWh per half hour, 12 hours back. It varies, so it looks measured; still to be compared with the battery level. `source` is `unknown` during a boost | Best source for statistics. Tell smart from boost by comparing with the sessions |
+| Past charges? | A session in progress is listed with its **planned** end and energy. In the two sessions we saw, `cost` was empty, and `dispatches` was empty once finished. When Octopus re-plans, it closes the session (`CHARGING_OPTIMISATION_CREATED`) and joins the pieces a few minutes after the charge ends | Only trust finished sessions, join the pieces, and calculate the cost ourselves |
+| Are the kWh right? | For the smart charge, yes: they match the battery's gain plus normal losses. The last part of a boost was counted too low | Fine for smart charges, which are the ones refunded |
+| Energy already charged? | `completedDispatches`: kWh per half hour, 12 hours back. The boost appeared within about 15 minutes, but nothing from the smart charge after 45. `source` is `unknown` | Not reliable enough for statistics until a smart charge shows up |
 | Longer history for the car? | No: `measurements` with the car's id fails (`KT-CT-7899`) | Keep our own history |
 | The EV price? | Not in the API: `agreementRates` answers `KT-CT-1111` | It has to be a setting |
 | The monthly credit? | It has its own ledger, `FLEXIBILITY_TARIFFS_CREDIT_STORAGE_LEDGER`, still empty | Read that ledger. Its labels can be checked after the first credit |
@@ -87,10 +92,16 @@ But it does use those hours: with the car plugged in early in the afternoon and 
 plan started at once. About 60% of the energy fell before 17:00, and the rest in the early evening and early
 morning (one observation).
 
-So the idea to try with the Phase 2 controls is **"solar hours only"**: raise the target at 12:00, and at 17:00
-lower it to the level already reached, which should remove the slots at the higher price. The owner can
-check this in the Octopus app before we build it. The alternative, pausing at 17:00 and resuming at 12:00,
-is riskier: a paused car may start charging by itself at the home price.
+So **"solar hours only"** is possible with the Phase 2 controls, and the owner has tested the key step in the
+Octopus app: lowering the target removes the remaining slots. The rule would be:
+
+- Plugged in from 12:00 to 17:00: the high target.
+- Plugged in at any other time: a target no higher than the current battery level.
+- Unplugged: the high target again, because the target is also the car's own limit. Otherwise a trip would
+  start with a car that refuses to charge.
+
+The alternative, pausing at 17:00 and resuming at 12:00, is riskier: a paused car may start charging by
+itself at the home price.
 
 ## Phase 1: sensors
 
@@ -151,14 +162,13 @@ Status values, from the API's own descriptions:
 
 ### Energy dashboard (not built yet)
 
-First check Octopus's kWh against the battery level on a finished smart charge: for a finished boost they
-were lower than the battery suggested, and statistics cannot easily be corrected afterwards.
+Two hourly statistics per account, smart and boost kWh. Hourly data is enough to separate solar hours from
+the rest. They are keyed by account, not by device, because re-registering a car gives it a new device id
+and would start a new series.
 
-Two hourly statistics per account, smart and boost kWh, built from the half hours in
-`completedDispatches`. Hourly data is enough to separate solar hours from the rest. If Home Assistant was
-off for more than 12 hours, the gap is filled from the finished session, spread over its hours. They are
-keyed by account, not by device, because re-registering a car gives it a new device id and would start a
-new series.
+The source is still open, and statistics are hard to correct afterwards. `completedDispatches` has real half
+hours but did not show the smart charge. `chargingSessions` has the right total, but not when the energy
+flowed inside a long night session. Decide after seeing a smart charge the next day.
 
 ## Phase 2: controls
 
@@ -220,7 +230,7 @@ charging duration cap (it does not apply in Spain).
 Each step is one or more commits on `feature/intelligent-go`, with tests.
 
 1. ✅ Refresh the schema snapshot and this plan.
-2. ✅ Phase 0, and fixtures with invented values. Still to see: the car unplugged, a finished smart charge.
+2. ✅ Phase 0, and fixtures with invented values. Still to see: a smart charge by half hours.
 3. ✅ Client: token renewal, devices, planned charges and charging sessions.
 4. ✅ Setup changes: first refresh and cleanup.
 5. ✅ Second coordinator, entities and translations.
