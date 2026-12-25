@@ -15,6 +15,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from custom_components.octopus_spain_fork import async_remove_config_entry_device
 from custom_components.octopus_spain_fork.const import CONF_ACCOUNTS, CONF_APIKEY, DOMAIN
 from custom_components.octopus_spain_fork.lib import charging
+from custom_components.octopus_spain_fork.lib.billing import parse_details
 from custom_components.octopus_spain_fork.lib.octopus_spain_fork import (
     OctopusApiError,
     OctopusLoginError,
@@ -78,6 +79,9 @@ def octopus(monkeypatch, freezer, tmp_path, hass):
     async def empty(*_args, **_kwargs):
         return []
 
+    async def details(_self, _account):
+        return parse_details({})
+
     async def login(self):
         self._token = "token"  # pylint: disable=protected-access
         return True
@@ -113,6 +117,7 @@ def octopus(monkeypatch, freezer, tmp_path, hass):
         "accounts": accounts,
         "account": account,
         "supply_points": nothing,
+        "billing_details": details,
         "hourly_consumption": empty,
         "daily_consumption": empty,
         "charging_devices": devices,

@@ -30,6 +30,8 @@ LOGIN_RETRY: Final = timedelta(minutes=30)
 CONSUMPTION_IMPORT_DELAY_DAYS = 0
 # How much past usage the tariff comparison is based on.
 TARIFF_COMPARISON_DAYS: Final = 365
+# How often to read daily usage again. New days are published once a day, at no fixed time.
+DAILY_USAGE_INTERVAL: Final = timedelta(hours=6)
 # The statistics importer reconstructs a rolling window that normally starts at
 # the first of the current month. Distributor readings land 1-3 days late, so on
 # the 1st the tail of the previous month is still unpublished; without a

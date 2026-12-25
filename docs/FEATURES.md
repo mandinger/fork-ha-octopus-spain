@@ -67,6 +67,31 @@ data:
 
 Si la API no devuelve los datos de contrato, estos sensores aparecen como *no disponibles* y se recuperan en el siguiente ciclo.
 
+## Facturas, coste y contrato
+
+| Entidad | Estado | Atributos |
+|---|---|---|
+| Facturas del Último Año | Suma de las facturas de los últimos 365 días (€) | `invoices`: la lista con `issued`, `from`, `to` y `amount` |
+| Cargo de la Última Factura | Día en que se cobra en el banco | `amount`, `issued`, `paid` |
+| Coste desde la Última Factura | Lo que llevas gastado desde la última factura (€) | `first_day`, `last_day`, `days`, `kwh`, `energy_cost`, `power_cost` |
+| Próxima Factura Estimada | Importe previsto de la próxima factura (€) | `first_day`, `last_day` |
+| Consumo Punta / Llano / Valle del Mes | kWh de cada periodo en el mes natural | `previous_month`, `last_day`, `last_day_kwh` |
+| Renovación del Contrato | Día en que se renueva el contrato | `days_left`, `next_tariff_code`: la tarifa a la que pasarías |
+| Teléfono de Averías | El de tu distribuidora, para cortes de luz (diagnóstico) | `company` |
+| Crédito Reembolsable | Saldo que puedes pedir que te devuelvan (€, diagnóstico) | `can_request`, `reason` |
+
+- **Los datos de consumo llegan con unos dos días de retraso**: `last_day` indica hasta qué día están incluidos. El primer día o dos del mes, el consumo del mes aparece como desconocido.
+- El coste incluye energía, potencia, cuota diaria e impuestos. La estimación añade el alquiler del contador y supone que el resto del mes será como los días conocidos y que la factura cubre un mes. Con pocos días se desvía más: a mitad del periodo, un 10 % arriba o abajo es normal. Hacen falta al menos 5 días de datos.
+- Los abonos de Intelligent Octopus Go no se descuentan, porque Octopus los devuelve aparte.
+- El coste y la estimación tienen los mismos requisitos que el comparador de tarifas: contrato 2.0TD de precio fijo y sin autoconsumo.
+
+### Avisos
+
+Dos blueprints en [blueprints/automation/octopus_spain_fork](../blueprints/automation/octopus_spain_fork/), que se copian en `config/blueprints/automation/octopus_spain_fork/`. Por defecto crean una notificación en Home Assistant; puedes elegir otra acción, como un aviso en el móvil:
+
+- **new_invoice.yaml**: cuando Octopus emite una factura, con el importe y el día del cargo.
+- **contract_renewal.yaml**: unos días antes de la renovación del contrato (30 por defecto).
+
 ## Comparador de tarifas
 
 Calcula cuánto habrías pagado con cada tarifa que Octopus vende hoy, usando tu consumo real en punta, llano y valle del último año (o desde que hay datos).

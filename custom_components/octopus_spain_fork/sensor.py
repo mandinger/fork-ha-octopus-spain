@@ -374,7 +374,7 @@ async def async_setup_entry(
 
         # Billing cycle and payment forecast
         sensors.extend(_billing_sensors(account, coordinator))
-        sensors.extend(_tariff_comparison_sensors(account, coordinator, account_data.get("contract")))
+        sensors.extend(_insight_sensors(account, coordinator, account_data.get("contract")))
     async_add_entities(sensors)
     async_setup_car_entities(entry, async_add_entities, CAR_SENSORS, CarSensor)
 
@@ -1052,6 +1052,120 @@ def _contract_sensors(
             )
         )
     return sensors
+
+
+def _days_until(day: date | None) -> int | None:
+    return (day - dt_util.now().date()).days if day else None
+
+
+def _insight_sensors(
+    account: str, coordinator: OctopusCoordinator, contract: Mapping[str, Any] | None
+) -> list[OctopusAccountFieldSensor]:
+    """Build the sensors about invoices, and with a contract those about it and its usage."""
+
+    def sensor(source_key: str, key: str, name: str, icon: str, value_fn, **options) -> OctopusAccountFieldSensor:
+        return OctopusAccountFieldSensor(
+            account, coordinator, source_key=source_key, key=key, name=name, icon=icon, value_fn=value_fn, **options
+        )
+
+    sensors = [
+        sensor(
+            "invoice_history",
+            "invoices_last_year",
+            "Facturas del Último Año",
+            "mdi:file-document-multiple",
+            lambda h: h["total"],
+            unit=CURRENCY_EURO,
+            attrs_fn=lambda h: {"invoices": h["invoices"]},
+        ),
+        sensor(
+            "latest_charge",
+            "invoice_charge_date",
+            "Cargo de la Última Factura",
+            "mdi:bank-transfer-out",
+            lambda c: c["date"],
+            device_class=SensorDeviceClass.DATE,
+            attrs_fn=lambda c: {name: c[name] for name in ("amount", "issued", "paid")},
+        ),
+        sensor(
+            "refund",
+            "refundable_credit",
+            "Crédito Reembolsable",
+            "mdi:cash-refund",
+            lambda r: r["amount"],
+            unit=CURRENCY_EURO,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            attrs_fn=lambda r: {"can_request": r["can_request"], "reason": r["reason"]},
+        ),
+    ]
+    if not contract:
+        return sensors
+    sensors += [
+        sensor(
+            "network_operator",
+            "grid_fault_phone",
+            "Teléfono de Averías",
+            "mdi:phone-alert",
+            lambda o: o["phone"],
+            entity_category=EntityCategory.DIAGNOSTIC,
+            attrs_fn=lambda o: {"company": o["name"]},
+        ),
+        sensor(
+            "contract",
+            "contract_renewal",
+            "Renovación del Contrato",
+            "mdi:calendar-refresh",
+            lambda c: _coerce_date(c.get("valid_to")),
+            device_class=SensorDeviceClass.DATE,
+            attrs_fn=lambda c: {
+                "days_left": _days_until(_coerce_date(c.get("valid_to"))),
+                "next_tariff_code": c.get("next_product_code"),
+            },
+        ),
+    ]
+    for index, period in enumerate(("Punta", "Llano", "Valle")):
+        sensors.append(
+            sensor(
+                "month_usage",
+                f"{period.lower()}_month_usage",
+                f"Consumo {period} del Mes",
+                "mdi:home-lightning-bolt",
+                lambda u, i=index: u["month"][i],
+                unit=UnitOfEnergy.KILO_WATT_HOUR,
+                device_class=SensorDeviceClass.ENERGY,
+                attrs_fn=lambda u, i=index: {
+                    "previous_month": u["previous_month"][i],
+                    "last_day": u["last_day"],
+                    "last_day_kwh": u["latest"][i],
+                },
+            )
+        )
+    if current_tariff(contract) is None or contracted_power(contract) is None:
+        return sensors
+    return [
+        *sensors,
+        sensor(
+            "running_bill",
+            "cost_since_invoice",
+            "Coste desde la Última Factura",
+            "mdi:cash-clock",
+            lambda b: b["cost"],
+            unit=CURRENCY_EURO,
+            attrs_fn=lambda b: {
+                name: b[name] for name in ("first_day", "last_day", "days", "kwh", "energy_cost", "power_cost")
+            },
+        ),
+        sensor(
+            "running_bill",
+            "next_invoice_estimate",
+            "Próxima Factura Estimada",
+            "mdi:crystal-ball",
+            lambda b: b["estimate"],
+            unit=CURRENCY_EURO,
+            attrs_fn=lambda b: {"first_day": b["first_day"], "last_day": b["estimate_last_day"]},
+        ),
+        *_tariff_comparison_sensors(account, coordinator, contract),
+    ]
 
 
 def _tariff_comparison_sensors(
