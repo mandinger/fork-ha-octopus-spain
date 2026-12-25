@@ -1,10 +1,26 @@
+import asyncio
+import base64
 from datetime import datetime, timedelta, time, timezone
+import json
 import logging
 from typing import Any, Optional
 from urllib.parse import parse_qs, urlparse
 
+import aiohttp
 from python_graphql_client import GraphqlClient
 from homeassistant.util import dt as dt_util
+
+from .charging import (
+    DEVICES_QUERY,
+    PLANNED_QUERY,
+    SESSIONS_QUERY,
+    ChargeSession,
+    ChargeSlot,
+    ChargingDevice,
+    parse_devices,
+    parse_sessions,
+    parse_slots,
+)
 
 GRAPH_QL_ENDPOINT = "https://api.oees-kraken.energy/v1/graphql/"
 SOLAR_WALLET_LEDGER = "SOLAR_WALLET_LEDGER"
@@ -12,12 +28,45 @@ ELECTRICITY_LEDGER = "SPAIN_ELECTRICITY_LEDGER"
 # Page size for the paginated measurements query. Large windows paginate via
 # pageInfo.endCursor instead of silently truncating at the first page.
 MEASUREMENTS_PAGE = 1500
+# Tokens last about an hour. Renew them this long before they expire.
+TOKEN_RENEW_BEFORE = timedelta(minutes=5)
+READ_TIMEOUT_SECONDS = 30
+EXPIRED_TOKEN_CODES = {"KT-CT-1120", "KT-CT-1124"}
+NO_DEVICE_CODE = "KT-CT-4301"
 
 _LOGGER = logging.getLogger(__name__)
 
 
 class OctopusApiError(Exception):
     """Error returned by the Octopus GraphQL API (a response with no usable data)."""
+
+    def __init__(self, message: str = "", codes: set[str] | None = None) -> None:
+        super().__init__(message)
+        self.codes = codes or set()
+
+
+class OctopusLoginError(OctopusApiError):
+    """Octopus did not accept the login."""
+
+
+def _error_codes(response: Any) -> set[str]:
+    """Return the Kraken error codes (KT-CT-...) of a GraphQL response."""
+    errors = (response.get("errors") if isinstance(response, dict) else None) or []
+    codes = {(error.get("extensions") or {}).get("errorCode") for error in errors if isinstance(error, dict)}
+    return codes - {None}
+
+
+def _expires_soon(token: str) -> bool:
+    """Tell whether a Kraken token (a JWT) is about to expire.
+
+    A token that cannot be read is kept until Kraken rejects it.
+    """
+    try:
+        payload = token.split(".")[1]
+        expiry = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["exp"]
+        return expiry - datetime.now(timezone.utc).timestamp() <= TOKEN_RENEW_BEFORE.total_seconds()
+    except (IndexError, KeyError, TypeError, ValueError):
+        return False
 
 
 def _error_message(response: Any) -> str:
@@ -128,6 +177,63 @@ class OctopusSpain:
         self._password = password
         self._apikey = apikey
         self._token = None
+        self._login_lock = asyncio.Lock()
+
+    async def ensure_token(self, rejected: str | None = None) -> bool:
+        """Log in unless there is a token that stays valid for a few more minutes.
+
+        ``rejected`` is a token Kraken no longer accepts. One login runs at a time,
+        because Kraken allows few of them and blocks users who exceed the limit.
+        """
+        async with self._login_lock:
+            token = self._token
+            if token is not None and token != rejected and not _expires_soon(token):
+                return True
+            return await self.login()
+
+    async def _read(self, query: str, variables: dict, field: str) -> Any:
+        """Run a query and return one field of its data.
+
+        Raises OctopusApiError when the field is missing. An expired token is renewed
+        and the query sent once more, which is only safe because queries change nothing.
+        """
+        rejected = None
+        try:
+            async with asyncio.timeout(READ_TIMEOUT_SECONDS):
+                while True:
+                    if not await self.ensure_token(rejected):
+                        raise OctopusLoginError("Octopus did not accept the login")
+                    token = self._token
+                    client = GraphqlClient(endpoint=GRAPH_QL_ENDPOINT, headers={"authorization": token})
+                    response = await client.execute_async(query, variables)
+                    if rejected is not None or not _error_codes(response) & EXPIRED_TOKEN_CODES:
+                        break
+                    rejected = token
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            raise OctopusApiError(f"Octopus did not answer ({type(err).__name__})") from err
+
+        value = ((response if isinstance(response, dict) else {}).get("data") or {}).get(field)
+        if value is None:
+            raise OctopusApiError(_error_message(response), _error_codes(response))
+        return value
+
+    async def charging_devices(self, account: str) -> list[ChargingDevice]:
+        """Return the account's cars and chargers; an empty list when it has none."""
+        try:
+            return parse_devices(await self._read(DEVICES_QUERY, {"account": account}, "devices"))
+        except OctopusApiError as err:
+            if NO_DEVICE_CODE in err.codes:
+                return []
+            raise
+
+    async def planned_charges(self, device_id: str) -> tuple[ChargeSlot, ...]:
+        """Return a device's planned charges. Kraken allows 5 of these a minute."""
+        return parse_slots(await self._read(PLANNED_QUERY, {"device": device_id}, "flexPlannedDispatches"))
+
+    async def charging_sessions(self, account: str, device_id: str) -> list[ChargeSession]:
+        """Return a device's latest charging sessions."""
+        variables = {"account": account, "device": device_id}
+        return parse_sessions(await self._read(SESSIONS_QUERY, variables, "devices"))
 
     async def login(self):
         mutation = """

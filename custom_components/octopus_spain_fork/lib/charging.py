@@ -1,0 +1,281 @@
+"""Intelligent Octopus Go: queries, models and rules for smart EV charging.
+
+Pure code, without network or Home Assistant. See docs/FEATURE_PORT_PLAN.md.
+"""
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+_STATUS_FIELDS = "stateOfCharge { value timestamp } activePower { value timestamp }"
+
+DEVICES_QUERY = """
+query getChargingDevices($account: String!) {
+  devices(accountNumber: $account) {
+    __typename
+    id
+    name
+    status {
+      currentState
+      isSuspended
+      ... on SmartFlexVehicleStatus { %s }
+      ... on SmartFlexChargePointStatus { %s }
+    }
+    ... on SmartFlexVehicle { make model }
+    ... on SmartFlexChargePoint { make model }
+  }
+}
+""" % (_STATUS_FIELDS, _STATUS_FIELDS)
+
+PLANNED_QUERY = """
+query getPlannedCharges($device: String!) {
+  flexPlannedDispatches(deviceId: $device) { start end type energyAddedKwh }
+}
+"""
+
+SESSIONS_QUERY = """
+query getChargingSessions($account: String!, $device: String!) {
+  devices(accountNumber: $account, deviceId: $device) {
+    ... on ElectricDevice {
+      chargingSessions(last: 10, sessionTypes: [SMART, BOOST]) {
+        edges {
+          node {
+            start
+            end
+            stateOfChargeChange
+            stateOfChargeFinal
+            energyAdded { value }
+            ... on SmartFlexChargingSession {
+              type
+              problems {
+                ... on SmartFlexChargingError { cause }
+                ... on SmartFlexChargingTruncation { truncationCause }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
+SMART = "SMART"
+
+# The devices query also returns inverters, batteries and other devices.
+_CHARGING_TYPES = {"SmartFlexVehicle", "SmartFlexChargePoint"}
+_RETIRED = "RETIRED"
+
+# Octopus prices the car's energy by mainland time, also in the Canary Islands.
+SOLAR_TIMEZONE = ZoneInfo("Europe/Madrid")
+SOLAR_START_HOUR = 12
+SOLAR_END_HOUR = 17
+
+# Slots this close together are one charge.
+_SAME_CHARGE_GAP = timedelta(minutes=1)
+
+# What each API state means for the user. SMART_CONTROL_IN_PROGRESS covers both a
+# planned and a running charge; charger_status() tells them apart with the plan.
+STATUS_SMART_CHARGING = "smart_charging"
+STATUS_SCHEDULED = "scheduled"
+STATUS_PAUSED = "paused"
+STATUS_BY_STATE = {
+    "SMART_CONTROL_CAPABLE": "ready",
+    "SMART_CONTROL_IN_PROGRESS": STATUS_SCHEDULED,
+    "BOOSTING": "boosting",
+    "SMART_CONTROL_OFF": STATUS_PAUSED,
+    "SMART_CONTROL_NOT_AVAILABLE": "unplugged",
+    "LOST_CONNECTION": "connection_lost",
+    "AUTHENTICATION_PENDING": "setting_up",
+    "AUTHENTICATION_COMPLETE": "setting_up",
+    "TEST_CHARGE_IN_PROGRESS": "setting_up",
+    "TEST_CHARGE_NOT_AVAILABLE": "setting_up",
+    "SETUP_COMPLETE": "setting_up",
+    "AUTHENTICATION_FAILED": "needs_attention",
+    "TEST_CHARGE_FAILED": "needs_attention",
+    "PENDING_RETIREMENT": "needs_attention",
+}
+STATUSES = [*dict.fromkeys([STATUS_SMART_CHARGING, *STATUS_BY_STATE.values()])]
+
+
+@dataclass(frozen=True, slots=True)
+class Reading:
+    """A value the car reported and when."""
+
+    value: float
+    at: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
+class ChargingDevice:
+    """A car or charger that Octopus controls."""
+
+    id: str
+    name: str
+    make: str | None
+    model: str | None
+    state: str | None
+    suspended: bool
+    battery: Reading | None
+    power: Reading | None
+
+
+@dataclass(frozen=True, slots=True)
+class ChargeSlot:
+    """A planned charge. ``kind`` is SMART, BOOST or TEST."""
+
+    start: datetime
+    end: datetime
+    kind: str
+    energy_kwh: float | None
+
+    @property
+    def solar_share(self) -> float:
+        """Part of the slot (0 to 1) inside the solar hours."""
+        inside = timedelta()
+        day = self.start.astimezone(SOLAR_TIMEZONE).date()
+        while day <= self.end.astimezone(SOLAR_TIMEZONE).date():
+            opens = datetime(day.year, day.month, day.day, SOLAR_START_HOUR, tzinfo=SOLAR_TIMEZONE)
+            closes = opens.replace(hour=SOLAR_END_HOUR)
+            inside += max(timedelta(), min(self.end, closes) - max(self.start, opens))
+            day += timedelta(days=1)
+        return inside / (self.end - self.start)
+
+
+@dataclass(frozen=True, slots=True)
+class ChargeSession:
+    """A charge that happened, or that is happening."""
+
+    start: datetime
+    end: datetime
+    kind: str | None
+    energy_kwh: float | None
+    battery_added: float | None
+    battery_level: float | None
+    problems: tuple[str, ...]
+
+
+def _number(value: Any) -> float | None:
+    """Parse the text numbers of the API."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _energy(value: Any) -> float | None:
+    """Parse an energy amount. Planned charges come as negative numbers."""
+    number = _number(value)
+    return None if number is None else abs(number)
+
+
+def _time(value: Any) -> datetime | None:
+    """Parse a time, which must include its offset."""
+    try:
+        parsed = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed.tzinfo else None
+
+
+def _reading(raw: Any) -> Reading | None:
+    value = _number((raw or {}).get("value"))
+    return None if value is None else Reading(value, _time(raw.get("timestamp")))
+
+
+def parse_devices(raw: Iterable[dict] | None) -> list[ChargingDevice]:
+    """Return the cars and chargers, leaving out other devices and retired ones."""
+    devices = []
+    for item in raw or []:
+        status = item.get("status") or {}
+        state = status.get("currentState")
+        if item.get("__typename") not in _CHARGING_TYPES or state == _RETIRED:
+            continue
+        make, model = item.get("make"), item.get("model")
+        devices.append(
+            ChargingDevice(
+                id=item["id"],
+                name=item.get("name") or " ".join(filter(None, (make, model))) or "EV",
+                make=make,
+                model=model,
+                state=state,
+                suspended=bool(status.get("isSuspended")),
+                battery=_reading(status.get("stateOfCharge")),
+                power=_reading(status.get("activePower")),
+            )
+        )
+    return devices
+
+
+def parse_slots(raw: Iterable[dict] | None) -> tuple[ChargeSlot, ...]:
+    """Return the planned charges in time order."""
+    slots = []
+    for item in raw or []:
+        start, end = _time(item.get("start")), _time(item.get("end"))
+        if start and end and end > start:
+            slots.append(ChargeSlot(start, end, item.get("type") or SMART, _energy(item.get("energyAddedKwh"))))
+    return tuple(sorted(slots, key=lambda slot: slot.start))
+
+
+def parse_sessions(raw_devices: Iterable[dict] | None) -> list[ChargeSession]:
+    """Return the charging sessions of a devices answer."""
+    sessions = []
+    for device in raw_devices or []:
+        for edge in (device.get("chargingSessions") or {}).get("edges") or []:
+            node = (edge or {}).get("node") or {}
+            start, end = _time(node.get("start")), _time(node.get("end"))
+            if not start or not end:
+                continue
+            problems = (item.get("cause") or item.get("truncationCause") for item in node.get("problems") or [])
+            sessions.append(
+                ChargeSession(
+                    start=start,
+                    end=end,
+                    kind=node.get("type"),
+                    energy_kwh=_energy((node.get("energyAdded") or {}).get("value")),
+                    battery_added=_number(node.get("stateOfChargeChange")),
+                    battery_level=_number(node.get("stateOfChargeFinal")),
+                    problems=tuple(filter(None, problems)),
+                )
+            )
+    return sessions
+
+
+def last_finished(sessions: Iterable[ChargeSession], now: datetime) -> ChargeSession | None:
+    """Return the newest finished session. A running one has a planned end and energy."""
+    return max((item for item in sessions if item.end <= now), key=lambda item: item.end, default=None)
+
+
+def pending(slots: Iterable[ChargeSlot] | None, now: datetime) -> list[ChargeSlot]:
+    """Return the slots that have not finished, the running one included."""
+    return [slot for slot in slots or () if slot.end > now]
+
+
+def current_or_next(slots: Iterable[ChargeSlot] | None, now: datetime) -> ChargeSlot | None:
+    """Return the running charge or else the next one, joining slots that follow each other."""
+    charge = None
+    for slot in pending(slots, now):
+        if charge is None:
+            charge = slot
+        elif slot.kind == charge.kind and slot.start - charge.end <= _SAME_CHARGE_GAP:
+            charge = replace(charge, end=max(charge.end, slot.end))
+        else:
+            break
+    return charge
+
+
+def charger_status(
+    device: ChargingDevice, slots: Iterable[ChargeSlot] | None, now: datetime
+) -> str | None:
+    """Return what the car is doing, or None for a state this version does not know."""
+    if device.suspended:
+        return STATUS_PAUSED
+    status = STATUS_BY_STATE.get(device.state)
+    if status == STATUS_SCHEDULED and any(
+        slot.kind == SMART and slot.start <= now for slot in pending(slots, now)
+    ):
+        return STATUS_SMART_CHARGING
+    return status
