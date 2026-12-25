@@ -4,12 +4,9 @@ Lista priorizada de mejoras identificadas al revisar el código y la superficie 
 
 ## Nuevas entidades / datos de la API aún sin usar
 
-- **Histórico de facturas**: la query `account.bills` / `ledgers.invoices(first: N)` permite listar más de una factura (con paginación por cursor). Útil para un sensor de "factura anterior" o para descargar el histórico completo de PDFs.
+- **PDF de facturas anteriores**: el historial de importes ya existe; falta poder descargar los PDF de todas.
 - **`referralsCreated`**: número de referidos creados por la cuenta (sensor numérico simple).
-- **`overdueBalance`**: saldo vencido de la cuenta.
-- **`currentGiftCreditLeftInEur`**: crédito regalo restante.
 - **`account.status`**: estado de la cuenta (diagnóstico).
-- **Granularidad media-horaria**: `readingFrequencyType: THIRTY_MIN_INTERVAL` existe en la API; hoy solo se usan `HOUR_INTERVAL` y `DAY_INTERVAL`.
 - **Multi-CUPS / multi-propiedad**: `supply_points()` usa el primer punto de suministro de la primera propiedad; cuentas con varios CUPS necesitarían entidades por punto de suministro.
 - **Gas**: `GasFiltersInput` existe en el esquema; sin soporte actualmente.
 
@@ -29,6 +26,4 @@ Lista priorizada de mejoras identificadas al revisar el código y la superficie 
 
 ## Ideas de producto
 
-- Sensor de coste estimado del mes en curso (consumo importado × precios de la tarifa).
-- Notificación/evento cuando se emite una factura nueva (trigger sobre el cambio de `ID`).
 - Descarga histórica de PDFs de todas las facturas (combina "histórico de facturas" + `InvoicePdfManager`).

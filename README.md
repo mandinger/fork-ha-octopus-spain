@@ -139,6 +139,9 @@ Uso en interfaz:
 - Panel de Energía: puedes seleccionar esta estadística como fuente de consumo (al ser kWh con suma acumulada y marcada como externa).
 - Mas detalles pendientes de documentación.
 
+### Facturas, coste y contrato
+Coste acumulado desde la última factura, estimación de la próxima, consumo del mes en punta, llano y valle, historial de facturas, día del cargo y fecha de renovación del contrato. Incluye dos blueprints para avisarte de una factura nueva o de la renovación. Detalles en [docs/FEATURES.md](docs/FEATURES.md#facturas-coste-y-contrato).
+
 ### Comparador de tarifas
 Compara tu tarifa con las que Octopus vende hoy, usando tu consumo real en punta, llano y valle: cuál es la más barata para ti y cuánto cambiaría la factura. Detalles en [docs/FEATURES.md](docs/FEATURES.md#comparador-de-tarifas).
 
