@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from custom_components.octopus_spain_fork.intelligent import BINARY_SENSORS, SENSORS
 from custom_components.octopus_spain_fork.lib import charging
 from custom_components.octopus_spain_fork.lib.charging import ChargeSlot
 
@@ -136,3 +137,12 @@ def test_status_of_other_states():
     assert charging.charger_status(replace(car, state="SMART_CONTROL_NOT_AVAILABLE"), (), DURING_BOOST) == "unplugged"
     assert charging.charger_status(replace(car, state="BRAND_NEW_STATE"), (), DURING_BOOST) is None
     assert set(charging.STATUS_BY_STATE.values()) < set(charging.STATUSES)
+
+
+@pytest.mark.parametrize("name", ["strings.json", "translations/en.json", "translations/es.json"])
+def test_every_entity_and_status_has_a_name(name):
+    path = Path(__file__).parents[1] / "custom_components" / "octopus_spain_fork" / name
+    names = json.loads(path.read_text(encoding="utf-8"))["entity"]
+    assert set(names["sensor"]) == {item.key for item in SENSORS}
+    assert set(names["binary_sensor"]) == {item.key for item in BINARY_SENSORS}
+    assert set(names["sensor"]["ev_status"]["state"]) == set(charging.STATUSES)
