@@ -550,14 +550,19 @@ async def test_a_wrong_end_time_or_device_is_not_sent(hass, entry, octopus):
         (OctopusLoginError("no login"), "not_sent"),
     ],
 )
-async def test_a_failed_change_is_explained_and_not_shown_as_done(hass, entry, octopus, refusal, key):
+async def test_a_failed_change_is_explained_and_not_shown_as_done(hass, entry, octopus, freezer, refusal, key):
     await _setup(hass, entry)
     octopus.refusal = refusal
     with pytest.raises(HomeAssistantError) as failed:
         await _set(hass, "switch", "turn_on", "ev_boost")
     assert failed.value.translation_key == key
-    assert len(octopus.changes) == 1
     assert _state(hass, "ev_boost", "switch").state == "off"
+    # What we knew was perhaps outdated, so it was read again, and is soon read once more.
+    assert octopus.calls["devices"] == 2
+    await _after(hass, freezer, seconds=50)
+    assert octopus.calls["devices"] == 3
+    assert _state(hass, "ev_boost", "switch").state == "off"
+    assert len(octopus.changes) == 1
 
 
 async def test_refreshes_faster_for_a_few_minutes_after_a_change(hass, entry, octopus, freezer):

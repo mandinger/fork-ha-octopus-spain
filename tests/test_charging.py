@@ -258,7 +258,7 @@ def test_every_error_and_action_has_a_text(name):
     folder = Path(__file__).parents[1] / "custom_components" / "octopus_spain_fork"
     texts = json.loads((folder / name).read_text(encoding="utf-8"))
     code = "".join((folder / module).read_text(encoding="utf-8") for module in ("coordinator.py", "actions.py"))
-    used = set(re.findall(r'translation_key="(\w+)"', code)) | set(_REFUSALS.values()) | {"refused"}
+    used = set(re.findall(r'(?:translation_key|key) ?= ?"(\w+)"', code)) | set(_REFUSALS.values()) | {"refused"}
     assert set(texts["exceptions"]) == used
     services = set(re.findall(r"^(\w+):", (folder / "services.yaml").read_text(encoding="utf-8"), re.MULTILINE))
     assert set(texts["services"]) == services

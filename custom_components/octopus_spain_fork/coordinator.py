@@ -395,6 +395,19 @@ _REFUSALS = {
 }
 
 
+def _explain(err: OctopusApiError) -> HomeAssistantError:
+    """Turn a failed change into a message for the user."""
+    if isinstance(err, OctopusUnconfirmedError):
+        key = "unconfirmed"
+    elif isinstance(err, OctopusRefusedError):
+        key = next((_REFUSALS[item] for item in err.reasons if item in _REFUSALS), "refused")
+    else:
+        key = "not_sent"
+    return HomeAssistantError(
+        translation_domain=DOMAIN, translation_key=key, translation_placeholders={"reason": str(err)}
+    )
+
+
 class OctopusIntelligentCoordinator(DataUpdateCoordinator[dict[str, CarData]]):
     """Smart charging (Intelligent Octopus Go) data, by device id.
 
@@ -506,22 +519,10 @@ class OctopusIntelligentCoordinator(DataUpdateCoordinator[dict[str, CarData]]):
         self._changed_at = now = dt_util.utcnow()
         try:
             await request
-        except OctopusUnconfirmedError as err:
-            await self.async_request_refresh()
-            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="unconfirmed") from err
-        except OctopusRefusedError as err:
-            reason = next((_REFUSALS[item] for item in err.reasons if item in _REFUSALS), "refused")
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key=reason,
-                translation_placeholders={"reason": str(err)},
-            ) from err
         except OctopusApiError as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="not_sent",
-                translation_placeholders={"reason": str(err)},
-            ) from err
+            # What we show may be outdated, or the change may have worked after all.
+            await self.async_request_refresh()
+            raise _explain(err) from err
         self._changes[device_id, kind] = _Change(apply, now + AFTER_CHANGE_DURATION)
         car = self.data[device_id]
         self.data[device_id] = replace(car, device=apply(car.device))
