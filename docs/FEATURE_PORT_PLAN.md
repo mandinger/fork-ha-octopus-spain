@@ -4,7 +4,8 @@ What this fork can take over from the UK `HomeAssistant-OctopusEnergy` integrati
 **Intelligent Octopus Go** (smart EV charging). First written in July 2026 without an enrolled account;
 the EV part was rewritten on 2026-12-25 against the current API.
 
-**Status:** Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
+**Status:** the sensors of Phase 1 are built and were checked against a real account; the energy
+statistics are not. Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
 data and every planned control, during a boost and during a smart charge. Still to see: the car
 unplugged, and a finished smart charge by half hours. We have changed nothing on the account.
 
@@ -93,14 +94,18 @@ is riskier: a paused car may start charging by itself at the home price.
 
 ## Phase 1: sensors
 
-### Changes to the current code
+Built on 2026-12-25, except for the energy dashboard: `lib/charging.py` (queries and rules),
+`coordinator.py`, `intelligent.py` (entities) and `binary_sensor.py`.
 
-1. **Token renewal.** `login()` only runs in the two-hour cycle, but tokens last an hour (reported). Add one shared
-   renewal that reads the token's expiry, renews five minutes early and lets only one login run at a time.
-2. **First refresh.** `async_config_entry_first_refresh()` runs inside the sensor platform. Move it to
-   `async_setup_entry` in `__init__.py`, before the platforms load.
-3. **Cleanup.** `_remove_deselected_account_entities` only removes `sensor` entities. Extend it to the new
-   platforms. It finds the account by suffix, so every new `unique_id` must end in `_<account slug>`.
+### Changes to the existing code
+
+1. **Token renewal.** `ensure_token()` reads the token's expiry, renews it five minutes early and lets only
+   one login run at a time. After a refused login the coordinator waits 30 minutes, because Kraken blocks
+   users who log in too often (reported: `KT-CT-1136`).
+2. **First refresh.** It moved from the sensor platform to `async_setup_entry` in `__init__.py`, as Home
+   Assistant requires with more than one platform.
+3. **Cleanup.** Deselecting an account now removes entities of every platform. It finds the account by
+   suffix, so every new `unique_id` must end in `_<account slug>`.
 
 ### Second coordinator
 
@@ -109,8 +114,8 @@ is riskier: a paused car may start charging by itself at the home price.
 - Only runs for accounts with a device. The two-hour cycle checks whether one has appeared, so accounts
   without an EV cost one extra request every two hours and get **no entities**. `KT-CT-4301` means "no device", not an error.
 - Reads the device and its planned charges every 3 minutes, and charging sessions every 30 minutes.
-- Keeps the last plan when a request fails or hits a limit (`KT-CT-1199`). A failed read must never look
-  like "nothing planned".
+- Keeps the last plan for up to 30 minutes when a request fails or hits a limit (`KT-CT-1199`), then shows
+  it as unknown. A failed read must never look like "nothing planned".
 - "Smart charging now" also updates exactly when a slot starts or ends, not at the next refresh.
 
 ### Entities
@@ -122,7 +127,7 @@ Grouped under one Home Assistant device per car or charger, with translated name
 | Status | sensor (enum) | `currentState`, `isSuspended` | always |
 | Smart charging now | binary sensor | inside a planned slot of type `SMART` (a boost does not count) | always |
 | Next charge start, next charge end | sensor (timestamp) | first slot not finished | always |
-| Planned energy | sensor (kWh) | sum of the slots left; attributes: kWh in solar hours, kWh in other hours | always |
+| Planned energy | sensor (kWh) | sum of the slots left; attributes: kWh in solar hours, in other hours and by boost, and the list of slots | always |
 | Battery | sensor (%) | `stateOfCharge` | if the car reports it |
 | Charging power | sensor (kW) | `activePower` | if the car reports it |
 | Last charge | sensor (kWh) | newest **finished** session; attributes: start, end, type, battery added, problem | always |
@@ -134,16 +139,20 @@ Status values, from the API's own descriptions:
 | API state | Status |
 |---|---|
 | `SMART_CONTROL_CAPABLE` | ready |
-| `SMART_CONTROL_IN_PROGRESS` | scheduled (planned **or** charging, so not proof of charging) |
-| `BOOSTING` | charging now |
+| `SMART_CONTROL_IN_PROGRESS` | smart charging during a `SMART` slot, otherwise scheduled. The API uses one state for both |
+| `BOOSTING` | charging now at the normal price |
 | `SMART_CONTROL_OFF`, or `isSuspended` | paused |
 | `SMART_CONTROL_NOT_AVAILABLE` | unplugged or away |
 | `LOST_CONNECTION` | connection lost |
 | `AUTHENTICATION_PENDING`, `AUTHENTICATION_COMPLETE`, `TEST_CHARGE_IN_PROGRESS`, `TEST_CHARGE_NOT_AVAILABLE`, `SETUP_COMPLETE` | setting up |
-| `AUTHENTICATION_FAILED`, `TEST_CHARGE_FAILED`, `PENDING_RETIREMENT`, `RETIRED` | needs attention |
+| `AUTHENTICATION_FAILED`, `TEST_CHARGE_FAILED`, `PENDING_RETIREMENT` | needs attention |
+| `RETIRED` | the car is not shown |
 | anything new | unknown, logged once |
 
-### Energy dashboard
+### Energy dashboard (not built yet)
+
+First check Octopus's kWh against the battery level on a finished smart charge: for a finished boost they
+were lower than the battery suggested, and statistics cannot easily be corrected afterwards.
 
 Two hourly statistics per account, smart and boost kWh, built from the half hours in
 `completedDispatches`. Hourly data is enough to separate solar hours from the rest. If Home Assistant was
@@ -210,11 +219,11 @@ charging duration cap (it does not apply in Spain).
 
 Each step is one or more commits on `feature/intelligent-go`, with tests.
 
-1. Refresh the schema snapshot and this plan.
-2. Phase 0, and fixtures with invented values.
-3. Client: token renewal, `devices()`, `planned_dispatches()`, `completed_dispatches()`, `charging_sessions()`.
-4. Setup changes: first refresh and cleanup.
-5. Second coordinator, entities and translations.
+1. ✅ Refresh the schema snapshot and this plan.
+2. ✅ Phase 0, and fixtures with invented values. Still to see: the car unplugged, a finished smart charge.
+3. ✅ Client: token renewal, devices, planned charges and charging sessions.
+4. ✅ Setup changes: first refresh and cleanup.
+5. ✅ Second coordinator, entities and translations.
 6. Energy dashboard statistics.
 7. `docs/FEATURES.md`, README and version. **First release, read-only.**
 8. Controls, one at a time, each with its approved live test. **Second release.**

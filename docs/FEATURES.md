@@ -94,6 +94,65 @@ La integración no ofrece consumo en tiempo real: importa retroactivamente los d
 
 `sensor.octopus_last_day_consumption_<cuenta>` ("Consumo Último Día"): total en kWh del último día con datos horarios disponibles, con el atributo `Fecha`. Útil para tarjetas y automatizaciones sin pasar por estadísticas.
 
+## Coche eléctrico (Intelligent Octopus Go)
+
+Si tienes un coche o cargador conectado a Octopus, aparece como un dispositivo propio en Home Assistant. No hay que configurar nada, y sin coche no se crea ninguna entidad. De momento es **solo lectura**: Home Assistant muestra lo que hace Octopus, pero no cambia nada.
+
+| Entidad | Estado | Atributos |
+|---|---|---|
+| Estado | Qué está haciendo el coche (ver abajo) | `octopus_state`: el estado original de Octopus |
+| Carga inteligente | Encendido mientras Octopus tiene un tramo inteligente en marcha | |
+| Inicio de carga, Fin de carga | La carga en curso o, si no hay, la siguiente | `type`: `smart` o `boost` |
+| Energía prevista | kWh que quedan en el plan | `solar_hours_kwh`, `other_hours_kwh`, `boost_kwh` y `slots` (la lista de tramos) |
+| Batería | Nivel en %, si el coche lo comunica | `reported_at` |
+| Potencia de carga | kW, si el coche lo comunica | `reported_at` |
+| Última carga | kWh de la última carga terminada, según Octopus | `start`, `end`, `type`, `battery_added`, `battery_level`, `problems` |
+
+Valores de **Estado**:
+
+| Valor | Significado |
+|---|---|
+| `smart_charging` | Carga inteligente en marcha |
+| `scheduled` | Carga inteligente programada para más tarde |
+| `ready` | Conectado y sin nada programado |
+| `boosting` | "Cargar ahora": carga inmediata a precio normal |
+| `paused` | Carga inteligente en pausa |
+| `unplugged` | Desenchufado o fuera de casa (Octopus no los distingue) |
+| `connection_lost` | Octopus ha perdido la conexión con el coche o cargador |
+| `setting_up` | Alta del coche sin terminar |
+| `needs_attention` | Hay que revisar el coche en la app de Octopus |
+
+Se actualiza cada 3 minutos. El cambio al empezar o terminar un tramo se refleja en el momento exacto.
+
+### Qué precio paga cada carga
+
+A diciembre de 2026, según la [web de Octopus](https://octopusenergy.es/tarifa-intelligent-go) (consulta tu contrato):
+
+- **Carga inteligente de 12:00 a 17:00** (horas solares, hora peninsular): 0,068 €/kWh. Es `solar_hours_kwh`.
+- **Carga inteligente a otras horas**: 0,13 €/kWh. Es `other_hours_kwh`.
+- **"Cargar ahora"**: el precio normal de tu tarifa. Es `boost_kwh`.
+
+⚠️ El precio reducido es **solo para el coche**. A diferencia del Reino Unido, el resto de la casa paga su precio normal también durante una carga inteligente.
+
+### Ejemplo: aprovechar las horas solares
+
+Avisa antes de las 12:00 si el coche no está enchufado:
+
+```yaml
+alias: Enchufar el coche para las horas solares
+triggers:
+  - trigger: time
+    at: "11:45:00"
+conditions:
+  - condition: state
+    entity_id: sensor.mi_coche_estado
+    state: unplugged
+actions:
+  - action: notify.notify
+    data:
+      message: Enchufa el coche antes de las 12:00 para cargar en horas solares.
+```
+
 ## Mejoras previstas
 
 Consulta el backlog en [IMPROVEMENTS.md](IMPROVEMENTS.md).

@@ -139,6 +139,11 @@ Uso en interfaz:
 - Panel de Energía: puedes seleccionar esta estadística como fuente de consumo (al ser kWh con suma acumulada y marcada como externa).
 - Mas detalles pendientes de documentación.
 
+## Coche eléctrico (Intelligent Octopus Go)
+Si tienes un coche o cargador conectado a Octopus, verás un dispositivo con su estado, la carga en curso o la siguiente, la energía prevista separada por precio, el nivel de batería, la potencia y la última carga. Es de solo lectura.
+
+Los detalles, los precios y un ejemplo de automatización están en [FEATURES.md](docs/FEATURES.md#coche-eléctrico-intelligent-octopus-go).
+
 ## Uso
 
 Podrás usar estas entidades para visualizar el estado así como crear automatizaciones para informate, por ejemplo, 
