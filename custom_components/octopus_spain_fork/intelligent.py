@@ -30,6 +30,7 @@ from .lib.charging import (
     SMART,
     STATUS_SCHEDULED,
     STATUS_SMART_CHARGING,
+    STATUS_UNPLUGGED,
     STATUSES,
     ChargeSlot,
     Reading,
@@ -94,6 +95,13 @@ def _plan(car: CarData, now: datetime) -> dict[str, Any] | None:
             for slot in slots
         ],
     }
+
+
+def _charging_power(car: CarData, now: datetime) -> float | None:
+    """Return the power, which is 0 when unplugged: the last reading stays there for hours."""
+    if _status(car, now) == STATUS_UNPLUGGED:
+        return 0.0
+    return car.device.power.value if car.device.power else None
 
 
 def _reported(reading: Reading | None) -> dict[str, Any] | None:
@@ -184,7 +192,7 @@ SENSORS = (
         native_unit_of_measurement=UnitOfPower.KILO_WATT,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
-        value_fn=lambda car, _now: car.device.power.value if car.device.power else None,
+        value_fn=_charging_power,
         attributes_fn=lambda car, _now: _reported(car.device.power),
         exists_fn=lambda car: car.device.power is not None,
     ),

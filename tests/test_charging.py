@@ -83,16 +83,47 @@ def test_solar_share_follows_mainland_time(start, end, share):
 def test_last_finished_ignores_the_running_charge():
     sessions = charging.parse_sessions(CAR["sessions"]["data"]["devices"])
     assert [item.kind for item in sessions] == ["SMART", "BOOST"]
-    last = charging.last_finished(sessions, DURING_BOOST)
+    boost = charging.parse_slots(CAR["planned"]["data"]["flexPlannedDispatches"])
+    last = charging.last_finished(sessions, boost, DURING_BOOST)
     assert (last.kind, last.energy_kwh, last.battery_added, last.battery_level) == ("SMART", 10.91, 20.5, 48.0)
+    # The boost ends in the future, so it is not finished even if the plan is unknown.
+    assert charging.last_finished(sessions, None, DURING_BOOST).kind == "SMART"
     after = datetime(2026, 1, 15, 15, 0, tzinfo=timezone.utc)
-    assert charging.last_finished(sessions, after).kind == "BOOST"
-    assert charging.last_finished([], after) is None
+    assert charging.last_finished(sessions, (), after).kind == "BOOST"
+    assert charging.last_finished(sessions, None, after).kind == "BOOST"
+    assert charging.last_finished([], (), after) is None
+
+
+def test_last_finished_puts_the_pieces_of_a_replanned_charge_together():
+    def piece(start, end, energy, added, level, problems=(), kind="SMART"):
+        times = (datetime.fromisoformat(f"2026-01-15T{time}:00+00:00") for time in (start, end))
+        return charging.ChargeSession(*times, kind, energy, added, level, problems)
+
+    night = piece("01:00", "02:00", 3.0, 5.0, 60.0)
+    first = piece("13:29", "13:54", 1.5, 2.5, 62.5)
+    second = piece("13:55", "15:10", 4.5, None, None, ("DISCONNECTED",))
+    boost = piece("15:12", "15:20", 0.5, None, None, kind="BOOST")
+    running = (_slot("2026-01-15T13:55:00+00:00", "2026-01-15T16:00:00+00:00"),)
+    planned = (_slot("2026-01-15T17:00:00+00:00", "2026-01-15T18:00:00+00:00"),)
+    now = datetime(2026, 1, 15, 14, 0, tzinfo=timezone.utc)
+
+    # While the charge goes on, its first piece is not "the last charge".
+    assert charging.last_finished([first, night], running, now) == night
+    assert charging.last_finished([first, night], planned, now) == first
+    later = datetime(2026, 1, 15, 15, 11, tzinfo=timezone.utc)
+    whole = charging.last_finished([night, second, first], (), later)
+    assert (whole.start, whole.end) == (first.start, second.end)
+    assert (whole.energy_kwh, whole.battery_added, whole.battery_level) == (6.0, 2.5, 62.5)
+    assert whole.problems == ("DISCONNECTED",)
+    # A boost right after a smart charge is another charge.
+    end = datetime(2026, 1, 15, 15, 30, tzinfo=timezone.utc)
+    assert charging.last_finished([night, second, first, boost], (), end) == boost
 
 
 def test_parse_sessions_keeps_the_reasons_of_a_problem():
     node = CAR["sessions"]["data"]["devices"][0]["chargingSessions"]["edges"][0]["node"]
-    problems = [{"cause": "SOC_LIMIT_REACHED"}, {"truncationCause": "DISCONNECTED"}, {}]
+    replanned = {"truncationCause": "CHARGING_OPTIMISATION_CREATED"}
+    problems = [{"cause": "SOC_LIMIT_REACHED"}, {"truncationCause": "DISCONNECTED"}, replanned, {}]
     raw = [{"chargingSessions": {"edges": [{"node": {**node, "problems": problems}}, {"node": None}]}}, {}]
     assert charging.parse_sessions(raw)[0].problems == ("SOC_LIMIT_REACHED", "DISCONNECTED")
 

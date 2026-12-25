@@ -74,20 +74,23 @@ SOLAR_TIMEZONE = ZoneInfo("Europe/Madrid")
 SOLAR_START_HOUR = 12
 SOLAR_END_HOUR = 17
 
-# Slots this close together are one charge.
-_SAME_CHARGE_GAP = timedelta(minutes=1)
+# Slots or sessions this close together are one charge.
+_SAME_CHARGE_GAP = timedelta(minutes=5)
+# Octopus closes a session and opens another when it changes the plan. Not a problem.
+_REPLANNED = "CHARGING_OPTIMISATION_CREATED"
 
 # What each API state means for the user. SMART_CONTROL_IN_PROGRESS covers both a
 # planned and a running charge; charger_status() tells them apart with the plan.
 STATUS_SMART_CHARGING = "smart_charging"
 STATUS_SCHEDULED = "scheduled"
 STATUS_PAUSED = "paused"
+STATUS_UNPLUGGED = "unplugged"
 STATUS_BY_STATE = {
     "SMART_CONTROL_CAPABLE": "ready",
     "SMART_CONTROL_IN_PROGRESS": STATUS_SCHEDULED,
     "BOOSTING": "boosting",
     "SMART_CONTROL_OFF": STATUS_PAUSED,
-    "SMART_CONTROL_NOT_AVAILABLE": "unplugged",
+    "SMART_CONTROL_NOT_AVAILABLE": STATUS_UNPLUGGED,
     "LOST_CONNECTION": "connection_lost",
     "AUTHENTICATION_PENDING": "setting_up",
     "AUTHENTICATION_COMPLETE": "setting_up",
@@ -238,15 +241,46 @@ def parse_sessions(raw_devices: Iterable[dict] | None) -> list[ChargeSession]:
                     energy_kwh=_energy((node.get("energyAdded") or {}).get("value")),
                     battery_added=_number(node.get("stateOfChargeChange")),
                     battery_level=_number(node.get("stateOfChargeFinal")),
-                    problems=tuple(filter(None, problems)),
+                    problems=tuple(item for item in problems if item and item != _REPLANNED),
                 )
             )
     return sessions
 
 
-def last_finished(sessions: Iterable[ChargeSession], now: datetime) -> ChargeSession | None:
-    """Return the newest finished session. A running one has a planned end and energy."""
-    return max((item for item in sessions if item.end <= now), key=lambda item: item.end, default=None)
+def _add(first: float | None, second: float | None) -> float | None:
+    """Add two amounts, either of which may be missing."""
+    return first if second is None else second if first is None else first + second
+
+
+def last_finished(
+    sessions: Iterable[ChargeSession], slots: Iterable[ChargeSlot] | None, now: datetime
+) -> ChargeSession | None:
+    """Return the newest finished charge, putting together the pieces Octopus splits it into.
+
+    A piece that the running slot continues is not a finished charge. Neither is a
+    session with a future end: its end and energy are only planned.
+    """
+    charges: list[ChargeSession] = []
+    for item in sorted(sessions, key=lambda item: item.start):
+        last = charges[-1] if charges else None
+        if last and last.kind == item.kind and item.start - last.end <= _SAME_CHARGE_GAP:
+            charges[-1] = replace(
+                last,
+                end=item.end,
+                energy_kwh=_add(last.energy_kwh, item.energy_kwh),
+                battery_added=_add(last.battery_added, item.battery_added),
+                battery_level=item.battery_level if item.battery_level is not None else last.battery_level,
+                problems=last.problems + item.problems,
+            )
+        else:
+            charges.append(item)
+
+    running = next((slot for slot in pending(slots, now) if slot.start <= now), None)
+    for charge in reversed(charges):
+        continues = running and running.kind == charge.kind and running.start - charge.end <= _SAME_CHARGE_GAP
+        if charge.end <= now and not continues:
+            return charge
+    return None
 
 
 def pending(slots: Iterable[ChargeSlot] | None, now: datetime) -> list[ChargeSlot]:

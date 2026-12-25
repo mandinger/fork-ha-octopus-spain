@@ -272,15 +272,34 @@ async def test_refused_login_is_not_repeated_every_few_minutes(hass, entry, octo
     assert octopus.calls["devices"] == calls + 1
 
 
-async def test_sessions_are_read_again_when_a_charge_ends(hass, entry, octopus, freezer):
+async def test_sessions_are_read_often_only_after_a_charge_ends(hass, entry, octopus, freezer):
+    async def reads(refreshes: int) -> int:
+        before = octopus.calls["sessions"]
+        for _ in range(refreshes):
+            await _after(hass, freezer, minutes=4)
+        return octopus.calls["sessions"] - before
+
     await _setup(hass, entry)
-    await _after(hass, freezer, minutes=4)
-    assert octopus.calls["sessions"] == 1
+    await reads(6)
+    # Nothing changes: two reads in 64 minutes.
+    assert await reads(16) == 2
+    # The charge ends, and Octopus publishes the session a few minutes later.
     octopus.devices = [replace(SMART, state="SMART_CONTROL_CAPABLE")]
+    assert await reads(4) == 4
+    await reads(3)
+    assert await reads(16) == 2
+
+
+async def test_unplugged_car_draws_no_power(hass, entry, octopus, freezer):
+    await _setup(hass, entry)
+    octopus.devices = [replace(SMART, state="SMART_CONTROL_NOT_AVAILABLE")]
+    octopus.plan = ()
     await _after(hass, freezer, minutes=4)
-    assert octopus.calls["sessions"] == 2
-    await _after(hass, freezer, minutes=4)
-    assert octopus.calls["sessions"] == 2
+    assert _state(hass, "ev_status").state == "unplugged"
+    # The last reading was 7 kW and stays in the answers.
+    assert float(_state(hass, "ev_charging_power").state) == 0
+    assert float(_state(hass, "ev_planned_energy").state) == 0
+    assert _state(hass, "ev_charge_start").state == STATE_UNKNOWN
 
 
 async def test_deselecting_an_account_removes_every_kind_of_entity(hass, entry):

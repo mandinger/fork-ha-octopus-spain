@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, time
 from typing import Any
 
@@ -15,6 +15,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CAR_UPDATE_INTERVAL,
     CHARGING_SESSIONS_INTERVAL,
+    CHARGING_SESSIONS_SETTLE,
     CONSUMPTION_IMPORT_DELAY_DAYS,
     LOGIN_RETRY,
     NO_CAR_UPDATE_INTERVAL,
@@ -354,9 +355,10 @@ class _Remembered:
 
     slots: tuple[ChargeSlot, ...] | None = None
     slots_at: datetime | None = None
-    last_charge: ChargeSession | None = None
+    sessions: list[ChargeSession] = field(default_factory=list)
     sessions_at: datetime | None = None
     state: str | None = None
+    state_changed_at: datetime | None = None
 
 
 class OctopusIntelligentCoordinator(DataUpdateCoordinator[dict[str, CarData]]):
@@ -419,19 +421,21 @@ class OctopusIntelligentCoordinator(DataUpdateCoordinator[dict[str, CarData]]):
                 memory.slots = None
 
         # A change of state can mean that a charge has just ended.
+        if memory.state != device.state:
+            memory.state, memory.state_changed_at = device.state, now
         if (
             memory.sessions_at is None
-            or memory.state != device.state
             or now - memory.sessions_at >= CHARGING_SESSIONS_INTERVAL
+            or now - memory.state_changed_at <= CHARGING_SESSIONS_SETTLE
         ):
             try:
-                sessions = await self._api.charging_sessions(account, device.id)
-                memory.last_charge, memory.sessions_at = last_finished(sessions, now), now
-                memory.state = device.state
+                memory.sessions = await self._api.charging_sessions(account, device.id)
+                memory.sessions_at = now
             except OctopusApiError as err:
                 _LOGGER.debug("Could not read the charging sessions: %s", err)
 
-        return CarData(account, device, memory.slots, memory.last_charge)
+        last_charge = last_finished(memory.sessions, memory.slots, now)
+        return CarData(account, device, memory.slots, last_charge)
 
     @callback
     def _schedule_slot_timer(self, data: dict[str, CarData]) -> None:

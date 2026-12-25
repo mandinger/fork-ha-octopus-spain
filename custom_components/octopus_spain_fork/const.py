@@ -16,6 +16,9 @@ UPDATE_INTERVAL = 2
 CAR_UPDATE_INTERVAL: Final = timedelta(minutes=3)
 NO_CAR_UPDATE_INTERVAL: Final = timedelta(hours=UPDATE_INTERVAL)
 CHARGING_SESSIONS_INTERVAL: Final = timedelta(minutes=30)
+# Octopus publishes a session some minutes after it ends, so read them at every
+# refresh for a while after the car changes state.
+CHARGING_SESSIONS_SETTLE: Final = timedelta(minutes=20)
 # How long the last known plan is trusted while Octopus does not return a new one.
 PLAN_MAX_AGE: Final = timedelta(minutes=30)
 # Kraken blocks users who log in too often, so wait after a refused login.
