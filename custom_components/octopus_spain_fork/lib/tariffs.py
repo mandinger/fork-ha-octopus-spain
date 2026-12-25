@@ -74,6 +74,22 @@ class Usage:
     last_day: date
 
 
+@dataclass(frozen=True)
+class DailyUsage:
+    """Usage by period of each day, and the days that came without that split."""
+
+    split: dict[date, tuple[float, float, float]]
+    unsplit: frozenset[date] = frozenset()
+
+    def between(self, first: date = date.min, last: date = date.max) -> Usage | None:
+        """Add up the days from ``first`` to ``last``, both included. None if there are none."""
+        days = [day for day in self.split if first <= day <= last]
+        if not days:
+            return None
+        punta, llano, valle = (sum(self.split[day][period] for day in days) for period in range(3))
+        return Usage((punta, llano, valle), len(days), min(days), max(days))
+
+
 def _prices(values: Any, count: int) -> tuple[float, ...] | None:
     """Return exactly ``count`` positive prices, or None."""
     try:
@@ -127,12 +143,13 @@ def contracted_power(contract: Mapping[str, Any]) -> tuple[float, float] | None:
     return (kw[0], kw[1])
 
 
-def product_type(params: Any) -> str | None:
-    """Return FIXED or INDEXED from a product's parameters, which are JSON text."""
+def product_params(params: Any) -> dict[str, Any]:
+    """Return a product's parameters, which come as JSON text."""
     try:
-        return json.loads(params)["product_type"]
-    except (KeyError, TypeError, ValueError):
-        return None
+        result = json.loads(params)
+    except (TypeError, ValueError):
+        return {}
+    return result if isinstance(result, dict) else {}
 
 
 def current_tariff(contract: Mapping[str, Any] | None) -> Tariff | None:
@@ -157,29 +174,27 @@ def current_tariff(contract: Mapping[str, Any] | None) -> Tariff | None:
     )
 
 
-def parse_usage(account: dict | None) -> Usage | None:
-    """Add up the usage of each period, or return None if there is not enough of it.
+def parse_daily_usage(account: dict | None) -> DailyUsage:
+    """Return each day's usage by period.
 
     Meter registers 1, 2 and 3 are the periods. Octopus sends some days, such as the
-    first weeks of a contract, without that split: they are left out.
+    first weeks of a contract, without that split: those are listed apart.
     """
     properties = (account or {}).get("properties") or []
     edges = ((properties[0] or {}).get("measurements") or {}).get("edges") if properties else None
-    rows, unsplit = [], set()
+    split: dict[date, list[float]] = {}
+    unsplit = set()
     for edge in edges or []:
         node = edge["node"]
         day = date.fromisoformat(node["startAt"][:10])
         register = ((node.get("metaData") or {}).get("utilityFilters") or {}).get("registerId")
         if register in REGISTERS:
-            rows.append((day, REGISTERS.index(register), float(node["value"])))
+            split.setdefault(day, [0.0, 0.0, 0.0])[REGISTERS.index(register)] += float(node["value"])
         else:
             unsplit.add(day)
-    rows = [row for row in rows if row[0] not in unsplit]
-    days = {day for day, _, _ in rows}
-    if len(days) < MIN_DAYS:
-        return None
-    punta, llano, valle = (sum(kwh for _, index, kwh in rows if index == period) for period in range(3))
-    return Usage((punta, llano, valle), len(days), min(days), max(days))
+    return DailyUsage(
+        {day: (kwh[0], kwh[1], kwh[2]) for day, kwh in split.items() if day not in unsplit}, frozenset(unsplit)
+    )
 
 
 def cost(tariff: Tariff, usage: Usage, power_kw: tuple[float, float]) -> float:
@@ -193,6 +208,8 @@ def compare(
     current: Tariff, others: list[Tariff], usage: Usage, power_kw: tuple[float, float]
 ) -> dict[str, Any] | None:
     """Rank the tariffs from cheapest to dearest for the customer's usage."""
+    if usage.days < MIN_DAYS:
+        return None
     others = [tariff for tariff in others if tariff.code != current.code]
     if not others:
         return None

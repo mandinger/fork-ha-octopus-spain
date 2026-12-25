@@ -1,0 +1,62 @@
+blueprint:
+  name: "Octopus: avisar antes de que se renueve el contrato"
+  description: >-
+    Te avisa unos días antes de la renovación, para comparar tarifas con tiempo.
+  domain: automation
+  source_url: https://github.com/mandinger/fork-ha-octopus-spain/blob/main/blueprints/automation/octopus_spain_fork/contract_renewal.yaml
+  homeassistant:
+    min_version: "2026.3.1"
+  input:
+    renewal_entity:
+      name: Renovación del contrato
+      description: El sensor "Renovación del Contrato".
+      selector:
+        entity:
+          filter:
+            - integration: octopus_spain_fork
+              domain: sensor
+              device_class: date
+    days_before:
+      name: Días de antelación
+      default: 30
+      selector:
+        number:
+          min: 1
+          max: 90
+          mode: box
+          unit_of_measurement: días
+    notify:
+      name: Aviso
+      description: >-
+        Qué hacer para avisarte. Puedes usar las variables "title" y "message". Por
+        defecto crea una notificación en Home Assistant.
+      default:
+        - action: persistent_notification.create
+          data:
+            title: "{{ title }}"
+            message: "{{ message }}"
+      selector:
+        action:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: "10:00:00"
+
+variables:
+  renewal_entity: !input renewal_entity
+  days_before: !input days_before
+  days_left: >-
+    {% set day = states(renewal_entity) | as_datetime %}
+    {{ (day.date() - now().date()).days if day else -1 }}
+  title: Tu contrato de Octopus se renueva pronto
+  message: >-
+    Se renueva el {{ (states(renewal_entity) | as_datetime).strftime('%d/%m/%Y') }}, dentro de
+    {{ days_left }} días. Compara tu tarifa con las que Octopus vende hoy.
+
+conditions:
+  - condition: template
+    value_template: "{{ days_left == days_before | int }}"
+
+actions: !input notify

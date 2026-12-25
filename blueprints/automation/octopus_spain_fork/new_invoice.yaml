@@ -1,0 +1,58 @@
+blueprint:
+  name: "Octopus: avisar de una factura nueva"
+  description: >-
+    Te avisa cuando Octopus emite una factura, con el importe y el día del cargo.
+  domain: automation
+  source_url: https://github.com/mandinger/fork-ha-octopus-spain/blob/main/blueprints/automation/octopus_spain_fork/new_invoice.yaml
+  homeassistant:
+    min_version: "2026.3.1"
+  input:
+    charge_entity:
+      name: Cargo de la factura
+      description: El sensor "Cargo de la Última Factura".
+      selector:
+        entity:
+          filter:
+            - integration: octopus_spain_fork
+              domain: sensor
+              device_class: date
+    notify:
+      name: Aviso
+      description: >-
+        Qué hacer para avisarte. Puedes usar las variables "title" y "message". Por
+        defecto crea una notificación en Home Assistant.
+      default:
+        - action: persistent_notification.create
+          data:
+            title: "{{ title }}"
+            message: "{{ message }}"
+      selector:
+        action:
+
+mode: single
+
+triggers:
+  - trigger: state
+    entity_id: !input charge_entity
+    attribute: issued
+    not_from:
+      - unknown
+      - unavailable
+
+variables:
+  charge_entity: !input charge_entity
+  title: Nueva factura de Octopus
+  message: >-
+    {% set day = states(charge_entity) | as_datetime %}
+    Importe: {{ '%.2f' | format(state_attr(charge_entity, 'amount')) }} €.
+    {{ 'Se cobrará el ' ~ day.strftime('%d/%m/%Y') ~ '.' if day else '' }}
+
+# After a restart or an outage the sensor comes back with the invoice you already know.
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none and trigger.to_state is not none
+         and trigger.from_state.attributes.get('issued') is not none
+         and trigger.to_state.attributes.get('issued') is not none }}
+
+actions: !input notify

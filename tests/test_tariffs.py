@@ -8,7 +8,8 @@ import pytest
 from custom_components.octopus_spain_fork.coordinator import OctopusCoordinator
 from custom_components.octopus_spain_fork.lib import tariffs
 from custom_components.octopus_spain_fork.lib.octopus_spain_fork import OctopusApiError
-from custom_components.octopus_spain_fork.sensor import _tariff_comparison_sensors
+from custom_components.octopus_spain_fork.lib.billing import Details
+from custom_components.octopus_spain_fork.sensor import _insight_sensors, _tariff_comparison_sensors
 
 ACCOUNT = "A-1234ABCD"
 
@@ -65,11 +66,13 @@ def _account(days: int, registers=("1", "2", "3")) -> dict:
 
 
 def test_usage_is_split_by_register():
-    usage = tariffs.parse_usage(_account(40))
-    assert usage == tariffs.Usage((40.0, 80.0, 120.0), 40, date(2026, 1, 1), date(2026, 2, 9))
+    daily = tariffs.parse_daily_usage(_account(40))
+    assert daily.between() == tariffs.Usage((40.0, 80.0, 120.0), 40, date(2026, 1, 1), date(2026, 2, 9))
+    assert daily.between(date(2026, 1, 3), date(2026, 1, 4)).kwh == (2.0, 4.0, 6.0)
+    assert daily.between(date(2027, 1, 1)) is None
 
 
-def test_days_without_the_split_are_left_out():
+def test_days_without_the_split_are_kept_apart():
     """A new contract's first weeks come as one row a day without a register."""
     account = _account(40)
     edges = account["properties"][0]["measurements"]["edges"]
@@ -79,14 +82,14 @@ def test_days_without_the_split_are_left_out():
         for day in range(1, 6)
     ]
     edges[5]["node"]["metaData"] = None
-    assert tariffs.parse_usage(account) == tariffs.Usage((34.0, 68.0, 102.0), 34, date(2026, 1, 7), date(2026, 2, 9))
+    daily = tariffs.parse_daily_usage(account)
+    assert daily.between() == tariffs.Usage((34.0, 68.0, 102.0), 34, date(2026, 1, 7), date(2026, 2, 9))
+    assert daily.unsplit == {date(2026, 1, day) for day in range(1, 7)}
 
 
-@pytest.mark.parametrize(
-    "account", [None, {"properties": []}, {"properties": [{"measurements": None}]}, _account(29), _account(40, ("1", "2", None))]
-)
-def test_no_usage_without_enough_split_days(account):
-    assert tariffs.parse_usage(account) is None
+@pytest.mark.parametrize("account", [None, {"properties": []}, {"properties": [{"measurements": None}]}])
+def test_no_usage(account):
+    assert tariffs.parse_daily_usage(account) == tariffs.DailyUsage({})
 
 
 def test_catalogue_keeps_only_tariffs_that_can_be_chosen_and_compared():
@@ -137,6 +140,11 @@ def test_another_tariff_wins():
     assert result["cheapest"]["code"] == "OCTO3-2026-W52" and result["saving"] == 20.0
 
 
+def test_too_few_days_are_not_compared():
+    few = tariffs.Usage((1.0, 1.0, 1.0), 29, date(2026, 1, 1), date(2026, 1, 29))
+    assert tariffs.compare(tariffs.current_tariff(CONTRACT), tariffs.parse_catalogue([THREE]), few, (5, 5)) is None
+
+
 def test_nothing_to_compare_with():
     same = _product(CONTRACT["product_code"], (0.15, 0.15, 0.15))
     assert tariffs.compare(tariffs.current_tariff(CONTRACT), tariffs.parse_catalogue([same]), USAGE, (5, 5)) is None
@@ -160,26 +168,34 @@ def test_contracts_that_cannot_be_compared_get_no_sensors(change):
     assert _tariff_comparison_sensors(ACCOUNT, SimpleNamespace(), None) == []
 
 
-def test_product_type():
-    assert tariffs.product_type('{"product_type": "FIXED"}') == "FIXED"
-    assert tariffs.product_type(None) is tariffs.product_type("no json") is tariffs.product_type("{}") is None
+def test_product_params():
+    assert tariffs.product_params('{"product_type": "FIXED"}') == {"product_type": "FIXED"}
+    assert tariffs.product_params(None) == tariffs.product_params("no json") == tariffs.product_params("[]") == {}
+
+
+DAILY = tariffs.parse_daily_usage(_account(40))
+NO_DETAILS = Details((), (), 0.0, None, None)
 
 
 class _Api:
     def __init__(self) -> None:
-        self.catalogue, self.usage, self.calls = tariffs.parse_catalogue([RELAX]), USAGE, []
+        self.catalogue, self.usage, self.details = tariffs.parse_catalogue([RELAX]), DAILY, NO_DETAILS
+        self.calls = []
+
+    def _answer(self, call, value):
+        self.calls.append(call)
+        if isinstance(value, Exception):
+            raise value
+        return value
 
     async def tariff_catalogue(self):
-        self.calls.append("catalogue")
-        if isinstance(self.catalogue, Exception):
-            raise self.catalogue
-        return self.catalogue
+        return self._answer("catalogue", self.catalogue)
 
-    async def usage_by_period(self, account, start, end):
-        self.calls.append((account, start.isoformat(), end.isoformat()))
-        if isinstance(self.usage, Exception):
-            raise self.usage
-        return self.usage
+    async def billing_details(self, account):
+        return self._answer("details", self.details)
+
+    async def daily_usage(self, account, start, end):
+        return self._answer((account, start.isoformat(), end.isoformat()), self.usage)
 
 
 @pytest.fixture
@@ -190,41 +206,53 @@ def coordinator(hass, freezer):
     return result
 
 
-async def test_comparison_is_read_once_a_day(coordinator, freezer):
-    first = await coordinator._async_compare_tariffs(ACCOUNT, CONTRACT)
-    assert first["saving"] == -22.0
-    assert coordinator.api.calls == ["catalogue", (ACCOUNT, "2025-03-10T00:00:00+01:00", "2026-03-10T00:00:00+01:00")]
-    assert await coordinator._async_compare_tariffs(ACCOUNT, CONTRACT) == first
-    assert len(coordinator.api.calls) == 2
-    # Two accounts share the catalogue, but not the usage.
-    await coordinator._async_compare_tariffs("A-2", CONTRACT)
-    assert len(coordinator.api.calls) == 3
+async def test_each_answer_is_read_only_as_often_as_needed(coordinator, freezer):
+    first = await coordinator._async_insights(ACCOUNT, CONTRACT)
+    assert first["tariff_comparison"]["saving"] == -15.6
+    usage = (ACCOUNT, "2025-03-10T00:00:00+01:00", "2026-03-10T00:00:00+01:00")
+    assert coordinator.api.calls == ["details", usage, "catalogue"]
+    # Two hours later only the invoices are read. Another account shares the catalogue.
+    freezer.tick(timedelta(hours=2))
+    assert await coordinator._async_insights(ACCOUNT, CONTRACT) == first
+    assert coordinator.api.calls[3:] == ["details"]
+    await coordinator._async_insights("A-2", CONTRACT)
+    assert [call[0] for call in coordinator.api.calls[4:]] == ["d", "A-2"]
+    freezer.tick(timedelta(hours=4))
+    await coordinator._async_insights(ACCOUNT, CONTRACT)
+    assert coordinator.api.calls[6:] == ["details", usage]
     freezer.tick(timedelta(days=1))
-    await coordinator._async_compare_tariffs(ACCOUNT, CONTRACT)
-    assert len(coordinator.api.calls) == 5
+    await coordinator._async_insights(ACCOUNT, CONTRACT)
+    assert coordinator.api.calls[-1] == "catalogue"
 
 
 @pytest.mark.parametrize("error", [OctopusApiError("no answer"), KeyError("node")])
-async def test_a_failure_keeps_the_last_comparison_and_is_tried_again(coordinator, freezer, error):
-    first = await coordinator._async_compare_tariffs(ACCOUNT, CONTRACT)
-    freezer.tick(timedelta(days=1))
-    coordinator.api.usage = error
-    assert await coordinator._async_compare_tariffs(ACCOUNT, CONTRACT) == first
-    coordinator.api.usage = tariffs.Usage((0.0, 0.0, 100.0), 40, date(2026, 1, 1), date(2026, 2, 9))
-    assert (await coordinator._async_compare_tariffs(ACCOUNT, CONTRACT))["valle_kwh"] == 100.0
+async def test_a_failure_keeps_the_last_answers_and_is_tried_again(coordinator, freezer, error):
+    first = await coordinator._async_insights(ACCOUNT, CONTRACT)
+    freezer.tick(timedelta(hours=7))
+    api = coordinator.api
+    api.usage = api.details = api.catalogue = error
+    assert await coordinator._async_insights(ACCOUNT, CONTRACT) == first
+    api.usage = tariffs.parse_daily_usage(_account(35))
+    assert (await coordinator._async_insights(ACCOUNT, CONTRACT))["tariff_comparison"]["days"] == 35
 
 
-async def test_no_comparison_when_nothing_was_ever_read(coordinator):
-    coordinator.api.catalogue = OctopusApiError("no answer")
-    assert await coordinator._async_compare_tariffs(ACCOUNT, CONTRACT) is None
-    assert await coordinator._async_compare_tariffs(ACCOUNT, None) is None
+async def test_nothing_is_shown_when_nothing_was_ever_read(coordinator):
+    api = coordinator.api
+    api.usage = api.details = api.catalogue = OctopusApiError("no answer")
+    assert await coordinator._async_insights(ACCOUNT, CONTRACT) == {}
+
+
+async def test_an_account_without_a_contract_only_reads_invoices(coordinator):
+    await coordinator._async_insights(ACCOUNT, None)
+    assert coordinator.api.calls == ["details"]
+    assert len(_insight_sensors(ACCOUNT, coordinator, None)) == 3
 
 
 async def test_sensors_show_the_comparison(coordinator):
-    comparison = await coordinator._async_compare_tariffs(ACCOUNT, CONTRACT)
+    comparison = (await coordinator._async_insights(ACCOUNT, CONTRACT))["tariff_comparison"]
     cheapest, saving = _tariff_comparison_sensors(ACCOUNT, coordinator, CONTRACT)
     assert cheapest._value_fn(comparison) == "Actual (Octopus Relax)"
     assert cheapest._attrs_fn(comparison)["is_current"] is True
-    assert saving._value_fn(comparison) == -22.0
+    assert saving._value_fn(comparison) == -15.6
     assert saving._attrs_fn(comparison)["days"] == 40
     assert cheapest.unique_id == "cheapest_tariff_a_1234abcd"

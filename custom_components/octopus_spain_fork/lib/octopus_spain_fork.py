@@ -10,6 +10,7 @@ import aiohttp
 from python_graphql_client import GraphqlClient
 from homeassistant.util import dt as dt_util
 
+from .billing import DETAILS_QUERY, Details, parse_details
 from .charging import (
     BOOST_MUTATION,
     DEVICES_QUERY,
@@ -26,7 +27,15 @@ from .charging import (
     parse_sessions,
     parse_slots,
 )
-from .tariffs import CATALOGUE_QUERY, USAGE_QUERY, Tariff, Usage, parse_catalogue, parse_usage, product_type
+from .tariffs import (
+    CATALOGUE_QUERY,
+    USAGE_QUERY,
+    DailyUsage,
+    Tariff,
+    parse_catalogue,
+    parse_daily_usage,
+    product_params,
+)
 
 GRAPH_QL_ENDPOINT = "https://api.oees-kraken.energy/v1/graphql/"
 SOLAR_WALLET_LEDGER = "SOLAR_WALLET_LEDGER"
@@ -264,10 +273,14 @@ class OctopusSpain:
         """Return the home tariffs that Octopus sells today."""
         return parse_catalogue(await self._read(CATALOGUE_QUERY, {}, "productsWithoutEstimates"))
 
-    async def usage_by_period(self, account: str, start: datetime, end: datetime) -> Usage | None:
-        """Return the usage in punta, llano and valle, or None if there is too little of it."""
+    async def billing_details(self, account: str) -> Details:
+        """Return the account's invoices, payments and grid company."""
+        return parse_details(await self._read(DETAILS_QUERY, {"account": account}, "account"))
+
+    async def daily_usage(self, account: str, start: datetime, end: datetime) -> DailyUsage:
+        """Return each day's usage in punta, llano and valle."""
         variables = {"account": account, "start": start.isoformat(), "end": end.isoformat()}
-        return parse_usage(await self._read(USAGE_QUERY, variables, "account"))
+        return parse_daily_usage(await self._read(USAGE_QUERY, variables, "account"))
 
     async def _write(self, mutation: str, change: dict, field: str) -> None:
         """Send a change to Octopus, once.
@@ -1130,7 +1143,8 @@ class OctopusSpain:
             "product_code": product.get("code"),
             "product_display_name": product.get("displayName"),
             "product_full_name": product.get("fullName"),
-            "product_type": product_type(product.get("params")),
+            "product_type": product_params(product.get("params")).get("product_type"),
+            "next_product_code": product_params(product.get("params")).get("rollover_product_code"),
             "prices": {
                 "variable_term": to_float_list(prices.get("variableTerm")),
                 "variable_term_with_taxes": to_float_list(prices.get("variableTermWithTaxes")),

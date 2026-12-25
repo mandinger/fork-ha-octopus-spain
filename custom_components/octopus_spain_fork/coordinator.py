@@ -21,6 +21,7 @@ from .const import (
     CHARGING_SESSIONS_INTERVAL,
     CHARGING_SESSIONS_SETTLE,
     CONSUMPTION_IMPORT_DELAY_DAYS,
+    DAILY_USAGE_INTERVAL,
     DOMAIN,
     LOGIN_RETRY,
     NO_CAR_UPDATE_INTERVAL,
@@ -29,6 +30,7 @@ from .const import (
     UPDATE_INTERVAL,
 )
 from .invoice_pdf import InvoicePdfManager
+from .lib.billing import Details, invoice_history, latest_charge, month_usage, running_bill
 from .lib.charging import (
     STATE_BOOSTING,
     STATE_READY,
@@ -46,7 +48,7 @@ from .lib.octopus_spain_fork import (
     OctopusUnconfirmedError,
 )
 
-from .lib.tariffs import SPAIN, Tariff, Usage, compare, contracted_power, current_tariff
+from .lib.tariffs import SPAIN, DailyUsage, Tariff, compare, contracted_power, current_tariff
 
 _LOGGER = logging.getLogger(__name__)
 PDF_REFRESH_BUFFER = timedelta(minutes=5)
@@ -102,9 +104,10 @@ class OctopusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # by the sensor platform to clean up entities for deselected accounts.
         self.all_accounts: list[str] = []
         self.pdf_manager = InvoicePdfManager(hass)
-        # What the tariff comparison needs, with the day it was read: once a day is enough.
+        # The last answers that insights are worked out from, and when they were read.
         self._catalogue: tuple[date, list[Tariff]] | None = None
-        self._usage: dict[str, tuple[date, Usage | None]] = {}
+        self._usage: dict[str, tuple[datetime, DailyUsage]] = {}
+        self._details: dict[str, Details] = {}
 
     @property
     def api(self) -> OctopusSpain:
@@ -130,7 +133,7 @@ class OctopusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         exc_info=True,
                     )
                     acc["contract"] = None
-                acc["tariff_comparison"] = await self._async_compare_tariffs(account, acc["contract"])
+                acc.update(await self._async_insights(account, acc["contract"]))
                 if "hourly_consumption" not in acc:
                     acc["hourly_consumption"] = await self._async_seed_hourly(
                         account, self._api.hourly_consumption
@@ -142,34 +145,66 @@ class OctopusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._data[account] = acc
         return self._data
 
-    async def _async_compare_tariffs(
-        self, account: str, contract: dict[str, Any] | None
-    ) -> dict[str, Any] | None:
-        """Compare the account's tariff with the ones on sale, or return None.
-
-        It is an extra: a failure must never stop the billing data. After one, the last
-        catalogue and usage are kept and read again in the next cycle.
-        """
-        current = current_tariff(contract)
-        power = contracted_power(contract or {})
-        if current is None or power is None:
-            return None
-        midnight = dt_util.utcnow().astimezone(SPAIN).replace(hour=0, minute=0, second=0, microsecond=0)
-        today = midnight.date()
+    async def _async_try(self, label: str, account: str, request: Awaitable[Any]) -> Any | None:
+        """Read an extra. A failure is logged and must never stop the billing data."""
         try:
-            if self._catalogue is None or self._catalogue[0] != today:
-                self._catalogue = (today, await self._api.tariff_catalogue())
-            if account not in self._usage or self._usage[account][0] != today:
-                start = midnight - timedelta(days=TARIFF_COMPARISON_DAYS)
-                self._usage[account] = (today, await self._api.usage_by_period(account, start, midnight))
+            return await request
         except OctopusApiError as err:
-            _LOGGER.warning("Could not update the tariff comparison for account %s: %s", account, err)
+            _LOGGER.warning("Could not read the %s of account %s: %s", label, account, err)
         except Exception:
-            _LOGGER.warning("Unexpected data in the tariff comparison for account %s", account, exc_info=True)
-        usage = self._usage.get(account, (today, None))[1]
-        if self._catalogue is None or usage is None:
-            return None
-        return compare(current, self._catalogue[1], usage, power)
+            _LOGGER.warning("Unexpected data in the %s of account %s", label, account, exc_info=True)
+        return None
+
+    async def _async_insights(self, account: str, contract: dict[str, Any] | None) -> dict[str, Any]:
+        """Return what we work out from the usage and the invoices, one entry per sensor group.
+
+        When something cannot be read, the last answer is kept and it is tried again in
+        the next cycle.
+        """
+        now = dt_util.utcnow()
+        midnight = now.astimezone(SPAIN).replace(hour=0, minute=0, second=0, microsecond=0)
+        today = midnight.date()
+
+        details = await self._async_try("billing details", account, self._api.billing_details(account))
+        if details is not None:
+            self._details[account] = details
+        details = self._details.get(account)
+
+        if contract:
+            read_at, daily = self._usage.get(account, (None, None))
+            if read_at is None or now - read_at >= DAILY_USAGE_INTERVAL or read_at.astimezone(SPAIN).date() != today:
+                start = midnight - timedelta(days=TARIFF_COMPARISON_DAYS)
+                found = await self._async_try(
+                    "daily usage", account, self._api.daily_usage(account, start, midnight)
+                )
+                if found is not None:
+                    self._usage[account] = (now, found)
+                    daily = found
+        else:
+            daily = None
+
+        insights: dict[str, Any] = {}
+        if details is not None:
+            insights["invoice_history"] = invoice_history(details, today)
+            insights["latest_charge"] = latest_charge(details)
+            insights["refund"] = details.refund
+            insights["network_operator"] = details.network_operator
+        if daily is not None:
+            insights["month_usage"] = month_usage(daily, today)
+
+        tariff, power = current_tariff(contract), contracted_power(contract or {})
+        if tariff is None or power is None or daily is None:
+            return insights
+        if details is not None:
+            insights["running_bill"] = running_bill(details, tariff, power, daily)
+        if self._catalogue is None or self._catalogue[0] != today:
+            catalogue = await self._async_try("tariff catalogue", account, self._api.tariff_catalogue())
+            if catalogue is not None:
+                self._catalogue = (today, catalogue)
+        usage = daily.between()
+        if self._catalogue is not None and usage is not None:
+            insights["tariff_comparison"] = compare(tariff, self._catalogue[1], usage, power)
+        return insights
 
     @staticmethod
     def _select_accounts(
