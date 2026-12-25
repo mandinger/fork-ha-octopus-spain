@@ -1,6 +1,6 @@
 # Scalars
 
-Total `SCALAR` types: **20**
+Total `SCALAR` types: **22**
 
 ## `BigInt`
 
@@ -66,6 +66,12 @@ The `ID` scalar type represents a unique identifier, often used to refetch an ob
 
 _Scalar type._
 
+## `IndustryMidnightAlignedDateField`
+
+Custom scalar that accepts a date string and returns a midnight-aligned, industry timezone-aware datetime.
+
+_Scalar type._
+
 ## `Int`
 
 The `Int` scalar type represents non-fractional signed whole numeric values. Int can represent values between -(2^31) and 2^31 - 1.
@@ -111,6 +117,10 @@ _Scalar type._
 ## `Time`
 
 The `Time` scalar type represents a Time value as specified by [iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+
+_Scalar type._
+
+## `URI`
 
 _Scalar type._
 
