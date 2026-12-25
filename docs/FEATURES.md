@@ -67,6 +67,21 @@ data:
 
 Si la API no devuelve los datos de contrato, estos sensores aparecen como *no disponibles* y se recuperan en el siguiente ciclo.
 
+## Comparador de tarifas
+
+Calcula cuánto habrías pagado con cada tarifa que Octopus vende hoy, usando tu consumo real en punta, llano y valle del último año (o desde que hay datos).
+
+| Entidad | Estado | Atributos |
+|---|---|---|
+| Tarifa Más Barata | La tarifa más barata para tu consumo. Si es la tuya, `Actual (<nombre>)` | `is_current`, `code` y `tariffs`: la lista completa con `cost` y `difference` en € |
+| Ahorro con Otra Tarifa | Euros que habrías ahorrado con la mejor alternativa. **Negativo: tu tarifa es más barata** | `first_day`, `last_day`, `days`, `punta_kwh`, `llano_kwh`, `valle_kwh` |
+
+- Los importes son del periodo indicado en los atributos, no anuales, e incluyen energía, potencia, cuota diaria e impuestos. No incluyen el alquiler del contador ni los abonos de Intelligent Octopus Go.
+- Tu tarifa se calcula con su precio actual durante todo el periodo.
+- Supone que consumes a las mismas horas. Una tarifa como Octopus Go puede salir mejor si mueves consumo al valle.
+- Solo compara tarifas para el hogar de precio fijo que cualquiera puede contratar. Quedan fuera las indexadas, las de empresa, las de socios (p. ej. Unicaja) y las que exigen placas solares o batería.
+- Se crea solo con un contrato 2.0TD de precio fijo y sin autoconsumo, y necesita al menos 30 días de datos. Se actualiza una vez al día.
+
 ## Ciclo de facturación y previsión de pago
 
 | Entidad | Estado | Atributos |
