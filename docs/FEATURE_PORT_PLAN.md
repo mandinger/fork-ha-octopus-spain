@@ -5,8 +5,8 @@ What this fork can take over from the UK `HomeAssistant-OctopusEnergy` integrati
 the EV part was rewritten on 2026-12-25 against the current API.
 
 **Status:** Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
-data and every planned control. Still to see: the car unplugged, a smart charge planned, and a smart
-charge running. Nothing has been changed on the account.
+data and every planned control, during a boost and during a smart charge. Still to see: the car
+unplugged, and a finished smart charge by half hours. We have changed nothing on the account.
 
 "Reported" marks something another project saw on a real account that we have not confirmed ourselves.
 
@@ -58,8 +58,8 @@ the Octopus app. A single request may not exceed a complexity of 200.
 ## Phase 0: what the real account shows
 
 Read with `scripts/probe_intelligent.py`, which sends queries only and prints redacted answers. It stays
-uncommitted. Checked on an account with a car connected directly (no smart charger) during a boost, and
-on a second account without a car.
+uncommitted. Checked on an account with a car connected directly (no smart charger), during a boost and
+during a smart charge, and on a second account without a car.
 
 | Question | Answer | What it means |
 |---|---|---|
@@ -68,6 +68,8 @@ on a second account without a car.
 | Allowed values? | 10 to 100% in steps of 1, and 04:00 to 11:00 every 30 minutes | A number and a select |
 | Which controls? | Preferences, pause, boost and cancel boost, all `FLEX_SERVICE` | Every planned control is possible. There is no charging duration cap |
 | Planned charges? | A boost is listed too, as type `BOOST`. Energy is negative | Check the type, and use absolute values |
+| After a change? | When the owner stopped a boost, the plan was empty for about two minutes. Then `SMART` slots appeared and the state went from `SMART_CONTROL_CAPABLE` to `SMART_CONTROL_IN_PROGRESS` | An empty plan with the state "ready" can just mean Octopus is still planning |
+| How long will it take? | The plan follows the registered charger power (`chargePointPowerOutput`), not the real one. The car drew about 40% more than planned | Do not work out the finish time from the plan alone |
 | Past charges? | A session in progress is listed with its **planned** end and energy. In the two sessions we saw, `cost` was empty, and `dispatches` was empty once finished | Only trust finished sessions, and calculate the cost ourselves |
 | Energy already charged? | `completedDispatches`: kWh per half hour, 12 hours back. It varies, so it looks measured; still to be compared with the battery level. `source` is `unknown` during a boost | Best source for statistics. Tell smart from boost by comparing with the sessions |
 | Longer history for the car? | No: `measurements` with the car's id fails (`KT-CT-7899`) | Keep our own history |
@@ -77,16 +79,17 @@ on a second account without a car.
 
 Test fixtures copy these shapes with invented values, because this repository is public.
 
-### Open question: can charging stay inside the solar hours?
+### Can charging stay inside the solar hours?
 
 Octopus picks the hours, and the ready-by time cannot be later than 11:00, so there is no direct way to ask.
+But it does use those hours: with the car plugged in early in the afternoon and below its target, the new
+plan started at once. About 60% of the energy fell before 17:00, and the rest in the early evening and early
+morning (one observation).
 
-1. **Look first.** Plug the car in before 12:00, below its target, and read the plan. If Octopus already
-   uses 12:00 to 17:00, showing the plan is enough.
-2. **If it does not**, two ideas can be tried with the Phase 2 controls:
-   - Pause at 17:00 and resume at 12:00. Risk: a paused car may start charging by itself at the home price.
-   - Keep a low target, raise it at 12:00 and lower it again at 17:00. Risk: Octopus may plan the whole
-     charge after 17:00, so nothing gets charged.
+So the idea to try with the Phase 2 controls is **"solar hours only"**: raise the target at 12:00, and at 17:00
+lower it to the level already reached, which should remove the slots at the higher price. The owner can
+check this in the Octopus app before we build it. The alternative, pausing at 17:00 and resuming at 12:00,
+is riskier: a paused car may start charging by itself at the home price.
 
 ## Phase 1: sensors
 
@@ -183,8 +186,8 @@ Each control is tested once on the real car, and **the account owner approves ea
 | 3 | Pause and resume with no charge planned soon | Smart charging is off for a moment |
 | 4 | Start a boost and stop it after two minutes | A few cents at the normal price |
 
-Things Home Assistant adds that the app does not have, as documented examples: a different target on
-weekdays and weekends, 100% before a trip in the calendar, a reminder when the car is still unplugged at
+Things Home Assistant adds that the app does not have, as documented examples: solar hours only (see
+Phase 0), a different target on weekdays and weekends, 100% before a trip in the calendar, a reminder when the car is still unplugged at
 night, and an alert when a charge ends early.
 
 ## Phase 3: cost and savings
