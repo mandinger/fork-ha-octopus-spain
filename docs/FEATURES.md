@@ -216,7 +216,7 @@ data:
 
 Octopus planifica con la potencia del cargador que indicaste al conectar el coche, y su API no permite cambiarla. Si luego cambias los amperios en el coche, su plan ya no se ajusta a la realidad. Sobre todo se nota si cargas **más despacio**: el plan se queda corto y el coche no llega al objetivo.
 
-Si tienes en Home Assistant un sensor con los amperios elegidos en el coche o en el cargador, la integración puede hacer el cálculo con la potencia real. Se activa en *Configuración → Dispositivos y servicios → Octopus Spain (Mandinger Fork) → Configurar → Estimación de la carga del coche*.
+Si tienes en Home Assistant un sensor con los amperios elegidos en el coche o en el cargador, la integración puede hacer el cálculo con la potencia real. Se activa en *Configuración → Dispositivos y servicios → Octopus Spain (Mandinger Fork) → rueda dentada → Estimación de la carga del coche*. Cada campo se explica en la [guía del README](../README.md#calcular-la-carga-con-tus-amperios).
 
 | Entidad | Estado | Atributos |
 |---|---|---|

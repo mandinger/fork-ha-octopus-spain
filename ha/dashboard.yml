@@ -689,6 +689,59 @@ views:
         entity: sensor.mi_coche_energia_prevista
         below: 0.01
     - type: heading
+      heading: Con tus amperios
+      icon: mdi:current-ac
+      heading_style: subtitle
+      visibility:
+      - condition: state
+        entity: sensor.mi_coche_amperios_recomendados
+        state_not: unavailable
+    - type: tile
+      entity: sensor.mi_coche_amperios_recomendados
+      name: Recomendados
+      grid_options:
+        columns: 6
+      icon: mdi:current-ac
+      color: amber
+      visibility:
+      - condition: state
+        entity: sensor.mi_coche_amperios_recomendados
+        state_not: unavailable
+    - type: tile
+      entity: sensor.mi_coche_bateria_al_acabar_las_horas_solares
+      name: Batería a las 17:00
+      grid_options:
+        columns: 6
+      icon: mdi:battery-clock
+      color: green
+      visibility:
+      - condition: state
+        entity: sensor.mi_coche_amperios_recomendados
+        state_not: unavailable
+    - type: tile
+      entity: sensor.mi_coche_fin_de_carga_estimado
+      name: Llega al objetivo
+      grid_options:
+        columns: 6
+      icon: mdi:timer-check-outline
+      color: blue
+      visibility:
+      - condition: state
+        entity: sensor.mi_coche_fin_de_carga_estimado
+        state_not:
+        - unknown
+        - unavailable
+    - type: markdown
+      content: |-
+        {% set e = 'binary_sensor.mi_coche_carga_mas_lenta_de_lo_planificado' %}<ha-alert alert-type="warning">Más lenta de lo que espera Octopus: {{ state_attr(e, 'car_kw') | float(0) | round(1) }} kW en vez de {{ state_attr(e, 'octopus_kw') | float(0) | round(1) }} kW. Su plan puede quedarse corto.</ha-alert>
+      grid_options:
+        columns: 12
+      text_only: true
+      visibility:
+      - condition: state
+        entity: binary_sensor.mi_coche_carga_mas_lenta_de_lo_planificado
+        state: 'on'
+    - type: heading
       heading: Última carga
       icon: mdi:history
       heading_style: subtitle
