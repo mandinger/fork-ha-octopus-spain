@@ -2,7 +2,7 @@
 
 Referencia completa de todo lo que expone la integración. La actualización de datos se realiza cada **2 horas** contra la API GraphQL de Octopus Energy España (Kraken). La autenticación puede ser por **API key** (recomendado) o email/contraseña; ver [README](../README.md#configuración).
 
-Todos los nombres de entidad se sufijan con la cuenta entre paréntesis, p. ej. `Tarifa (A-12345678)`, y los `entity_id` incluyen el slug de la cuenta.
+Cada cuenta es un dispositivo en Home Assistant, con el número de cuenta, la calle y el número como nombre, y agrupa todas sus entidades. Home Assistant muestra ese nombre delante del de cada entidad; si prefieres uno más corto, renombra el dispositivo. Los `entity_id` incluyen el número de cuenta, p. ej. `sensor.tarifa_a_12345678`, y nunca la dirección.
 
 ## Saldos
 
@@ -67,6 +67,46 @@ data:
 
 Si la API no devuelve los datos de contrato, estos sensores aparecen como *no disponibles* y se recuperan en el siguiente ciclo.
 
+## Facturas, coste y contrato
+
+| Entidad | Estado | Atributos |
+|---|---|---|
+| Facturas del Último Año | Suma de las facturas de los últimos 365 días (€) | `invoices`: la lista con `issued`, `from`, `to` y `amount` |
+| Cargo de la Última Factura | Día en que se cobra en el banco | `amount`, `issued`, `paid` |
+| Coste desde la Última Factura | Lo que llevas gastado desde la última factura (€) | `first_day`, `last_day`, `days`, `kwh`, `energy_cost`, `power_cost` |
+| Próxima Factura Estimada | Importe previsto de la próxima factura (€) | `first_day`, `last_day` |
+| Consumo Punta / Llano / Valle del Mes | kWh de cada periodo en el mes natural | `previous_month`, `last_day`, `last_day_kwh` |
+| Renovación del Contrato | Día en que se renueva el contrato | `days_left`, `next_tariff_code`: la tarifa a la que pasarías |
+| Teléfono de Averías | El de tu distribuidora, para cortes de luz (diagnóstico) | `company` |
+| Crédito Reembolsable | Saldo que puedes pedir que te devuelvan (€, diagnóstico) | `can_request`, `reason` |
+
+- **Los datos de consumo llegan con unos dos días de retraso**: `last_day` indica hasta qué día están incluidos. El primer día o dos del mes, el consumo del mes aparece como desconocido.
+- El coste incluye energía, potencia, cuota diaria e impuestos. La estimación añade el alquiler del contador y supone que el resto del mes será como los días conocidos y que la factura cubre un mes. Con pocos días se desvía más: a mitad del periodo, un 10 % arriba o abajo es normal. Hacen falta al menos 5 días de datos.
+- Los abonos de Intelligent Octopus Go no se descuentan, porque Octopus los devuelve aparte.
+- El coste y la estimación tienen los mismos requisitos que el comparador de tarifas: contrato 2.0TD de precio fijo y sin autoconsumo.
+
+### Avisos
+
+Dos blueprints en [blueprints/automation/octopus_spain_fork](../blueprints/automation/octopus_spain_fork/), que se copian en `config/blueprints/automation/octopus_spain_fork/`. Por defecto crean una notificación en Home Assistant; puedes elegir otra acción, como un aviso en el móvil:
+
+- **new_invoice.yaml**: cuando Octopus emite una factura, con el importe y el día del cargo.
+- **contract_renewal.yaml**: unos días antes de la renovación del contrato (30 por defecto).
+
+## Comparador de tarifas
+
+Calcula cuánto habrías pagado con cada tarifa que Octopus vende hoy, usando tu consumo real en punta, llano y valle del último año (o desde que hay datos).
+
+| Entidad | Estado | Atributos |
+|---|---|---|
+| Tarifa Más Barata | La tarifa más barata para tu consumo. Si es la tuya, `Actual (<nombre>)` | `is_current`, `code` y `tariffs`: la lista completa con `cost` y `difference` en € |
+| Ahorro con Otra Tarifa | Euros que habrías ahorrado con la mejor alternativa. **Negativo: tu tarifa es más barata** | `first_day`, `last_day`, `days`, `punta_kwh`, `llano_kwh`, `valle_kwh` |
+
+- Los importes son del periodo indicado en los atributos, no anuales, e incluyen energía, potencia, cuota diaria e impuestos. No incluyen el alquiler del contador ni los abonos de Intelligent Octopus Go.
+- Tu tarifa se calcula con su precio actual durante todo el periodo.
+- Supone que consumes a las mismas horas. Una tarifa como Octopus Go puede salir mejor si mueves consumo al valle.
+- Solo compara tarifas para el hogar de precio fijo que cualquiera puede contratar. Quedan fuera las indexadas, las de empresa, las de socios (p. ej. Unicaja) y las que exigen placas solares o batería.
+- Se crea solo con un contrato 2.0TD de precio fijo y sin autoconsumo, y necesita al menos 30 días de datos. Se actualiza una vez al día.
+
 ## Ciclo de facturación y previsión de pago
 
 | Entidad | Estado | Atributos |
@@ -92,7 +132,97 @@ La integración no ofrece consumo en tiempo real: importa retroactivamente los d
 
 ## Consumo del último día
 
-`sensor.octopus_last_day_consumption_<cuenta>` ("Consumo Último Día"): total en kWh del último día con datos horarios disponibles, con el atributo `Fecha`. Útil para tarjetas y automatizaciones sin pasar por estadísticas.
+`sensor.octopus_last_day_consumption_<cuenta>` ("Consumo Último Día"): total en kWh del último día con datos, con el atributo `Fecha`. Útil para tarjetas y automatizaciones sin pasar por estadísticas.
+
+## Coche eléctrico (Intelligent Octopus Go)
+
+Si tienes un coche o cargador conectado a Octopus, aparece como un dispositivo propio en Home Assistant. No hay que configurar nada, y sin coche no se crea ninguna entidad.
+
+| Entidad | Estado | Atributos |
+|---|---|---|
+| Estado | Qué está haciendo el coche (ver abajo) | `octopus_state`: el estado original de Octopus |
+| Carga inteligente | Encendido mientras Octopus tiene un tramo inteligente en marcha | |
+| Inicio de carga, Fin de carga | La carga en curso o, si no hay, la siguiente | `type`: `smart` o `boost` |
+| Energía prevista | kWh que quedan en el plan | `solar_hours_kwh`, `other_hours_kwh`, `boost_kwh` y `slots` (la lista de tramos) |
+| Batería | Nivel en %, si el coche lo comunica | `reported_at` |
+| Potencia de carga | kW, si el coche lo comunica | `reported_at` |
+| Última carga | kWh de la última carga terminada, según Octopus | `start`, `end`, `type`, `battery_added`, `battery_level`, `problems` |
+
+Valores de **Estado**:
+
+| Valor | Significado |
+|---|---|
+| `smart_charging` | Carga inteligente en marcha |
+| `scheduled` | Carga inteligente programada para más tarde |
+| `ready` | Conectado y sin nada programado |
+| `boosting` | "Cargar ahora": carga inmediata a precio normal |
+| `paused` | Carga inteligente en pausa |
+| `unplugged` | Desenchufado o fuera de casa (Octopus no los distingue) |
+| `connection_lost` | Octopus ha perdido la conexión con el coche o cargador |
+| `setting_up` | Alta del coche sin terminar |
+| `needs_attention` | Hay que revisar el coche en la app de Octopus |
+
+Se actualiza cada 3 minutos. El cambio al empezar o terminar un tramo se refleja en el momento exacto.
+
+### Qué precio paga cada carga
+
+A diciembre de 2026, según la [web de Octopus](https://octopusenergy.es/tarifa-intelligent-go) (consulta tu contrato):
+
+- **Carga inteligente de 12:00 a 17:00** (horas solares, hora peninsular): 0,068 €/kWh. Es `solar_hours_kwh`.
+- **Carga inteligente a otras horas**: 0,13 €/kWh. Es `other_hours_kwh`.
+- **"Cargar ahora"**: el precio normal de tu tarifa. Es `boost_kwh`.
+
+⚠️ El precio reducido es **solo para el coche**. A diferencia del Reino Unido, el resto de la casa paga su precio normal también durante una carga inteligente.
+
+### Controles
+
+Están en la sección *Configuración* del dispositivo. Por eso no les afectan las órdenes para una habitación entera, como "apagar todo". Solo aparecen los que Octopus permite para tu coche.
+
+| Control | Qué hace |
+|---|---|
+| Objetivo de carga | Nivel de batería al que llegar, todos los días. Con un cargador que no conoce el nivel se llama **Carga a añadir** |
+| Listo a las | Hora a la que el coche debe estar cargado: de 04:00 a 11:00, cada media hora |
+| Permitir carga inteligente | Apagado, Octopus deja de controlar la carga |
+| Cargar ahora a precio normal | Empieza a cargar en el momento. Al apagarlo, vuelve la carga inteligente |
+
+- **Octopus elige las horas**, no tú: solo se puede cambiar cuánto cargar y para cuándo.
+- ⚠️ **El objetivo también es el límite del propio coche.** Con un objetivo del 60 %, el coche tampoco pasará del 60 % en un cargador de carretera.
+- Cada cambio se envía una sola vez. Si Octopus lo rechaza, verás el motivo. Si no responde, mira el estado al cabo de un minuto antes de repetirlo.
+- El nuevo plan tarda uno o dos minutos en aparecer.
+- Al apagar "Cargar ahora", el coche puede seguir cargando unos minutos. Si cambias el objetivo justo después, comprueba que se mantiene: Octopus puede volver al anterior.
+
+### Acciones
+
+**`octopus_spain_fork.set_charge_preferences`** cambia el porcentaje, la hora o las dos cosas a la vez:
+
+```yaml
+action: octopus_spain_fork.set_charge_preferences
+data:
+  device_id: <tu coche>
+  percentage: 80
+  ready_by: "07:30:00"
+```
+
+**`octopus_spain_fork.start_boost_charge`** carga ahora, a precio normal, hasta una hora (`end_time`) **o** hasta un nivel (`percentage`). Sin ninguno de los dos, sigue hasta el límite del coche:
+
+```yaml
+action: octopus_spain_fork.start_boost_charge
+data:
+  device_id: <tu coche>
+  percentage: 90
+```
+
+### Cargar solo en horas solares
+
+El blueprint [solar_hours_only.yaml](../blueprints/automation/octopus_spain_fork/solar_hours_only.yaml) mueve el objetivo por ti:
+
+| El coche está | Objetivo |
+|---|---|
+| Enchufado, de 12:00 a 17:00 | El que elijas (100 % por defecto) |
+| Enchufado a otras horas | El nivel actual de la batería, o un mínimo si tiene menos (50 % por defecto) |
+| Desenchufado, o con "Cargar ahora" | El de las horas solares, para no dejar limitado el coche |
+
+Para usarlo, copia el archivo en `config/blueprints/automation/octopus_spain_fork/` y créalo en *Ajustes → Automatizaciones → Blueprints*. Mientras esté activo, cambia el objetivo en la automatización y no en la app de Octopus.
 
 ## Mejoras previstas
 

@@ -1,6 +1,6 @@
 # Enums
 
-Total `ENUM` types: **212**
+Total `ENUM` types: **302**
 
 ## `APIBrownoutStatus`
 
@@ -20,8 +20,8 @@ An enumeration.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `ACCOUNT` | No |  |
 | `UNKNOWN` | No |  |
+| `ACCOUNT` | No |  |
 
 ## `APIExceptionPriority`
 
@@ -76,22 +76,12 @@ Possible API types.
 | `GRAPHQL` | No |  |
 | `REST` | No |  |
 
-## `ATRType`
-
-The ATR contract type.
+## `AccessScope`
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `ANNUAL` | No | Anual. |
-| `EVENTUAL` | No | Eventual Medido. |
-| `SEASONAL` | No | Temporada. |
-| `RECORE_SUPPLY` | No | Suministro a instalaciones RECORE. |
-| `WORKS_SUPPLY` | No | Suministro de Obras. |
-| `RELIEF_SUPPLY` | No | Suministro de Socorro. |
-| `EVENTUAL_LUMP_SUM` | No | Eventual a tanto alzado. |
-| `TESTING` | No | Pruebas. |
-| `DUPLICATE` | No | Duplicado. |
-| `STAND_BY` | No | De reserva. |
+| `DIRECT` | No |  |
+| `ALL` | No |  |
 
 ## `AccountApplicationStatus`
 
@@ -111,13 +101,15 @@ An enumeration.
 | `MONTHLY` | No | Monthly |
 | `QUARTERLY` | No | Quarterly |
 
-## `AccountCreditReasonType`
+## `AccountDebtPositionStatus`
 
-Please note: these labels are exposed in the API documentation.
+The status of the debt position for an account.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `EXTERNAL_REFERRAL_CREDIT` | No | External referral credit |
+| `COMPLETE` | No |  |
+| `INCOMPLETE` | No |  |
+| `NO_ELIGIBLE_LEDGERS` | No |  |
 
 ## `AccountEventType`
 
@@ -135,6 +127,7 @@ An enumeration.
 | `PRINT_SUCCEEDED` | No | The print messages that were sent by the print partner. |
 | `SMS_SENT` | No | The SMS messages that were sent by the account. |
 | `SMS_RECEIVED` | No | The SMS messages that were received by the account. |
+| `PUSH_NOTIFICATION_SENT` | No | The push notification messages that were sent by the account. |
 
 ## `AccountPaymentStatusOptions`
 
@@ -167,6 +160,7 @@ An enumeration.
 | `CREDIT_CARD` | No |  |
 | `DEBIT_CARD` | No |  |
 | `PREPAID_CARD` | No |  |
+| `ACTIVE_CMOR_COLLECTED_FROM_CSEA` | No |  |
 | `AGENCY` | No |  |
 | `AUSTRALIA_POST` | No |  |
 | `BACS_DEPOSIT` | No |  |
@@ -186,9 +180,11 @@ An enumeration.
 | `HEEAS` | No |  |
 | `IVR` | No |  |
 | `MONEYGRAM` | No |  |
+| `OCR` | No |  |
 | `PAYPAL` | No |  |
 | `SERVICE_TICKET` | No |  |
 | `SOCIAL_WELFARE_PAYMENT` | No |  |
+| `TECHNICAL_OFFSET` | No |  |
 | `TELPAY` | No |  |
 | `TRANSFER_FROM_SAP` | No |  |
 | `URGS` | No |  |
@@ -215,6 +211,25 @@ An enumeration.
 | `KONBINI` | No |  |
 | `PAGOPA_NOTICE` | No |  |
 | `IDEAL` | No |  |
+| `HEAP` | No |  |
+| `HUD` | No |  |
+| `CARE_AND_SHARE` | No |  |
+| `ACH_PAYMENT` | No |  |
+| `BANKRUPTCY_TRUSTEE` | No |  |
+| `DIRECT_DEPOSIT` | No |  |
+| `DSS_PAYMENT` | No |  |
+| `EDI_820` | No |  |
+| `EMERGENCY_PAYMENT` | No |  |
+| `FUEL_ASSISTANCE` | No |  |
+| `FIELD_COLLECTION` | No |  |
+| `HRA` | No |  |
+| `MIXED_PAYMENT_CASH_CHECK` | No |  |
+| `ONESTEP` | No |  |
+| `RPPS_THIRD_PARTY_PAYMENT` | No |  |
+| `LIHEAP_PAYMENT_PRIMARY` | No |  |
+| `TRUNCATED_CHECK` | No |  |
+| `DSS_UTX_TAPE` | No |  |
+| `LEGACY_PAYMENT` | No |  |
 | `UNKNOWN` | No |  |
 
 ## `AccountReminderTypes`
@@ -242,7 +257,6 @@ Contains reminder type choices for all territories.
 | `PLANNED_INTERRUPTION` | No |  |
 | `PLANNED_INTERRUPTION_MEDICAL_DEPENDENCY` | No |  |
 | `MOVE_IN_MOVE_OUT_MANUAL_PROCESS` | No |  |
-| `MOVE_IN_CES_LIFE_SUPPORT_REQUIRED` | No |  |
 | `MOVE_IN_DEFAULT_PAYMENT_SCHEDULE_FAILED` | No |  |
 | `CANCEL_MOVE_OUT_UNABLE_TO_REINSTATE_FUTURE_AGREEMENTS` | No |  |
 | `COS_GAIN` | No |  |
@@ -254,7 +268,6 @@ Contains reminder type choices for all territories.
 | `BILLING` | No |  |
 | `INDUSTRY_CUSTOMER_TRANSFER_DELAYED` | No |  |
 | `INDUSTRY_EXCEPTION_CHANGE_OF_SUPPLIER_REJECTED` | No |  |
-| `INDUSTRY_EXCEPTION_CHANGE_OF_SUPPLIER_CANCELLED` | No |  |
 | `INDUSTRY_EXCEPTION_CHANGE_OF_SUPPLIER_OBJECTED` | No |  |
 | `INDUSTRY_EXCEPTION_CHANGE_OF_SUPPLIER_CONFLICTING_PERIOD` | No |  |
 | `INDUSTRY_EXCEPTION_CHANGE_REQUEST_OBJECTED` | No |  |
@@ -266,8 +279,8 @@ Contains reminder type choices for all territories.
 | `INDUSTRY_EXCEPTION_CHANGE_REQUEST_OBJECTION_WITHDRAWAL_REJECTED` | No |  |
 | `INDUSTRY_EXCEPTION_UNABLE_TO_PROCESS_ROLR` | No |  |
 | `INDUSTRY_EXCEPTION_CHANGE_OF_SUPPLIER_GAIN_COMPLETION_OVERDUE` | No |  |
-| `INDUSTRY_EXCEPTION_CHANGE_REQUEST_COMPLETED` | No |  |
 | `INDUSTRY_EXCEPTION_CHANGE_REQUEST_CANCELLATION_FAILED` | No |  |
+| `INDUSTRY_EXCEPTION_UNSOLICITED_CHANGE_ENLR_OR_SPLR` | No |  |
 | `INDUSTRY_EXCEPTION_CHANGE_REQUEST_UNABLE_TO_WITHDRAW` | No |  |
 | `INDUSTRY_EXCEPTION_SITE_ACCESS_DETAILS_REQUEST_REJECTED` | No |  |
 | `INDUSTRY_EXCEPTION_SITE_ACCESS_DETAILS_NOTIFICATION_REJECTED` | No |  |
@@ -281,7 +294,6 @@ Contains reminder type choices for all territories.
 | `INDUSTRY_EXCEPTION_CUSTOMER_DETAILS_REQUEST_MISSING_BUSINESS_ACCEPTANCE` | No |  |
 | `INDUSTRY_EXCEPTION_CUSTOMER_DETAILS_NOTIFICATION_REJECTED` | No |  |
 | `INDUSTRY_EXCEPTION_LIFE_SUPPORT_MULTIPLE_ACCOUNTS_MATCHES` | No |  |
-| `INDUSTRY_EXCEPTION_LIFE_SUPPORT_MULTIPLE_LIFE_SUPPORT_CONTACT_MATCHES` | No |  |
 | `INDUSTRY_EXCEPTION_LIFE_SUPPORT_NOTIFICATION_FAILED_TO_SEND` | No |  |
 | `INDUSTRY_EXCEPTION_LIFE_SUPPORT_NOTIFICATION_UNKNOWN_CONTACT` | No |  |
 | `INDUSTRY_EXCEPTION_LIFE_SUPPORT_NOTIFICATION_INVALID_PHONE` | No |  |
@@ -294,7 +306,6 @@ Contains reminder type choices for all territories.
 | `INDUSTRY_EXCEPTION_LIFE_SUPPORT_NOTIFICATION_MISSING_BUSINESS_ACCEPTANCE` | No |  |
 | `INDUSTRY_EXCEPTION_LIFE_SUPPORT_REQUEST_MISSING_LIFE_SUPPORT_NOTIFICATION` | No |  |
 | `INDUSTRY_EXCEPTION_LIFE_SUPPORT_CONTACT_USER_REMOVED_FROM_ACCOUNT` | No |  |
-| `INDUSTRY_MANUAL_ACTION_REQUIRED` | No |  |
 | `INDUSTRY_MANUAL_LIFE_SUPPORT_NOTIFICATION_REQUIRED` | No |  |
 | `INDUSTRY_VIC_DRO_MANUAL_LIFE_SUPPORT_EXTENSION_REQUEST` | No |  |
 | `INDUSTRY_EXCEPTION_FAILED_TO_CANCEL_DEENERGISATION_SERVICE_ORDER` | No |  |
@@ -304,7 +315,6 @@ Contains reminder type choices for all territories.
 | `INDUSTRY_EXCEPTION_HOUSE_MOVE_OUT_CANNOT_CALCULATE_MOVE_OUT_READING` | No |  |
 | `INDUSTRY_EXCEPTION_METER_POINT_ENROLMENT_INCOMPLETE_COULD_NOT_SEND_SERVICE_ORDER` | No |  |
 | `INDUSTRY_EXCEPTION_UNABLE_TO_ENROL_METER_POINT_INCOMPLETE_COULD_NOT_SEND_CHANGE_REQUEST` | No |  |
-| `INDUSTRY_EXCEPTION_UNABLE_TO_ENROL_METER_POINT_NEXT_SCHEDULED_READ_DATE_PAST` | No |  |
 | `INDUSTRY_EXCEPTION_RELINKING_OCCURRED_DURING_SDR_SYNC` | No |  |
 | `INDUSTRY_SEND_LIFE_SUPPORT_DE_REGISTRATION_FORM` | No |  |
 | `INDUSTRY_LIFE_SUPPORT_MANUAL_BEST_ENDEAVOUR_REQUIRED` | No |  |
@@ -315,10 +325,8 @@ Contains reminder type choices for all territories.
 | `INDUSTRY_LIFE_SUPPORT_REGISTRATION_FOLLOW_UP_REQUIRED` | No |  |
 | `INDUSTRY_LIFE_SUPPORT_REVIEW_AFTER_CANCELLED_MOVE_OUT_FOR_NEXT_ACCOUNT` | No |  |
 | `INDUSTRY_LIFE_SUPPORT_REVIEW_ATTEMPTED_CANCELLED_MOVE_OUT_FOR_NEXT_ACCOUNT` | No |  |
-| `INDUSTRY_UNABLE_TO_CREATE_RECORD` | No |  |
 | `INDUSTRY_CHANGE_OF_SUPPLIER_DOUBLE_GAIN` | No |  |
 | `INDUSTRY_METER_POINT_MISSING_CUSTOMER_CLASSIFICATION` | No |  |
-| `INDUSTRY_WARNING_MESSAGE_RECEIVED` | No |  |
 | `SERVICE_ORDER_ACKNOWLEDGEMENT_OVERDUE` | No |  |
 | `SERVICE_ORDER_INITIAL_RESPONSE_OVERDUE` | No |  |
 | `SERVICE_ORDER_NOT_COMPLETED` | No |  |
@@ -338,7 +346,6 @@ Contains reminder type choices for all territories.
 | `SPECIAL_READ_WITH_ESTIMATE_READ_RECEIVED` | No |  |
 | `NETWORK_TARIFF_ONE_WAY_NOTIFICATION` | No |  |
 | `METER_EXCHANGE_ONE_WAY_NOTIFICATION` | No |  |
-| `METER_FAULT_AND_ISSUE_ONE_WAY_NOTIFICATION_ACCEPTED` | No |  |
 | `METER_FAULT_AND_ISSUE_ONE_WAY_NOTIFICATION_REJECTED` | No |  |
 | `NOTICE_OF_METERING_WORKS_ONE_WAY_NOTIFICATION` | No |  |
 | `COMMERCIAL_ENERGISATION_INTERVENTION_REQUIRED` | No |  |
@@ -362,7 +369,6 @@ Contains reminder type choices for all territories.
 | `INDUSTRY_EXCEPTION_UNABLE_TO_ENROL_METER_POINT_INVALID_NMI_METER_STATUS` | No |  |
 | `FIELDWORKS_JOURNEY_ATTACHMENTS` | No |  |
 | `FIELDWORKS_SERVICE_ORDER_ATTACHMENTS` | No |  |
-| `FIELDWORKS_SERVICE_ORDER_STATUS_UPDATED` | No |  |
 | `FIELDWORKS_SERVICE_ORDER_COMPLETED` | No |  |
 | `FIELDWORKS_SERVICE_ORDER_UNABLE_TO_ACCESS_WITH_CUSTOMER_CONSULTATION` | No |  |
 | `FIELDWORKS_SERVICE_ORDER_UNABLE_TO_ACCESS_WITHOUT_CUSTOMER_CONSULTATION` | No |  |
@@ -374,33 +380,22 @@ Contains reminder type choices for all territories.
 | `FIELDWORKS_NEW_CONNECTION_COMPLETION_REVIEW` | No |  |
 | `FIELDWORKS_EXPECTED_METER_READ_NOT_RECEIVED` | No |  |
 | `FIELDWORKS_EXPECTED_NTCS_NOT_RECEIVED` | No |  |
-| `FIELDWORKS_CONTACT_SO_RECIPIENT_TO_UPDATE_THE_SO_DETAILS` | No |  |
-| `FIELDWORKS_INVESTIGATE_WHETHER_JOURNEY_NEEDS_CONTINUATION` | No |  |
-| `FIELDWORKS_CHANGE_REQUEST_STEP_FAILED` | No |  |
-| `FIELDWORKS_CHANGE_REQUEST_STEP_ERRORED` | No |  |
 | `FIELDWORKS_SERVICE_ORDER_STEP_FAILED` | No |  |
 | `FIELDWORKS_SERVICE_ORDER_STEP_ERRORED` | No |  |
 | `FIELDWORKS_OBTAIN_CUSTOMER_APPROVAL_BEFORE_PROGRESSING` | No |  |
 | `FIELDWORKS_MANUALLY_COMPLETE_CUSTOMER_MOVE_IN` | No |  |
 | `FIELDWORKS_ACCOUNT_CREATED_WITH_NO_EMAIL_ADDRESS` | No |  |
 | `FIELDWORKS_MAINTAIN_REGISTER_BILLABLE_OVERRIDE_FOR_UNSOLICITED_METER_CHANGES` | No |  |
-| `AUS_EMBEDDED_WATER_READING_FAILURE` | No |  |
-| `AUS_EMBEDDED_WATER_ESTIMATION_REQUIRED_FOR_SKIPPED_READING` | No |  |
 | `AUS_EMBEDDED_ACQUISITION_MATRIX_ERROR` | No |  |
 | `AUS_VIC_SHAREDFUSE_NOTIFICATION` | No |  |
-| `AUS_INDUSTRY_CUSTOMER_OWN_READING_NOT_SENT` | No |  |
 | `JPN_READINGS_NOT_RECEIVED` | No |  |
 | `JPN_FINAL_READING_OUTSIDE_AGREEMENT` | No |  |
 | `JPN_CONFIRMATION_OF_RELOCATION` | No |  |
-| `JPN_SHORT_TERM_MOVE_IN_REJECTION` | No |  |
-| `JPN_SUPPLY_POINT_FAILS_CAN_SUPPLY_CHECK` | No |  |
 | `JPN_BILLING_FIX_INVALID_CHARGE_DATA` | No |  |
 | `DUNNING_OUTBOUND_REMINDER_CALL` | No |  |
 | `DUNNING_BEST_ENDEAVOURS_CALL` | No |  |
-| `DUNNING_DISCONNECTION_OUTBOUND_REMINDER_CALL` | No |  |
 | `DUNNING_DISCONNECTION_DE_ENERGISATION_ASSESSMENT` | No |  |
 | `DUNNING_MANDATORY_NOTICE_EMAIL_FAILURE` | No |  |
-| `DUNNING_DISCONNECTION_MANDATORY_NOTICE_EMAIL_FAILURE` | No |  |
 | `DUNNING_VACANT_CONSUMPTION_DE_ENERGISATION_ASSESSMENT` | No |  |
 | `DUNNING_REMINDER_CALL` | No |  |
 | `DUNNING_REMINDER_DISCONNECTION_APPLICATION` | No |  |
@@ -409,7 +404,6 @@ Contains reminder type choices for all territories.
 | `NON_ENERGY_PAYMENT_CALL_REMINDER` | No |  |
 | `PAYMENTS_FAILED_REPAYMENT` | No |  |
 | `PAYMENT_PLAN` | No |  |
-| `PAYMENT_PLAN_MISSED_INSTALMENT` | No |  |
 | `ACTIVATE_PAYMENT_CANCELLATION_STOPPED` | No |  |
 | `POST_HARDSHIP_CANCELLATION` | No |  |
 | `PAYMENT_PLAN_HARDSHIP_COMPLETION` | No |  |
@@ -422,7 +416,6 @@ Contains reminder type choices for all territories.
 | `HARDSHIP_NO_PAYMENT_PLAN` | No |  |
 | `DISCONNECTION_MANDATORY_NOTICE_EMAIL_FAILURE` | No |  |
 | `DISCONNECTION_MANDATORY_NOTICE_SMS_FAILURE` | No |  |
-| `INDUSTRY_EXCEPTION_STANDING_DATA_PROPERTIES_ADDRESS_FAILED_TO_UPDATE` | No |  |
 | `MARKET_SUPPLY_EXCEPTION_AGREEMENT_FAILED_TO_TERMINATE` | No |  |
 | `MARKET_SUPPLY_EXCEPTION_AGREEMENT_FAILED_TO_CREATE` | No |  |
 | `MARKET_SUPPLY_EXCEPTION_AGREEMENT_FAILED_TO_UPDATE` | No |  |
@@ -439,10 +432,8 @@ Contains reminder type choices for all territories.
 | `GAS_EXCEPTION_METER_DATA_VERIFY_RESPONSE_WITHOUT_REVISED_READ` | No |  |
 | `GAS_NOTIFICATION_CHANGE_OF_SITE_ADDRESS` | No |  |
 | `INDUSTRY_EXCEPTION_NEXT_SCHEDULED_READ_DATE_TOO_FAR_IN_FUTURE` | No |  |
-| `GAS_EXCEPTION_CUSTOMER_TRANSFER_CANCELLED` | No |  |
 | `GAS_EXCEPTION_CUSTOMER_TRANSFER_REJECTED` | No |  |
 | `GAS_MANUAL_SERVICE_ORDER_REQUIRED_FOR_ENROLMENT` | No |  |
-| `GAS_READING_REMOVED_INSTALLED_RECEIVED` | No |  |
 | `GAS_UNKNOWN_CUSTOMER_CLASSIFICATION_CODE_RECEIVED` | No |  |
 | `BILLING_AMENDED_METER_READ_BASIC` | No |  |
 | `BILLING_AMENDED_METER_READ_GAS` | No |  |
@@ -450,20 +441,17 @@ Contains reminder type choices for all territories.
 | `BILLING_AMENDED_METER_READ_PRE_MIGRATION` | No |  |
 | `BILLING_AMENDED_METER_READ_CES_ELEC_BASIC` | No |  |
 | `BILLING_AMENDED_METER_READ_CES_ELEC_INTERVAL` | No |  |
-| `BILLING_REGISTER_REPLACED_OR_REMOVED` | No |  |
 | `BILLING_CUSTOMER_SELF_READ_RECEIVED` | No |  |
 | `BILLING_MISSING_READ` | No |  |
 | `SA_CONCESSION_STATEMENT_CLOSED` | No |  |
 | `BILLING_QUOTED_NTC_DOES_NOT_ALIGN` | No |  |
 | `FINAL_BILLING_UNABLE_TO_BILL` | No |  |
-| `MANDATORY_COMMS_NOT_DELIVERED` | No |  |
 | `CONTRACT_COMMS_NOT_DELIVERED` | No |  |
 | `MOVE_IN_COMMS_NOT_DELIVERED` | No |  |
 | `SMART_METER_MODE_CHANGE_UNSUPPORTED` | No |  |
 | `HELD_STATEMENT` | No |  |
 | `HELD_BILLING_DOCUMENT` | No |  |
 | `AUTOMATED_BILLING_DISABLED` | No |  |
-| `SOLAR_EXPORT_CREDITS_EXCESS` | No |  |
 | `ASSIGNED_TO_CREDIT_TEAM` | No |  |
 | `WORKFLOW_STEP_FAILED` | No |  |
 | `WORKFLOW_STEP_ERRORED` | No |  |
@@ -473,7 +461,6 @@ Contains reminder type choices for all territories.
 | `SMART_CHANGE_OF_TENANCY_IN_PROGRESS` | No |  |
 | `AGREEMENT_REVOKED` | No |  |
 | `UNSUPPORTED_PAYMENT_DAY` | No |  |
-| `UNSUPPORTED_FEATURE` | No |  |
 | `EMBEDDED_NETWORK_EXCEPTION_PARENT_METER_POINT_LOST_OR_LOSING` | No |  |
 | `EMBEDDED_NETWORK_EXCEPTION_PARENT_METER_POINT_RECEIVED_LIFE_SUPPORT_NOTIFICATION` | No |  |
 | `EMBEDDED_NETWORK_EXCEPTION_PARENT_METER_POINT_RECEIVED_DANGEROUS_LIFE_SUPPORT_NOTIFICATION` | No |  |
@@ -481,7 +468,6 @@ Contains reminder type choices for all territories.
 | `EMBEDDED_NETWORK_ALL_CHILD_LIFE_SUPPORT_RECORDS_ARE_DEREGISTERED` | No |  |
 | `SCHEDULED_BILLING_ADDRESS_UPDATE` | No |  |
 | `SCHEDULED_OCCUPIER_PACK_SEND` | No |  |
-| `PROPERTY_ADDRESS_NEEDS_UPDATE` | No |  |
 | `FRA_ACTIVATION_PROCESS_INCEPTION_CHECKS` | No |  |
 | `FRA_ACTIVATION_PROCESS_SCHEDULE_SITEWORKS` | No |  |
 | `FRA_ACTIVATION_PROCESS_GAS_PROVIDER_CHANGE_REQUEST` | No |  |
@@ -502,19 +488,17 @@ Contains reminder type choices for all territories.
 | `DUPLICATE_CARD_FINGERPRINTS` | No |  |
 | `WATER_METER_READING_ISSUE` | No |  |
 | `WATER_ACCOUNT_REVERSION` | No |  |
-| `DEU_SWICHTING_PROCESS_FAILED` | No |  |
-| `DEU_METER_READINGS` | No |  |
-| `DEU_MASTER_DATA_SYNCHRONISATION` | No |  |
-| `DEU_MASTER_DATA_UPDATE` | No |  |
-| `DEU_INBOUND_APERAK` | No |  |
 | `FAMILY_ISSUES_ADDED` | No |  |
 | `MIGRATION_TYPE` | No |  |
 | `FIELDWORKS_APPOINTMENTS_UNAVAILABLE` | No |  |
 | `COLLECTION_PROCESS_COMMS_FAILURE` | No |  |
+| `NZL_REGISTRY_REQUEST_REJECTED` | No |  |
+| `NZL_REGISTRY_REQUEST_SUPERSEDED` | No |  |
+| `NZL_SERVICE_ORDER_INCOMPLETED` | No |  |
 
 ## `AccountRepaymentStatusOptions`
 
-An enumeration.
+The current status of a repayment.
 
 | Value | Deprecated | Description |
 |---|---|---|
@@ -566,6 +550,18 @@ An enumeration.
 | `SUPPLY_POINT` | No | An account that represents the relationship between a supply point and a supplier. |
 | `VACANT` | No | An account created when we supply a domestic premises and know there are definitely no occupants. |
 
+## `AddressFieldTypeEnum`
+
+Input widget type for a single address field.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `TEXT` | No |  |
+| `TEXTAREA` | No |  |
+| `SELECT` | No |  |
+| `NUMBER` | No |  |
+| `HIDDEN` | No |  |
+
 ## `AgreementRescissionStatus`
 
 Status of an agreement rescission.
@@ -586,6 +582,7 @@ An enumeration.
 | `DEFAULT` | No | Default Rollover |
 | `CUSTOM` | No | Custom Renewal |
 | `EXTENSION` | No | Custom Extension |
+| `RETENTION` | No | Retention Rollover |
 | `CUSTOMER_REQUESTED` | No | Customer Requested |
 
 ## `AgreementRolloverStatus`
@@ -598,8 +595,14 @@ An enumeration.
 | `REJECTED` | No | Rollover Rejected |
 | `ENQUEUED` | No | Rollover In Progress |
 | `ERROR` | No | Error During Rollover |
+| `NEEDS_ATTENTION` | No | Rollover Needs Attention |
+| `PENDING_VALIDATION` | No | Rollover Pending Validation |
+| `VALIDATING` | No | Rollover Validating |
 | `DONE` | No | Rollover Completed |
 | `REVOKED` | No | Rollover Revoked |
+| `IN_PROGRESS` | No | Rollover Flow In Progress |
+| `OFFER_SENT` | No | Rollover Offer Sent |
+| `EXPIRED` | No | Rollover Offer Expired |
 
 ## `Alignment`
 
@@ -617,6 +620,22 @@ An enumeration.
 | `PLAN` | No |  |
 | `BALANCE` | No |  |
 | `BILL` | No |  |
+
+## `AnomalyFraudFileType`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ANOMALY` | No |  |
+| `FRAUD` | No |  |
+
+## `AnswerType`
+
+The type of answer a question accepts.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `TEXT` | No |  |
+| `INTEGER` | No |  |
 
 ## `AppSessionOutcomeCategories`
 
@@ -905,6 +924,106 @@ Enumeration of app session types.
 | `ELECTRIC_UNIVERSE` | No |  |
 | `ENERGY_SUPPORT` | No |  |
 
+## `ArticleAudience`
+
+Whether the article is for internal or external consumption.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `INTERNAL` | No |  |
+| `EXTERNAL` | No |  |
+
+## `ArticleStatus`
+
+Whether the article is active or archived.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ACTIVE` | No |  |
+| `ARCHIVED` | No |  |
+
+## `ArticleType`
+
+The content type of the Knowledge Database article.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `COMPANY_BLOG` | No |  |
+| `FAQ` | No |  |
+| `PUBLIC_WEB` | No |  |
+| `INTERNAL_DOCS` | No |  |
+| `TEXT_EXPANDER` | No |  |
+| `DOC_SUMMARY` | No |  |
+| `GLOSSARY` | No |  |
+| `KNOWLEDGE_GRAPH` | No |  |
+| `USER_MESSAGE` | No |  |
+
+## `AssignedTeamTypeEnum`
+
+The assignment type for an assigned team.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `PARTNER_TEAM` | No |  |
+| `OPERATIONS_TEAM` | No |  |
+
+## `AssignedUserTypeEnum`
+
+The assignment type for an assigned user.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `SUPPORT_USER` | No |  |
+| `PARTNER_USER` | No |  |
+
+## `AssociateArchivedRecordingResultStatus`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `SUCCESS` | No |  |
+| `SKIPPED` | No |  |
+| `ERROR` | No |  |
+
+## `AuxiliaryResultUnit`
+
+The unit an auxiliary result is expressed in.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `KILOWATT_HOURS` | No |  |
+| `MEGAWATT_HOURS` | No |  |
+| `KILOWATTS` | No |  |
+| `KILOVOLT_AMPERES` | No |  |
+| `KILOVOLT_AMPERE_HOURS` | No |  |
+| `KILOVOLT_AMPERE_DAYS` | No |  |
+| `KILOVOLT_AMPERE_KM_DAYS` | No |  |
+| `KILOVOLT_AMPERE_REACTIVE_DAYS` | No |  |
+| `AMPERES` | No |  |
+| `MEGAJOULES` | No |  |
+| `GIGAJOULES` | No |  |
+| `LITRES` | No |  |
+| `KILOLITRES` | No |  |
+| `CUBIC_METERS` | No |  |
+| `STANDARD_CUBIC_METERS` | No |  |
+| `KILOMETERS` | No |  |
+| `DAYS` | No |  |
+| `MONTHS` | No |  |
+| `YEARS` | No |  |
+| `COUNT` | No |  |
+| `DIMENSIONLESS` | No |  |
+| `DKK_ORE` | No |  |
+| `DKK_ORE_PER_KILOWATT_HOUR` | No |  |
+| `DKK_ORE_PER_MONTH` | No |  |
+
+## `BespokeRateItemTypeEnum`
+
+The type of a bespoke rate.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `PRODUCT_RATE` | No |  |
+| `SHARED_RATE` | No |  |
+
 ## `BillTypeEnum`
 
 | Value | Deprecated | Description |
@@ -914,6 +1033,38 @@ Enumeration of app session types.
 | `CREDIT_NOTE` | No |  |
 | `PRE_KRAKEN` | No |  |
 | `COLLECTIVE` | No |  |
+
+## `BillingTriggerFrequency`
+
+Billing frequency for billing triggers.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `DAILY` | No |  |
+| `MONTHLY` | No |  |
+| `ANNUALLY` | No |  |
+
+## `BillingTriggerOperationType`
+
+Billing trigger operation types.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CHARGE_TARGET` | No |  |
+| `CHARGE_TARGET_AND_ISSUE_INVOICE` | No |  |
+| `CHARGE_TARGET_AND_ISSUE_STATEMENT` | No |  |
+| `ISSUE_STATEMENT_FOR_TARGET` | No |  |
+| `ISSUE_INVOICE_FOR_TARGET` | No |  |
+
+## `BillingTriggerTargetType`
+
+Billing trigger target types.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CHARGING_LEDGER` | No |  |
+| `ACCOUNT` | No |  |
+| `PORTFOLIO` | No |  |
 
 ## `BillsOrderBy`
 
@@ -949,6 +1100,7 @@ Available business account type options (e.g., sole trader, limited company, par
 | `NON_PROFIT` | No | A business account for a non-profit organisation. |
 | `CHURCH` | No | A business account for a church or other religious organisation. |
 | `HOMEOWNER_ASSOCIATION` | No | A business account for a homeowner association or similar community group. |
+| `COOPERATIVE` | No | A business account for a cooperative. |
 | `TO_BE_DETERMINED` | No | A business account where the company type is to be determined. |
 
 ## `ButtonStyle`
@@ -965,6 +1117,66 @@ Available business account type options (e.g., sole trader, limited company, par
 | `FILLED` | No |  |
 | `OUTLINED` | No |  |
 | `TEXT_ONLY` | No |  |
+
+## `CalculationPeriodFrequency`
+
+The frequency at which a tranche target calculation period is assessed.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `MONTHLY` | No |  |
+| `ANNUALLY` | No |  |
+
+## `CallDirection`
+
+The direction of a call.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `INBOUND` | No |  |
+| `OUTBOUND` | No |  |
+
+## `CallTerminationReason`
+
+The reason a call was terminated.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `BUSY` | No |  |
+| `COMPLETED` | No |  |
+| `FORCE_COMPLETED` | No |  |
+| `FAILED` | No |  |
+| `NO_ANSWER` | No |  |
+
+## `CallTranscriptionStatus`
+
+Lifecycle status of a call recording transcription.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CREATED` | No |  |
+| `IN_PROGRESS` | No |  |
+| `FAILED` | No |  |
+| `COMPLETED` | No |  |
+| `DELETED` | No |  |
+| `SKIPPED` | No |  |
+
+## `CallTranscriptionType`
+
+Whether a transcription file is the redacted or unredacted variant.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `REDACTED` | No |  |
+| `UNREDACTED` | No |  |
+
+## `CampaignAccountStatus`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ACTIVE` | No |  |
+| `EXPIRED` | No |  |
+| `SCHEDULED` | No |  |
 
 ## `CampaignItemStatus`
 
@@ -988,6 +1200,29 @@ The status of the campaign. Indicates whether calls can be made for items in the
 | `ACTIVE` | No |  |
 | `INACTIVE` | No |  |
 
+## `CardPaymentNetwork`
+
+The payment network that processes card transactions.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `MASTERCARD` | No |  |
+| `VISA` | No |  |
+| `AMEX` | No |  |
+| `JCB` | No |  |
+| `DISCOVER` | No |  |
+| `DANKORT` | No |  |
+
+## `CardType`
+
+The type of card.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CREDIT` | No |  |
+| `DEBIT` | No |  |
+| `PREPAID` | No |  |
+
 ## `CatalogComponentStatus`
 
 Status of a catalog component (offering, product, etc.).
@@ -997,6 +1232,7 @@ Status of a catalog component (offering, product, etc.).
 | `DRAFT` | No |  |
 | `ACTIVE` | No |  |
 | `EXPIRED` | No |  |
+| `AWAITING_APPROVAL` | No |  |
 
 ## `Category`
 
@@ -1005,15 +1241,6 @@ An enumeration.
 | Value | Deprecated | Description |
 |---|---|---|
 | `FILE_ATTACHMENT_CUSTOMER_ID` | No |  |
-
-## `ChangeOfTenancyType`
-
-The change of tenancy type (subrogation or transfer) for the supply point.
-
-| Value | Deprecated | Description |
-|---|---|---|
-| `SUBROGATION` | No |  |
-| `TRANSFER` | No |  |
 
 ## `Channel`
 
@@ -1045,14 +1272,20 @@ All possible types of charging sessions.
 | `WARNING` | No |  |
 | `FAILED` | No |  |
 
-## `ClientType`
+## `CollateralRequiredReason`
 
-An enumeration.
+Why collateral is required.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `APP` | No |  |
-| `WEB` | No |  |
+| `INSUFFICIENT_CREDIT_HISTORY` | No |  |
+| `ADVERSE_CREDIT_SCORE` | No |  |
+| `HIGH_EXPOSURE` | No |  |
+| `PRIOR_DEFAULT` | No |  |
+| `NON_RESIDENT` | No |  |
+| `STANDARD_POLICY` | No |  |
+| `REGULATORY` | No |  |
+| `OTHER` | No |  |
 
 ## `CollectDepositStatusChoices`
 
@@ -1068,11 +1301,20 @@ An enumeration.
 | `SCHEDULED` | No |  |
 | `NONE` | No |  |
 
-## `CollectionCampaignType`
+## `CollectPaymentReasonChoices`
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `NONE` | No |  |
+| `DEBT_REPAYMENT` | No |  |
+
+## `CollectionCampaignType`
+
+An enumeration.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `COLLECTA_1` | No |  |
+| `COLLECTA_2` | No |  |
 
 ## `CollectionMethod`
 
@@ -1091,6 +1333,23 @@ Associated item type choices.
 | `CONTRACT_TERMINATION` | No |  |
 | `LEAVE_SUPPLIER_PROCESS` | No |  |
 | `TRANSACTIONAL_MESSAGING_PUBLISHING_ERROR` | No |  |
+
+## `CollectionProcessCommChannel`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `EMAIL` | No |  |
+| `SMS` | No |  |
+| `POST` | No |  |
+
+## `CollectionProcessDisconnectionAction`
+
+Suspend supply or terminate supply permanently.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `TERMINATE` | No |  |
+| `SUSPEND` | No |  |
 
 ## `CollectionProcessEventTypeEnum`
 
@@ -1123,6 +1382,16 @@ An enumeration.
 | `ACTIVE` | No |  |
 | `COMPLETE` | No |  |
 
+## `CollectionProcessStepStatus`
+
+Collection process step status choices.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `COMPLETED` | No |  |
+| `SKIPPED` | No |  |
+| `PENDING` | No |  |
+
 ## `CollectionProcessTypes`
 
 An enumeration.
@@ -1142,29 +1411,21 @@ The method the account has specified they prefer we contact them
 | `EMAIL` | No |  |
 | `POSTAL_MAIL` | No |  |
 
-## `CommunicationMethods`
+## `Complainant`
 
-Preferred communication method.
-
-| Value | Deprecated | Description |
-|---|---|---|
-| `LANDLINE` | No |  |
-| `MOBILE` | No |  |
-| `EMAIL` | No |  |
-| `POST` | No |  |
-
-## `ComplaintSourceChoices`
-
-Source of the complaint.
+The type of requester of a gas suspension.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `TELEPHONE` | No |  |
-| `ONLINE` | No |  |
-| `PERSON` | No |  |
-| `POST` | No |  |
-| `SOCIAL_MEDIA` | No |  |
-| `CUSTOMER_SURVEY` | No |  |
+| `C01` | No | Titular del PS. |
+| `C02` | No | Representante legal. |
+| `C03` | No | Aseguradora. |
+| `C04` | No | Organismo Oficial/ Organismo Público. |
+| `C06` | No | Comercializador. |
+| `C07` | No | Juzgados. |
+| `C08` | No | Afectado no titular del PS. |
+| `C09` | No | Asociación de Consumidores. |
+| `C11` | No | Junta Arbitral de Consumo. |
 
 ## `ConnectionStatus`
 
@@ -1174,6 +1435,18 @@ Connection status of the device, provided as part of the telemetry data.
 |---|---|---|
 | `ONLINE` | No |  |
 | `OFFLINE` | No |  |
+
+## `ConsentEventChannel`
+
+The route the customer used to give or confirm their consent.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CUSTOMER_PORTAL` | No |  |
+| `EMAIL` | No |  |
+| `IVR` | No |  |
+| `PHONE` | No |  |
+| `WHATSAPP` | No |  |
 
 ## `ConsentEventSource`
 
@@ -1190,6 +1463,15 @@ The possible sources of a consent event.
 | `DATA_IMPORT` | No |  |
 | `COMMAND_JOB` | No |  |
 
+## `ConsentValidity`
+
+Whether an accepted consent is still within its consent type's validity period.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ACTIVE` | No |  |
+| `EXPIRED` | No |  |
+
 ## `ConsentValue`
 
 The possible values for a consent.
@@ -1201,6 +1483,16 @@ The possible values for a consent.
 | `UNKNOWN` | No |  |
 | `PENDING` | No |  |
 
+## `ConsumptionComparisonInterval`
+
+The granularity at which metered consumption is compared against the base volume for the consumption-adjustment step of a tranche rate.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `SINGLE` | No |  |
+| `HALF_HOURLY` | No |  |
+| `DAILY` | No |  |
+
 ## `ConsumptionUnit`
 
 An enumeration.
@@ -1210,6 +1502,8 @@ An enumeration.
 | `kWh` | No |  |
 | `MJ` | No |  |
 | `L` | No |  |
+| `Smc` | No |  |
+| `cubicMetres` | No |  |
 
 ## `ContractActivityTypeOptions`
 
@@ -1218,8 +1512,9 @@ An enumeration.
 | Value | Deprecated | Description |
 |---|---|---|
 | `ALL_ACTIVITY_TYPES` | No |  |
-| `CONTRACT_TERMINATION_STARTED` | No |  |
-| `CONTRACT_VARIATION_STARTED` | No |  |
+| `CONTRACT_TERMINATION_REQUESTED` | No |  |
+| `CONTRACT_VARIATION_REQUESTED` | No |  |
+| `CONTRACT_NOVATION_REQUESTED` | No |  |
 
 ## `ContractJourneyStatus`
 
@@ -1249,12 +1544,42 @@ The status of the contract.
 
 | Value | Deprecated | Description |
 |---|---|---|
+| `PENDING` | No |  |
 | `REVOKED` | No |  |
 | `ACTIVE` | No |  |
-| `EXPIRED` | No |  |
 | `TERMINATED` | No |  |
+| `RESCINDED` | No |  |
+| `NOVATED` | No |  |
+| `EXPIRED` | No |  |
 | `INACTIVE` | No |  |
 | `JOURNEY_IN_PROGRESS` | No |  |
+
+## `ContractedVolumeMeasurementPeriod`
+
+How often a contracted volume's value applies over its effective period.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `WHOLE_PERIOD` | No |  |
+| `DAILY` | No |  |
+| `HOURLY` | No |  |
+
+## `ContractedVolumePurpose`
+
+The role a contracted quantity plays. ANNUAL_PEAK_CONSUMPTION: The annual quantity the site may consume at peak, that peak capacity is charged for, e.g. the peak injection annual quantity (PIAQ). CONFIGURATION_ONLY: A quantity recorded for configuration only. GREEN_CERTIFICATE_VOLUME: A fixed volume of green certificates purchased for a period. OVERRUN: The volume above which consumption over a period counts as an overrun beyond the contracted volume. ROLL_IN_ALLOWANCE: Volume allowed to move in as sites join the portfolio mid-term, without the change counting against a tolerance. ROLL_OUT_ALLOWANCE: Volume allowed to move out as sites leave the portfolio mid-term, without the change counting against a tolerance. TAKE_OR_PAY: The minimum volume the customer pays for over a period, whether or not they consume it. TRACKING: A fixed volume that is used to compare against running consumption, used to inform the customer how much consumption they have used, without explictly penalising it. TRANCHE: The baseline volume a purchase is sized against. VOLUME_TOLERANCE: A band the contracted value may move within, carried as a minimum and/or a maximum on one record.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CONFIGURATION_ONLY` | No | A quantity recorded for configuration only. |
+| `GREEN_CERTIFICATE_VOLUME` | No | A fixed volume of green certificates purchased for a period. |
+| `TRANCHE` | No | The baseline volume a purchase is sized against. |
+| `VOLUME_TOLERANCE` | No | A band the contracted value may move within, carried as a minimum and/or a maximum on one record. |
+| `ROLL_IN_ALLOWANCE` | No | Volume allowed to move in as sites join the portfolio mid-term, without the change counting against a tolerance. |
+| `ROLL_OUT_ALLOWANCE` | No | Volume allowed to move out as sites leave the portfolio mid-term, without the change counting against a tolerance. |
+| `ANNUAL_PEAK_CONSUMPTION` | No | The annual quantity the site may consume at peak, that peak capacity is charged for, e.g. the peak injection annual quantity (PIAQ). |
+| `TRACKING` | No | A fixed volume that is used to compare against running consumption, used to inform the customer how much consumption they have used, without explictly penalising it. |
+| `TAKE_OR_PAY` | No | The minimum volume the customer pays for over a period, whether or not they consume it. |
+| `OVERRUN` | No | The volume above which consumption over a period counts as an overrun beyond the contracted volume. |
 
 ## `ConversationClosedReasonChoices`
 
@@ -1266,6 +1591,93 @@ The available reasons for closing a conversation.
 | `CUSTOMER_CLOSED` | No |  |
 | `STALE` | No |  |
 | `INACTIVE` | No |  |
+| `AI_RESOLVED` | No |  |
+| `AI_TRANSFERRED` | No |  |
+
+## `CreditCheckAgency`
+
+Credit reference agency that performed the check.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `EQUIFAX` | No |  |
+| `TRANSUNION` | No |  |
+| `EXPERIAN` | No |  |
+| `TAKTILE` | No |  |
+
+## `CreditCheckDecisionState`
+
+Decision returned by the credit reference agency.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ACCEPT` | No |  |
+| `REFER` | No |  |
+| `DECLINE` | No |  |
+
+## `CreditCheckEntityType`
+
+Type of entity being checked.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ACCOUNT_USER` | No |  |
+| `BUSINESS` | No |  |
+| `LEAD` | No |  |
+| `IDENTITY_DOCUMENT_ID` | No |  |
+
+## `CreditCheckRequestReason`
+
+Reason the credit check was requested.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `PRE_ENROLLMENT` | No |  |
+| `ACCOUNT_CREATION` | No |  |
+| `MANUAL_CREDIT_CHECK` | No |  |
+
+## `CreditCheckRiskBracket`
+
+Risk classification derived from the agency decision.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `LOW` | No |  |
+| `MEDIUM` | No |  |
+| `HIGH` | No |  |
+| `UNKNOWN` | No |  |
+
+## `CreditCheckType`
+
+Type of credit check performed: SOFT for a quotation-only check that does not affect the customer's credit score, HARD for a full check that does.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `SOFT` | No |  |
+| `HARD` | No |  |
+
+## `CupsMarketType`
+
+The market a CUPS belongs to.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ELECTRICITY` | No |  |
+| `GAS` | No |  |
+
+## `CustomerAssetTypeEnum`
+
+The customer asset types that can be created.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `EV` | No |  |
+| `EVSE` | No |  |
+| `HEAT_PUMP` | No |  |
+| `INVERTER` | No |  |
+| `SMART_METER` | No |  |
+| `STORAGE_HEATER` | No |  |
+| `THERMOSTAT` | No |  |
 
 ## `CustomerFeedbackSourceChoices`
 
@@ -1303,17 +1715,7 @@ The declared reason for the request.
 | `NON_PAYMENT` | No |  |
 | `SAFETY_CONCERN` | No |  |
 | `INDEFINITE_PRODUCT_TERMINATION` | No |  |
-
-## `DataFrequency`
-
-The frequency of the cost of charge data to be shown in the consumer app. We are generating this data daily, weekly, monthly or annually, with the following aggregations: daily -> half-hourly aggregation weekly & monthly -> daily aggregations annually -> monthly aggregations
-
-| Value | Deprecated | Description |
-|---|---|---|
-| `DAILY` | No |  |
-| `WEEKLY` | No |  |
-| `MONTHLY` | No |  |
-| `ANNUALLY` | No |  |
+| `SUSPENSION` | No |  |
 
 ## `DayOfWeek`
 
@@ -1328,6 +1730,15 @@ Day of the week.
 | `FRIDAY` | No |  |
 | `SATURDAY` | No |  |
 | `SUNDAY` | No |  |
+
+## `DayType`
+
+The type of day to consider for bill due dates.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `WORKING` | No |  |
+| `CALENDAR` | No |  |
 
 ## `DebtCollectionProceedingStopReason`
 
@@ -1375,7 +1786,7 @@ An enumeration.
 
 ## `DelayerDaysStrategy`
 
-An enumeration.
+Defines the method for calculating the delay period.
 
 | Value | Deprecated | Description |
 |---|---|---|
@@ -1391,13 +1802,22 @@ An enumeration.
 
 ## `DirectDebitInstructionStatus`
 
-An enumeration.
+The current status of a direct debit instruction.
 
 | Value | Deprecated | Description |
 |---|---|---|
 | `ACTIVE` | No | The instruction is active and can be used to take payments. |
 | `PROVISIONAL` | No | The instruction has not yet been set up. |
 | `FAILED` | No | The instruction could not be set up with the vendor. |
+
+## `Direction`
+
+Direction of utility flow for a reading.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `IMPORT` | No |  |
+| `EXPORT` | No |  |
 
 ## `DocumentAccessibilityChoices`
 
@@ -1408,25 +1828,6 @@ Enum representing document accessibility preferences for an account.
 | `LARGE_PRINT` | No |  |
 | `BRAILLE` | No |  |
 | `AUDIO` | No |  |
-
-## `ElectricityATRChoices`
-
-The electricity ATR choices type.
-
-| Value | Deprecated | Description |
-|---|---|---|
-| `TD20` | No | 2.0TD. |
-| `TD30` | No | 3.0TD. |
-| `TD61` | No | 6.1TD. |
-| `TD62` | No | 6.2TD. |
-| `TD63` | No | 6.3TD. |
-| `TD64` | No | 6.4TD. |
-| `TDVE30` | No | 3.0TDVE. |
-| `TDVE61` | No | 6.1TDVE. |
-| `TDVE62` | No | 6.2TDVE. |
-| `TDVE30EMB` | No | 3.0TDVE-Embarcaciones. |
-| `TDVE61EMB` | No | 6.1TDVE-Embarcaciones. |
-| `TDVE62EMB` | No | 6.2TDVE-Embarcaciones. |
 
 ## `EmailFormats`
 
@@ -1445,46 +1846,13 @@ The energy unit.
 |---|---|---|
 | `KILOWATT_HOUR` | No |  |
 
-## `EnodeVendors`
-
-Available vendors supported by Enode.
+## `EstimationStrategy`
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `AUDI` | No |  |
-| `BMW` | No |  |
-| `CHEVROLET` | No |  |
-| `CITROEN` | No |  |
-| `CUPRA` | No |  |
-| `DS` | No |  |
-| `FIAT` | No |  |
-| `FORD` | No |  |
-| `HYUNDAI` | No |  |
-| `JAGUAR` | No |  |
-| `KIA` | No |  |
-| `MERCEDES` | No |  |
-| `MINI` | No |  |
-| `NISSAN` | No |  |
-| `OPEL` | No |  |
-| `PEUGEOT` | No |  |
-| `PORSCHE` | No |  |
-| `RENAULT` | No |  |
-| `SEAT` | No |  |
-| `SKODA` | No |  |
-| `TOYOTA` | No |  |
-| `VAUXHALL` | No |  |
-| `VOLKSWAGEN` | No |  |
-| `VOLVO` | No |  |
-
-## `EssentialIndicator`
-
-Indicates if the supply is not essential, essential for electrodependency or essential without electrodependency.
-
-| Value | Deprecated | Description |
-|---|---|---|
-| `NO_ESSENTIAL` | No |  |
-| `ESSENTIAL_FOR_ELECTRODEPENDENCY` | No |  |
-| `ESSENTIAL_NO_ELECTRODEPENDANT` | No |  |
+| `EXTRAPOLATE_FORWARD` | No | Projects beyond the last actual reading to the end of the requested window. Supports INTERVAL and ACCUMULATION readings, and the end of the window may be in the future. |
+| `FILL_GAPS` | No | Interpolates interior gaps between actual readings within the requested window. Only supports INTERVAL readings, and the end of the window must not be in the future. |
+| `ESTIMATE_MISSING_READING` | No | Estimates a single missing reading at a period boundary, with the direction (forward, backward or interpolation) determined automatically from the surrounding actual readings. Only supports INTERVAL readings, and the end of the window must not be in the future. |
 
 ## `ExpiringTokenScope`
 
@@ -1528,6 +1896,8 @@ An enumeration.
 | `ACCESS_CHANGE_MY_TARIFF_EXPIRING_LINK` | No | Scope grants ability to access Change My Tariff journey without login |
 | `SUBMIT_MISSING_METER_DETAILS` | No | Scope that enables account user to submit missing meter details. |
 | `FINALIZE_ACCOUNT_SETUP` | No | Scope that enables the user to finalize their account setup. |
+| `ESCALATE_INK_CONVERSATION` | No | Scope that enables account user to escalate an Ink conversation to a team leader. |
+| `MANAGE_LCT_ORDERS` | No | Scope that enables account user to view and update low carbon tech orders. |
 
 ## `ExternalAccountEventCategory`
 
@@ -1580,25 +1950,49 @@ Enum of allowable event type subcategories for external account events.
 | `UPDATED` | No |  |
 | `CREATED` | No |  |
 
+## `ExtraDetailFieldType`
+
+Valid field types for an extra detail on a quote configuration.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `STRING` | No |  |
+| `INTEGER` | No |  |
+| `FLOAT` | No |  |
+| `DECIMAL` | No |  |
+| `DATE` | No |  |
+| `DATETIME` | No |  |
+| `BOOLEAN` | No |  |
+
 ## `FailureReason`
 
 Stable GraphQL API enum for payment failure reasons. These values are decoupled from the domain FailureReason enum to maintain API stability. Note: KRAKEN_ERROR is intentionally excluded as it's internal-only.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `PAYMENT_INSTRUCTION_NOT_USABLE` | No |  |
-| `PAYER_DECEASED` | No |  |
-| `INSUFFICIENT_FUNDS` | No |  |
-| `ACTION_REQUIRED` | No |  |
-| `CUSTOMER_OBJECTION` | No |  |
-| `INSTITUTIONAL_OBJECTION` | No |  |
-| `INVALID_AMOUNT` | No |  |
-| `SUSPICIOUS` | No |  |
-| `INSUFFICIENT_NOTICE` | No |  |
-| `PAST_DATE` | No |  |
-| `BAD_TIMING` | No |  |
-| `VENDOR_SYSTEM_MALFUNCTION` | No |  |
-| `UNKNOWN` | No |  |
+| `PAYMENT_INSTRUCTION_NOT_USABLE` | No | The payment method used for this payment has been invalidated. |
+| `PAYER_DECEASED` | No | The payer is deceased. |
+| `INSUFFICIENT_FUNDS` | No | The payer did not have enough funds available to make the payment. |
+| `ACTION_REQUIRED` | No | The payment provider required additional validation or approval that could not be provided. |
+| `CUSTOMER_OBJECTION` | No | The customer rejected or cancelled the payment. |
+| `INSTITUTIONAL_OBJECTION` | No | The payer's bank or financial institution rejected the payment. |
+| `INVALID_AMOUNT` | No | The payment amount was too large or too small to be processed. |
+| `SUSPICIOUS` | No | The payment was flagged as suspicious or potentially fraudulent. |
+| `INSUFFICIENT_NOTICE` | No | The payment was submitted too close to the payment date to be processed on time. |
+| `PAST_DATE` | No | The payment date has already passed. |
+| `BAD_TIMING` | No | The payment could not be processed due to timing constraints, such as being too close to another payment. |
+| `VENDOR_SYSTEM_MALFUNCTION` | No | The payment failed due to a technical issue with the payment provider's systems. |
+| `UNKNOWN` | No | The reason for the failure is not known. |
+
+## `FeeType`
+
+The type of fee applied to a tranche target.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `RESIDUAL_FEE` | No |  |
+| `SHORTFALL_FEE` | No |  |
+| `EXCESS_FEE` | No |  |
 
 ## `FieldTypeChoices`
 
@@ -1614,6 +2008,15 @@ The type of the field.
 | `BOOL` | No |  |
 | `CHOICE` | No |  |
 | `MULTIPLE_CHOICE` | No |  |
+
+## `FlexCapabilitySupportType`
+
+Who provides support for a device capability.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `FLEX_SERVICE` | No |  |
+| `THIRD_PARTY_SERVICE` | No |  |
 
 ## `FlexGridExportStatus`
 
@@ -1634,6 +2037,18 @@ The status of the device's charging duration cap.
 | `ENABLED` | No |  |
 | `DISABLED` | No |  |
 | `NOT_APPLICABLE` | No |  |
+
+## `FlexSupportedDeviceTypes`
+
+The device types that can be queried via the flexSupportedDevices query, including charge points. Only device types with a registered query are listed; add a value here when its plugin gains a register_flex_supported_device_query call.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CHARGE_POINTS` | No |  |
+| `ELECTRIC_VEHICLES` | No |  |
+| `HEAT_PUMPS` | No |  |
+| `INVERTERS` | No |  |
+| `THERMOSTATS` | No |  |
 
 ## `FormType`
 
@@ -1673,6 +2088,22 @@ The type of the funnels to get the schema for.
 |---|---|---|
 | `LEAD` | No |  |
 | `OPPORTUNITY` | No |  |
+
+## `GasSelfReadingAttachedDocumentType`
+
+The kind of document attached to a gas self-reading (CNMC `doctype`).
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ADCC` | No | Carta de Conformidad. |
+| `AD01` | No | Acta de puesta en marcha. |
+| `AD02` | No | Acta de inspección. |
+| `AD03` | No | Reclamación. |
+| `AD04` | No | Respuesta a Reclamación. |
+| `AD05` | No | Facturas. |
+| `AD06` | No | Otra documentación del cliente. |
+| `AD07` | No | Declaración responsable. |
+| `AD99` | No | Otros. |
 
 ## `GuaranteeOfOriginPercentage`
 
@@ -1726,6 +2157,21 @@ An enumeration.
 | `REDUCED_INCOME` | No | Reduced income |
 | `OTHER` | No | Other |
 
+## `HistoricalCallParticipantTypeEnum`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `PHONE_NUMBER` | No |  |
+| `SUPPORT_USER` | No |  |
+
+## `HistoricalCallResultStatus`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `SUCCESS` | No |  |
+| `SKIPPED` | No |  |
+| `ERROR` | No |  |
+
 ## `InkCommunicationChannel`
 
 An enumeration.
@@ -1758,6 +2204,7 @@ An enumeration.
 | `DELIVERED` | No |  |
 | `FAILED` | No |  |
 | `OUTSIDE_REPLY_WINDOW` | No |  |
+| `READ` | No |  |
 
 ## `InkMessageDirection`
 
@@ -1765,6 +2212,16 @@ An enumeration.
 |---|---|---|
 | `INBOUND` | No |  |
 | `OUTBOUND` | No |  |
+
+## `InstalmentPeriodEnum`
+
+The based unit of frequency at which payments are to be taken for instalment schedules.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `WEEKLY` | No |  |
+| `MONTHLY` | No |  |
+| `YEARLY` | No |  |
 
 ## `IntegrationStatus`
 
@@ -1783,6 +2240,62 @@ The frequency at which contributations are made
 |---|---|---|
 | `MONTHLY` | No |  |
 | `QUARTERLY` | No |  |
+
+## `InvalidationReason`
+
+The reason a payment method was invalidated.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `AUTHORIZATION_REVOKED` | No |  |
+| `CUSTOMER_OBJECTION` | No |  |
+| `EXPIRED` | No |  |
+| `INVALID_DETAILS` | No |  |
+| `INSTRUCTION_NOT_USABLE` | No |  |
+| `PAYER_DECEASED` | No |  |
+
+## `JoinSupplierActivationProcessStatus`
+
+The status of an activation process in the market.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `PENDING` | No |  |
+| `REQUEST_SENT_TO_DISTRIBUTOR` | No |  |
+| `CUT_OFF_REQUEST_SENT_TO_DISTRIBUTOR` | No |  |
+| `RECONNECTION_REQUEST_SENT_TO_DISTRIBUTOR` | No |  |
+| `REQUEST_ACCEPTED` | No |  |
+| `SUSPENSION_REQUEST_ACCEPTED` | No |  |
+| `CUT_OFF_REQUEST_ACCEPTED` | No |  |
+| `RECONNECTION_REQUEST_ACCEPTED` | No |  |
+| `REQUEST_REJECTED` | No |  |
+| `NEEDS_ATTENTION` | No |  |
+| `TERMINATED` | No |  |
+| `CANCELLATION_REQUESTED` | No |  |
+| `SUSPENSION_CANCELLATION_REQUESTED` | No |  |
+| `CUT_OFF_CANCELLATION_REQUESTED` | No |  |
+| `RECONNECTION_CANCELLATION_REQUESTED` | No |  |
+| `CANCELLATION_REQUEST_ACCEPTED` | No |  |
+| `SUSPENSION_CANCELLATION_REQUEST_ACCEPTED` | No |  |
+| `CUT_OFF_CANCELLATION_REQUEST_ACCEPTED` | No |  |
+| `CANCELLATION_REQUEST_REJECTED` | No |  |
+| `CUT_OFF_CANCELLATION_REQUEST_REJECTED` | No |  |
+| `SUSPENSION_CANCELLATION_REQUEST_REJECTED` | No |  |
+| `RECONNECTION_CANCELLATION_REQUEST_REJECTED` | No |  |
+| `SUSPENSION_REQUEST_TERMINATED` | No |  |
+| `RECONNECTION_REQUEST_TERMINATED` | No |  |
+
+## `JoinSupplierActivationProcessType`
+
+The market scenario used to activate a supply point on a Join Supplier process.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `RETAILER_SWITCH` | No |  |
+| `RETAILER_SWITCH_WITH_COT` | No |  |
+| `NEW_SUPPLY` | No |  |
+| `MOVE_IN` | No |  |
+| `COR_TRANSFER` | No |  |
 
 ## `KrakenFlexDeviceTypes`
 
@@ -1804,9 +2317,18 @@ The roles a contact has in relation to their lead.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `LEGAL_CONTACT` | No |  |
-| `COMMUNICATIONS_CONTACT` | No |  |
-| `OTHER_CONTACT` | No |  |
+| `ACCOUNT_HOLDER` | No |  |
+| `ACCOUNT_REPRESENTATIVE` | No |  |
+| `ACCOUNT_REPRESENTATIVE_WITH_AUTHORIZATION` | No |  |
+
+## `LeadContactWriteOutcome`
+
+The outcome of writing a lead contact.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CREATED` | No |  |
+| `UPDATED` | No |  |
 
 ## `LeadTypeChoices`
 
@@ -1825,6 +2347,38 @@ Indicates the type of a leave supplier process.
 |---|---|---|
 | `MOVE_OUT` | No |  |
 | `DEMIGRATION` | No |  |
+| `DISCONNECTION` | No |  |
+| `DEBT_DISCONNECTION` | No |  |
+
+## `LedgerDebtPositionStatus`
+
+The status of the debt position for a ledger.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `OK` | No |  |
+| `UNAVAILABLE` | No |  |
+
+## `LegalEntityStateOptions`
+
+The state of the legal entity.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `DRAFT` | No | Draft. |
+| `ACTIVE` | No | Active. |
+
+## `LegalEntityTypeOptions`
+
+The enum for the legal entity type field.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `SOLE_TRADER` | No | Sole Trader. |
+| `LTD` | No | Limited. |
+| `PARTNERSHIP` | No | Partnership. |
+| `CHARITY` | No | Charity. |
+| `NON_PROFIT` | No | Non profit. |
 
 ## `LifecycleProcessesSortOrder`
 
@@ -1845,6 +2399,7 @@ The status of the lifecycle process.
 | `PARTIALLY_COMPLETED` | No |  |
 | `NEEDS_ATTENTION` | No |  |
 | `STALLED` | No |  |
+| `INVALID` | No |  |
 | `FAILED` | No |  |
 | `ERRORED` | No |  |
 | `CANCELLATION_IN_PROGRESS` | No |  |
@@ -1860,6 +2415,10 @@ The status of the lifecycle process.
 | `REVERSAL_STALLED` | No |  |
 | `REVERSAL_ERRORED` | No |  |
 | `REVERSAL_FAILED` | No |  |
+| `UPDATE_IN_PROGRESS` | No |  |
+| `UPDATE_FAILED` | No |  |
+| `UPDATE_ERRORED` | No |  |
+| `UPDATE_STALLED` | No |  |
 
 ## `LineLinkErrorType`
 
@@ -1880,10 +2439,14 @@ An enumeration.
 
 ## `LinkedObjectType`
 
+Types of objects that can have metadata associated with them.
+
 | Value | Deprecated | Description |
 |---|---|---|
 | `ACCOUNT` | No |  |
 | `ACCOUNT_USER` | No |  |
+| `PROPERTY` | No |  |
+| `ACCOUNT_PROPERTY_EFFECTIVE_PERIOD` | No |  |
 
 ## `LoyaltyPointAwardEntryReasonCode`
 
@@ -1901,15 +2464,40 @@ The reason code associated with the loyalty points entry.
 |---|---|---|
 | `POINTS_DEDUCTED_FOR_ACCOUNT_ACTION` | No |  |
 
-## `MFAMethodChoices`
+## `LoyaltyPointSettlementBatchStatus`
 
-MFA enrolment method choices.
+The status of a loyalty settlement.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `EMAIL` | No | Email. |
-| `TOTP` | No | Totp. |
-| `SMS` | No | Sms. |
+| `UNPROCESSED` | No |  |
+| `PROCESSED` | No |  |
+| `FAILED` | No |  |
+
+## `LoyaltyPointsMembershipFieldValueType`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `STRING` | No |  |
+| `INTEGER` | No |  |
+| `BOOLEAN` | No |  |
+
+## `LoyaltySettlementOutcome`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `PROCESSED` | No | The third party handled every line of the settlement. |
+| `FAILED` | No | The third party couldn't handle the settlement. |
+
+## `ManualMeterReadingSource`
+
+Source of the meter reading.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CLIENT` | No |  |
+| `CUSTOMER` | No |  |
+| `OPS` | No |  |
 
 ## `MarketName`
 
@@ -1931,14 +2519,30 @@ An enumeration.
 | `TOTAL_AMOUNT_PAID_VIA_ACTIVE_DDI` | No | Maximum refund is equal to the total amount the customer has paid using the current account Direct Debit instruction. |
 | `MAX_ALLOWED_TO_REQUEST_VIA_DASHBOARD` | No | Maximum refund is equal to the maximum refund amount allowed to be requested via the dashboard. |
 
-## `NoYes`
+## `MessageEventType`
 
-Yes or no.
+The type of message event.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `NO` | No | No. |
-| `YES` | No | Sí. |
+| `DELIVERED` | No |  |
+| `DELIVERY_FAILED` | No |  |
+| `DEFERRED` | No |  |
+| `OPENED` | No |  |
+| `CLICKED` | No |  |
+| `SPAM_REPORT` | No |  |
+
+## `MeterDataQualities`
+
+Available quality types.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ACTUAL` | No |  |
+| `ESTIMATE` | No |  |
+| `CALCULATED` | No |  |
+| `ZEROED` | No |  |
+| `MIXED` | No |  |
 
 ## `NoticePriority`
 
@@ -1954,6 +2558,7 @@ An enumeration.
 | Value | Deprecated | Description |
 |---|---|---|
 | `PINPOINT` | No | AWS Pinpoint |
+| `FCM` | No | Firebase Cloud Messaging |
 
 ## `NotifiableApplicationService`
 
@@ -1964,6 +2569,8 @@ An enumeration.
 | `GCM` | No | Android (GCM) |
 | `APNS` | No | iOS (APNs) |
 | `APNS_SANDBOX` | No | iOS Sandbox (APNs Sandbox) |
+| `ANDROID_FCM` | No | Android (FCM) |
+| `IOS_FCM` | No | iOS (FCM) |
 
 ## `OnSiteJobsAgent`
 
@@ -1988,16 +2595,31 @@ An enumeration.
 | `ENERGY_ASSETS` | No |  |
 | `SIEMENS` | No |  |
 | `LONDON` | No |  |
+| `SWEB` | No |  |
 | `ECM` | No |  |
 | `OESL` | No |  |
 | `EDF_FIELD` | No |  |
 | `ESSENTIAL_FIELD` | No |  |
+| `ESSENTIAL_WATER_FIELD` | No |  |
+| `IFS` | No |  |
+| `SAP` | No |  |
+| `CALISEN` | No |  |
+
+## `OnSiteJobsAlignRequestStatus`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `AUTO` | No | Kraken determines whether to align the request status. |
+| `TRUE` | No | Align the request status with the appointment status change. |
+| `FALSE` | No | Do not align the request status. |
 
 ## `OnSiteJobsAppointmentActionTriggerStage`
 
 | Value | Deprecated | Description |
 |---|---|---|
 | `POST_APPOINTMENT_BOOKING` | No |  |
+| `POST_APPOINTMENT_PENDING_INDUSTRY_MESSAGE` | No |  |
+| `POST_APPOINTMENT_RESCHEDULED` | No |  |
 | `POST_APPOINTMENT_COMPLETION` | No |  |
 | `POST_APPOINTMENT_CANCELLATION` | No |  |
 | `POST_APPOINTMENT_ABORTED` | No |  |
@@ -2015,7 +2637,11 @@ Appointment cancellation category with any subcategories in the format of 'CATEG
 
 | Value | Deprecated | Description |
 |---|---|---|
+| `PENDING_KRAKEN_TIMESLOT_SELECTION` | No |  |
+| `UNCONFIRMED` | No |  |
 | `PENDING` | No |  |
+| `PENDING_INDUSTRY_MESSAGE` | No |  |
+| `PENDING_DETAILS_FROM_AGENT` | No |  |
 | `BOOKED` | No |  |
 | `DISPATCHED` | No |  |
 | `EN_ROUTE` | No |  |
@@ -2039,13 +2665,14 @@ Appointment cancellation category with any subcategories in the format of 'CATEG
 | `METER` | No |  |
 | `HEAT_PUMP` | No |  |
 | `WATER_HEATER` | No |  |
+| `LIGHT` | No |  |
+| `POLE` | No |  |
 
 ## `OnSiteJobsAssetStatus`
 
 | Value | Deprecated | Description |
 |---|---|---|
 | `EXISTING` | No |  |
-| `REQUESTED` | No |  |
 | `INSTALLED` | No |  |
 
 ## `OnSiteJobsCancellationCategory`
@@ -2065,7 +2692,27 @@ Appointment cancellation category with any subcategories in the format of 'CATEG
 | `SEND_ONLY_JOB_COMPLETED` | No |  |
 | `SUPPRESS_ALL` | No |  |
 
+## `OnSiteJobsCustomFieldKind`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `TEXT` | No |  |
+| `BOOL` | No |  |
+| `CHOICE` | No |  |
+| `MULTIPLE` | No |  |
+| `URL` | No |  |
+
+## `OnSiteJobsJobResolutionStatus`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `OPEN` | No |  |
+| `IN_PROGRESS` | No |  |
+| `RESOLVED` | No |  |
+
 ## `OnSiteJobsReporterCategory`
+
+Reporter category.
 
 | Value | Deprecated | Description |
 |---|---|---|
@@ -2084,47 +2731,24 @@ Request status.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `APPROVAL_ON_HOLD` | No |  |
 | `APPOINTMENT_FAILED` | No |  |
-| `APPROVAL_REJECTED` | No |  |
-| `CANCELLED` | No |  |
-| `BOOKED` | No |  |
-| `COMPLETED` | No |  |
-| `IN_PROGRESS` | No |  |
+| `APPROVAL_ON_HOLD` | No |  |
 | `APPROVAL_PENDING` | No |  |
-| `PENDING` | No |  |
+| `APPROVAL_REJECTED` | No |  |
+| `BOOKED` | No |  |
+| `CANCELLED` | No |  |
+| `COMPLETED` | No |  |
 | `HELD` | No |  |
+| `IN_PROGRESS` | No |  |
+| `PENDING` | No |  |
+| `VENDOR_UNCONFIRMED` | No |  |
 
-## `OnSiteJobsWorkCategory`
+## `OnSiteJobsVendorComplaintStatus`
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `EXCHANGE` | No |  |
-| `MOVE` | No |  |
-| `NEW_CONNECTION` | No |  |
-| `REMOVE` | No |  |
-| `REINSTALL` | No |  |
-| `INVESTIGATE_FAULT` | No |  |
-| `IHD_INSTALL` | No |  |
-| `COMMISSION` | No |  |
-| `COMMS_HUB_POWER_CYCLE` | No |  |
-| `COMMS_HUB_REPLACEMENT` | No |  |
-| `METER_TAILS_UPGRADE` | No |  |
-| `ISOLATOR_SWITCH_INSTALL` | No |  |
-| `ACCURACY_TEST` | No |  |
-| `BRACKET_INSTALLATION` | No |  |
-| `CONFIRM_METER_DETAILS` | No |  |
-| `REPLACE_SEALS` | No |  |
-| `ENERGISE` | No |  |
-| `DE_ENERGISE` | No |  |
-| `EV` | No |  |
-| `OTHER` | No |  |
-| `AD_HOC_READING` | No |  |
-| `INTERNAL` | No |  |
-| `SUPPLY_SERVICE_WORKS` | No |  |
-| `METERING_SERVICE_WORKS` | No |  |
-| `SEWER` | No |  |
-| `WATER` | No |  |
+| `OPEN` | No |  |
+| `CLOSED` | No |  |
 
 ## `OnSiteJobsWorkflowStatus`
 
@@ -2158,16 +2782,210 @@ The possible outcome of the opportunity.
 | `WON` | No |  |
 | `LOST` | No |  |
 
-## `OrderStatus`
-
-The status of the order.
+## `OptionsLanguagePreferenceChoices`
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `PENDING` | No |  |
-| `COMPLETED` | No |  |
-| `CANCELLED` | No |  |
-| `ERRORED` | No |  |
+| `ENGLISH` | No |  |
+
+## `P0RejectionReasonCode`
+
+CNMC rejection reason codes for electricity supply point P0 responses (Table 27 of the CNMC specification).
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `R01` | No | Supply point associated with the CUPS does not exist. |
+| `R02` | No | No prior ATR contract in force. |
+| `R03` | No | NIF/CIF does not match the NIF/CIF on the contract in force. |
+| `R06` | No | A prior ATR request is already in progress. |
+| `R07` | No | Contract type is not provided or is invalid. |
+| `R08` | No | Contract end date is not provided or is invalid. |
+| `R09` | No | A court judgment relating to the customer's debt exists. |
+| `R11` | No | Incorrect retailer. |
+| `R12` | No | Contract cut off for non-payment. |
+| `R14` | No | Requested power exceeds the maximum authorised power at low voltage. |
+| `R15` | No | Incorrect power sequence: Pi > Pi+1. |
+| `R17` | No | Tariff is not valid for the supply voltage. |
+| `R18` | No | New customer-owned equipment does not meet ATR contracting criteria. |
+| `R20` | No | Installation unavailable or supply expansion in progress (open docket, docket code, and docket reason). |
+| `R21` | No | A prior contract is already in force. |
+| `R22` | No | Requested power exceeds the maximum recognised extension power. |
+| `R23` | No | CNAE is not provided or is invalid. |
+| `R26` | No | Access blocked more than twice for reasons beyond the distributor's control. |
+| `R27` | No | ICP box is invalid or does not exist. |
+| `R28` | No | Rejection due to anomaly. |
+| `R29` | No | Customer equipment missing. |
+| `R31` | No | Holder's objection. |
+| `R32` | No | Essential supply. |
+| `R34` | No | Customer cannot be disconnected by court or administrative order. |
+| `R35` | No | Customer already disconnected. |
+| `R36` | No | Incorrect NIF/CIF. |
+| `R37` | No | A prior A3 request is already in progress. |
+| `R38` | No | A prior C1 request is already in progress. |
+| `R39` | No | A prior C2 request is already in progress. |
+| `R40` | No | A prior M1 request is already in progress. |
+| `R42` | No | Cancellation is not possible: work order already in the field or non-cancellable actions within a claim. |
+| `R43` | No | Cancellation is not possible: request already activated. |
+| `R46` | No | Requested operation date is retroactive. |
+| `R47` | No | Power values not normalised for a three-phase supply. |
+| `R48` | No | Power values not normalised for a single-phase supply. |
+| `R49` | No | Voltage change from single-phase to three-phase is required. |
+| `R50` | No | Measurement transformers out of range. |
+| `R52` | No | Tariff is not valid for the requested power. |
+| `R53` | No | A connection docket must be opened. |
+| `R54` | No | Temporary bulletin does not exist. |
+| `R55` | No | New customer is the same as the current customer. |
+| `R56` | No | Field 84 data missing in modification. |
+| `R57` | No | Low-voltage technical documentation is missing. |
+| `R58` | No | Contact phone number is missing. |
+| `R59` | No | Cabinet/module is invalid or does not exist. |
+| `R60` | No | Installation is incomplete or contains invalid elements. |
+| `R61` | No | CGP is invalid or does not exist. |
+| `R62` | No | Action requested by the retailer does not match the customer's requirements. |
+| `R63` | No | Requested power cannot be less than the BIE power (non-interruptible Mode 2 supplies). |
+| `R64` | No | Disconnection is not technically possible at the cut-off point. |
+| `R65` | No | More than one power modification at a supply point within 12 months for the same supply point holder. |
+| `R66` | No | Remote-managed supply. |
+| `R67` | No | Supply with maximum demand meter. |
+| `R68` | No | Not permitted for a free-market retailer. |
+| `R69` | No | The distributor disagrees. |
+| `R70` | No | Retailer is disabled. |
+| `R71` | No | Multiple contracts exist for the same supply point. |
+| `R72` | No | Contract cancelled. |
+| `R73` | No | Supply with power greater than 15 kW. |
+| `R74` | No | Supply with more than one meter. |
+| `R75` | No | Discrepancy between reading information and number of integrators. |
+| `R76` | No | More digits than number of meter wheels. |
+| `R77` | No | Reading is lower than the last actual reading. |
+| `R78` | No | Excessive consumption. |
+| `R79` | No | Reading period is too short. |
+| `R80` | No | Supply with maximum demand meter and/or reactive energy. |
+| `R83` | No | Energy poverty. |
+| `R84` | No | Duplicate claim. |
+| `R85` | No | Mandatory field 'xxxx' missing. |
+| `R86` | No | Connection docket code is incorrect. |
+| `R87` | No | Invoice does not exist. |
+| `R88` | No | Invoice is not remotely managed. |
+| `R89` | No | No best available curve (no curve generated). |
+| `R90` | No | Self-consumption type 1 or 2B: consumption holder does not match the installation holder. |
+| `R91` | No | Self-consumption: associated contract request is missing. |
+| `R92` | No | Self-consumption: the self-consumption category in the request does not match the one registered at the distributor. |
+| `R93` | No | Self-consumption: self-consumption type is invalid. |
+| `R94` | No | Self-consumption: impossible to process request for this supply point. |
+| `R95` | No | Self-consumption: requested modality does not match the technical contract. |
+| `R96` | No | Self-consumption: contracted power exceeds 100 kW. |
+| `R97` | No | Self-consumption: contracted power is less than the installed generation power. |
+| `R98` | No | Self-consumption: minimum permanence period in self-consumption modality not respected. |
+| `R99` | No | Other. |
+| `RA1` | No | Unresolved incidence. |
+| `RA2` | No | Contract cut off by the distributor. |
+| `RA3` | No | Dangerous installation. |
+| `RA4` | No | Rejection of the retailer's request. |
+| `RA5` | No | Power above/below the contract type. |
+| `RA6` | No | Requested power differs from the authorised power. |
+| `RA7` | No | Authorisation date has expired. |
+| `RA8` | No | Ministerial authorisation required. |
+| `RA9` | No | Requested power exceeds the maximum authorised power at high voltage. |
+| `RB1` | No | High-voltage technical documentation is missing. |
+| `RB2` | No | Rejection due to confirmed fraud. |
+| `RB3` | No | Supply point not located. |
+| `RB4` | No | Retailer outside its geographic area. |
+| `RB5` | No | A prior B1 request (reason 01) is already in progress. |
+| `RB6` | No | A prior B1 request (reason 02) is already in progress. |
+| `RB7` | No | A prior B1 request (reason 03) is already in progress. |
+| `RB8` | No | A prior B1 request (reason 04) is already in progress. |
+| `RB9` | No | An in-progress non-cancellable deregistration-for-non-payment B1 request exists (reasons 01, 02 if the COR has rejected the transfer and work has already started to deregister, 04, or reason 03 during the process of terminating the access contract). |
+| `RC1` | No | Concurrence with a retailer change/COR transfer/holder change by transfer. The change activation takes priority over the termination. |
+| `RC2` | No | Reconnection not technically possible. |
+| `RC3` | No | Retailer in the process of being disabled. |
+| `RC4` | No | Disconnection not technically possible due to hazard. |
+| `RC5` | No | It is not possible to request a change/modification/registration/deregistration at a fixed date more than 30 calendar days in advance. |
+| `RC6` | No | Express objection from the holder on site. Documentation attached. |
+| `RC7` | No | Holder's impediment. Initiate the fraud process if applicable. |
+| `RC8` | No | Supply suspension rejected due to concurrence with deregistration for non-payment. |
+| `RC9` | No | Docket is incorrect or does not exist. |
+| `RD1` | No | Supply eligible for social bonus. |
+| `RD2` | No | Cancellation is not possible: no prior request exists. |
+| `RD3` | No | Does not comply with the normalised power or the established power multiple for the supply point. |
+| `RD4` | No | The requested voltage type is the same as the supply point's current type. |
+| `RD5` | No | Documentation missing as required by Law 12/2017 of the Balearic Islands. |
+| `RD6` | No | Holder of the underlying process does not match the holder seeking to withdraw. |
+| `RD7` | No | Withdrawal from an ongoing contracting process. |
+| `RD8` | No | Withdrawal not technically possible on site. |
+| `RD9` | No | Withdrawal not possible due to a subsequent contracting action. |
+| `RE1` | No | Reference request code does not exist at the distributor. |
+| `RE2` | No | The withdrawal does not apply to the underlying process. |
+| `RE3` | No | Withdrawal requested by a legal entity. |
+| `RE4` | No | Previous non-payment. |
+| `RE5` | No | CUPS subject to data protection legislation. |
+| `RE6` | No | Self-consumption type modification not permitted: fewer than four months have elapsed since the last modification. |
+| `RE7` | No | Distribution agreement and/or coefficients file is missing or incorrect; distribution coefficients are missing from the file. |
+| `RE8` | No | Technical information from the regional authority not received (for LV and <100 kW). |
+| `RE9` | No | The remaining modification requests for the collective have not been received within the established period. |
+| `RF1` | No | Consumer disagrees with the self-consumption information. |
+| `RG1` | No | Only the following can be modified: the identifier type and identifier, or the name and surname(s)/company name. |
+| `RG2` | No | Incorrect internal inspection; technical documentation after the inspection must be provided. |
+| `RG3` | No | Prior ATR request/claim code does not exist. |
+| `RG4` | No | Minimum vital supply. |
+| `RG5` | No | Modification applies to a social bonus. |
+| `RG6` | No | It is not possible to modify the distribution agreement or coefficients file if fewer than four months have elapsed since the last modification. |
+| `RG7` | No | If the ancillary services are not negligible and a single contract is registered, the installation type cannot be '03' (adjacent via network). |
+| `RG8` | No | The self-consumption modification request matches the contract in force. |
+| `RG9` | No | The modification request cannot incorporate other technical modifications. |
+| `RH1` | No | Self-consumption type is invalid. |
+| `RH2` | No | Subsection type is invalid. |
+| `RH3` | No | Collective self-consumption. |
+| `RH4` | No | The customer's installation cannot export energy to the network. |
+| `RH5` | No | A second power modification cannot be requested within the same billing cycle. |
+| `RH6` | No | The power reduction does not meet the requirements of Article 7 of RDL 18/2022. |
+| `RH7` | No | Self-consumption documentation is missing. |
+| `RH8` | No | In-flight agreement change. |
+| `RH9` | No | Request already submitted by another party. |
+| `RI1` | No | Holder of the underlying process does not match the holder seeking reinstatement. |
+| `RI2` | No | Reinstatement requested for installations above 1 kV. |
+| `RI3` | No | Reinstatement does not apply to the underlying process. |
+| `RI4` | No | Reinstatement not technically possible on site. |
+| `RI5` | No | Reinstatement not possible due to a subsequent contracting action. |
+| `RI6` | No | Reinstatement request exceeds the maximum period of one year. |
+| `RI7` | No | Concurrence with a reinstatement process; reinstatement activation takes priority. |
+| `RI8` | No | A prior in-progress request exists. |
+| `RJ1` | No | The contract to be reinstated has expired. |
+| `RJ2` | No | Documentary evidence is available. |
+| `RJ3` | No | Reinstatement rejected without a specific reason. |
+| `RJ4` | No | Requested technical modification matches the prior one at the distributor. |
+| `RJ5` | No | Incoming retailer rejects the reinstatement. |
+| `RJ6` | No | Reinstatement on an in-progress retailer change. |
+
+## `PartnerCommissionBasis`
+
+Whether a partner commission is paid once or on a trailing basis.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ONE_OFF` | No |  |
+| `TRAILING` | No |  |
+
+## `PartnerCommissionTargetEntity`
+
+The entity a partner commission applies to.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `LEAD` | No |  |
+| `ACCOUNT` | No |  |
+| `OPPORTUNITY` | No |  |
+| `BUSINESS` | No |  |
+
+## `PayerVerificationResult`
+
+The outcome from verifying that a bank account belongs to the named payer.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `MATCH` | No |  |
+| `PARTIAL_MATCH` | No |  |
+| `NO_MATCH` | No |  |
+| `UNABLE_TO_VERIFY` | No |  |
 
 ## `PaymentActionIntentTargetType`
 
@@ -2176,6 +2994,16 @@ The type of target the intent's payment should be associated with.
 | Value | Deprecated | Description |
 |---|---|---|
 | `ledger` | No |  |
+| `requested_payment` | No |  |
+
+## `PaymentCommsDeliveryPreferenceChoices`
+
+Payment communications delivery preference.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `EMAIL` | No |  |
+| `POSTAL_MAIL` | No |  |
 
 ## `PaymentDayDirectionType`
 
@@ -2186,7 +3014,7 @@ The type of target the intent's payment should be associated with.
 
 ## `PaymentFrequencyOptions`
 
-An enumeration.
+The frequency at which payments are scheduled.
 
 | Value | Deprecated | Description |
 |---|---|---|
@@ -2205,7 +3033,7 @@ Available options for the type of entity a payment instruction owner may be.
 
 ## `PaymentInstructionStatus`
 
-An enumeration.
+The current status of a payment instruction.
 
 | Value | Deprecated | Description |
 |---|---|---|
@@ -2220,6 +3048,14 @@ An enumeration.
 | `CLEARED` | No |  |
 | `PENDING` | No |  |
 
+## `PaymentMethodActionIntentTargetType`
+
+The type of target the intent's payment method should be associated with.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ledger` | No |  |
+
 ## `PaymentReasonOptions`
 
 | Value | Deprecated | Description |
@@ -2229,9 +3065,40 @@ An enumeration.
 | `PAYMENT_PLAN` | No |  |
 | `REGULAR_SCHEDULE` | No |  |
 
-## `PaymentScheduleReasonOptions`
+## `PaymentScheduleChangeCategory`
+
+The kind of change recorded against a payment schedule.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `CREATED` | No |  |
+| `UPDATED` | No |  |
+| `DELETED` | No |  |
+
+## `PaymentSchedulePaymentFrequency`
 
 An enumeration.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `WEEKLY` | No | Weekly |
+| `MONTHLY` | No | Monthly |
+| `PLANNED` | No | Planned |
+
+## `PaymentScheduleReason`
+
+An enumeration.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `GENERAL_ACCOUNT_PAYMENT` | No | General account payment |
+| `SSD_PAYMENT` | No | SSD payment |
+| `FINAL_PAYMENT` | No | Final payment |
+| `DEBT_REPAYMENT_PLAN` | No | Debt repayment plan |
+
+## `PaymentScheduleReasonOptions`
+
+Choices for the reason a payment schedule was created in OEES.
 
 | Value | Deprecated | Description |
 |---|---|---|
@@ -2239,6 +3106,7 @@ An enumeration.
 | `SSD_PAYMENT` | No | A payment schedule created to take a payment around the supply start date of a meterpoint to help prevent accounts accruing debt. |
 | `FINAL_PAYMENT` | No | A payment schedule created to take the final payment when an account is closed. |
 | `DEBT_REPAYMENT_PLAN` | No | A payment schedule created to take payments to pay back a debt. These schedules typically expire once the debt has been re-payed. |
+| `MIGRATED_TO_ITEM_BASED_BILLING` | No | Migrated To Item Based Billing |
 
 ## `PaymentType`
 
@@ -2248,9 +3116,24 @@ Possible payment instruction types.
 |---|---|---|
 | `BPAY` | No |  |
 | `CARD` | No |  |
+| `CUSTOM` | No |  |
 | `DIRECT_DEBIT` | No |  |
 | `GMO_REFUND` | No |  |
 | `PAYMENT_SLIP` | No |  |
+
+## `PayoutFailureReason`
+
+Stable GraphQL API enum for payout failure reasons. These values are decoupled from the domain RepaymentFailureReason enum to maintain API stability. Note: KRAKEN_ERROR is intentionally excluded as it's internal-only.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `PAYMENT_INSTRUCTION_NOT_USABLE` | No | Something is wrong with the payment instruction used for the payout. |
+| `RECIPIENT_DECEASED` | No | The customer is deceased and the instruction is invalid. |
+| `INSTITUTIONAL_OBJECTION` | No | The bank or financial institution rejected the payout. |
+| `INVALID_AMOUNT` | No | The payout amount was too large or too small to be processed. |
+| `SUSPICIOUS` | No | The payout was flagged as suspicious or potentially fraudulent. |
+| `VENDOR_SYSTEM_MALFUNCTION` | No | The payout failed due to a technical issue with the payment provider's systems. |
+| `UNKNOWN` | No | The reason for the failure is not known. |
 
 ## `PersonType`
 
@@ -2261,9 +3144,18 @@ The declared person type for the request.
 | `F` | No | Physical person. |
 | `J` | No | Legal person. |
 
+## `PortfolioConflict`
+
+Why a supply point identifier counts as already being in our portfolio.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ON_SUPPLY` | No |  |
+| `SWITCH_IN_FLIGHT` | No |  |
+
 ## `PreSignedTokenScope`
 
-Choices class for the pre-signed expiring tokens. These choices must have a certain format: {ACTION-VERB}_{DEFINING-NOUN} They should start with an action verb. It should be a single word. The action verb enables the account user to do the thing (defining noun) that comes after the action verb. Together they represent a task. The defining noun could be longer than a single word. Preferably, it should be kept short and simple as much as possible.
+An enumeration.
 
 | Value | Deprecated | Description |
 |---|---|---|
@@ -2303,6 +3195,8 @@ Choices class for the pre-signed expiring tokens. These choices must have a cert
 | `ACCESS_CHANGE_MY_TARIFF_EXPIRING_LINK` | No | Scope grants ability to access Change My Tariff journey without login |
 | `SUBMIT_MISSING_METER_DETAILS` | No | Scope that enables account user to submit missing meter details. |
 | `FINALIZE_ACCOUNT_SETUP` | No | Scope that enables the user to finalize their account setup. |
+| `ESCALATE_INK_CONVERSATION` | No | Scope that enables account user to escalate an Ink conversation to a team leader. |
+| `MANAGE_LCT_ORDERS` | No | Scope that enables account user to view and update low carbon tech orders. |
 
 ## `PreferencesModeChoices`
 
@@ -2332,8 +3226,24 @@ The unit for a user's preferences (e.g. `min` and `max`). The `PERCENTAGE_ABSOLU
 |---|---|---|
 | `CELSIUS` | No |  |
 | `PERCENTAGE` | No |  |
-| `PERCENTAGE_ABSOLUTE` | No |  |
-| `PERCENTAGE_RELATIVE` | No |  |
+
+## `PriceAdjustmentAdjustmentMethod`
+
+The method used to calculate the price adjustment.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `PERCENTAGE` | No |  |
+| `PER_UNIT` | No |  |
+
+## `PriceAdjustmentType`
+
+Whether the price adjustment is a discount or uplift.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `DISCOUNT` | No |  |
+| `UPLIFT` | No |  |
 
 ## `PrintBatchStatus`
 
@@ -2378,7 +3288,9 @@ This refers to the provider that is used to authenticate when registering a devi
 
 | Value | Deprecated | Description |
 |---|---|---|
+| `BMW` | No |  |
 | `BYD` | No |  |
+| `CPMS` | No |  |
 | `DAIKIN` | No |  |
 | `DAIKIN_LCM` | No |  |
 | `ECOBEE` | No |  |
@@ -2387,6 +3299,7 @@ This refers to the provider that is used to authenticate when registering a devi
 | `ENODE` | No |  |
 | `ENPHASE` | No |  |
 | `FORD` | No |  |
+| `GENERIC_INVERTER` | No |  |
 | `GIVENERGY` | No |  |
 | `HUAWEI` | No |  |
 | `HUAWEI_V2` | No |  |
@@ -2394,18 +3307,25 @@ This refers to the provider that is used to authenticate when registering a devi
 | `INDRA` | No |  |
 | `JEDLIX` | No |  |
 | `JEDLIX_V2` | No |  |
+| `JLR` | No |  |
 | `MERCEDES` | No |  |
 | `MYENERGI` | No |  |
 | `MYENERGI_V2` | No |  |
 | `NATURE` | No |  |
+| `NEST_RENEW` | No |  |
+| `NISSAN` | No |  |
 | `OCPP_WALLBOX` | No |  |
 | `OCPP` | No |  |
 | `OCTOPUS_ENERGY` | No |  |
 | `OHME` | No |  |
 | `OHME_V2` | No |  |
+| `PORSCHE` | No |  |
+| `RESIDEO` | No |  |
+| `RESIDEO_TCC` | No |  |
 | `SENSI` | No |  |
 | `SENSI_V2` | No |  |
 | `SMARTCAR` | No |  |
+| `SMARTCAR_V2` | No |  |
 | `SMARTFLEX_CONNECT` | No |  |
 | `SMART_PEAR` | No |  |
 | `SOLAREDGE` | No |  |
@@ -2417,64 +3337,56 @@ This refers to the provider that is used to authenticate when registering a devi
 | `VP_HONEYWELL_RES` | No |  |
 | `VP_NEST` | No |  |
 
-## `Provinces`
+## `Quality`
 
-The provinces type.
+Quality indicator for the meter reading.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `ALAVA` | No | Álava/Araba. |
-| `ALBACETE` | No | Albacete. |
-| `ALICANTE` | No | Alicante/Alacant. |
-| `ALMERIA` | No | Almería. |
-| `ASTURIAS` | No | Asturias. |
-| `AVILA` | No | Ávila. |
-| `BADAJOZ` | No | Badajoz. |
-| `BALEARES` | No | Balears, Illes. |
-| `BARCELONA` | No | Barcelona. |
-| `BURGOS` | No | Burgos. |
-| `CACERES` | No | Cáceres. |
-| `CADIZ` | No | Cádiz. |
-| `CANTABRIA` | No | Cantabria. |
-| `CASTELLON` | No | Castellón/Castelló. |
-| `CIUDAD` | No | Ciudad Real. |
-| `CORDOBA` | No | Córdoba. |
-| `CORUNA` | No | Coruña, A. |
-| `CUENCA` | No | Cuenca. |
-| `GIRONA` | No | Gerona/Girona. |
-| `GRANADA` | No | Granada. |
-| `GUADALAJARA` | No | Guadalajara. |
-| `GUIPUZCOA` | No | Guipúzcoa/Gipuzkoa. |
-| `HUELVA` | No | Huelva. |
-| `HUESCA` | No | Huesca. |
-| `JAEN` | No | Jaén. |
-| `LEON` | No | León. |
-| `LLEIDA` | No | Lérida/Lleida. |
-| `RIOJA` | No | Rioja, La. |
-| `LUGO` | No | Lugo. |
-| `MADRID` | No | Madrid. |
-| `MALAGA` | No | Málaga. |
-| `MURCIA` | No | Murcia. |
-| `NAVARRA` | No | Navarra. |
-| `ORENSE` | No | Orense/Ourense. |
-| `PALENCIA` | No | Palencia. |
-| `PALMAS` | No | Palmas, Las. |
-| `PONTEVEDRA` | No | Pontevedra. |
-| `SALAMANCA` | No | Salamanca. |
-| `TENERIFE` | No | Santa Cruz de Tenerife. |
-| `SEGOVIA` | No | Segovia. |
-| `SEVILLA` | No | Sevilla. |
-| `SORIA` | No | Soria. |
-| `TARRAGONA` | No | Tarragona. |
-| `TERUEL` | No | Teruel. |
-| `TOLEDO` | No | Toledo. |
-| `VALENCIA` | No | Valencia/València. |
-| `VALLADOLID` | No | Valladolid. |
-| `VIZCAYA` | No | Vizcaya/Bizkaia. |
-| `ZAMORA` | No | Zamora. |
-| `ZARAGOZA` | No | Zaragoza. |
-| `CEUTA` | No | Ceuta. |
-| `MELILLA` | No | Melilla. |
+| `ACTUAL` | No |  |
+| `CALCULATED` | No |  |
+| `ESTIMATE` | No |  |
+| `ZEROED` | No |  |
+| `AGREED` | No |  |
+
+## `QuoteConfigurationStatus`
+
+Valid statuses for a quote configuration.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `DRAFT` | No |  |
+| `RATES_REQUESTED` | No |  |
+| `RATES_REQUEST_FAILED` | No |  |
+| `QUOTE_REQUESTED` | No |  |
+| `QUOTE_REQUEST_FAILED` | No |  |
+| `IN_REVIEW` | No |  |
+| `READY` | No |  |
+| `SENT` | No |  |
+| `EXPIRED` | No |  |
+| `ACCEPTED` | No |  |
+| `REJECTED` | No |  |
+| `APPROVAL_REQUIRED` | No |  |
+| `AWAITING_APPROVAL` | No |  |
+
+## `QuotingRateSchemeType`
+
+The type of scheme a quoting rate's label belongs to.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `TIME_OF_USE` | No |  |
+| `REGISTER` | No |  |
+| `CONSUMPTION_RANGE` | No |  |
+
+## `RateRequestedErrorType`
+
+Type of rate request error.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `SYSTEM_ERROR` | No |  |
+| `BUSINESS_ERROR` | No |  |
 
 ## `ReadingDirectionType`
 
@@ -2484,6 +3396,15 @@ An enumeration.
 |---|---|---|
 | `CONSUMPTION` | No | Reading is based on the customer's usage of the utility. |
 | `GENERATION` | No | Reading is based on the utility generated by the customer. For example: This will return solar readings if a customer has solar panels installed at their location. |
+
+## `ReadingExtraComposition`
+
+Whether an extra is the same (UNIFORM) across the raw readings in this interval, or MIXED.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `UNIFORM` | No |  |
+| `MIXED` | No |  |
 
 ## `ReadingFrequencyType`
 
@@ -2523,6 +3444,10 @@ The type of statistic for the reading interval.
 | `STANDING_CHARGE_COST` | No | The calculated cost of standing charges for the interval. |
 | `CONSUMPTION_COST` | No | The calculated cost of consumption for the interval. |
 | `CAPACITY_CHARGE_COST` | No | The calculated cost of capacity charges for the interval. |
+| `DEMAND_CHARGE_COST` | No | The calculated cost of demand charges for the interval. |
+| `DISTANCE_CHARGE_COST` | No | The calculated cost of distance charges for the interval. |
+| `ADDITIONAL_CHARGE_COST` | No | The calculated cost of additional charges for the interval. |
+| `ADDITIONAL_CREDIT_COST` | No | The calculated value of additional credits for the interval. |
 | `CONSUMPTION_BREAKDOWN` | No | The breakdown of consumption into time of use buckets. |
 | `GENERATION_VALUE` | No | The calculated monetary value of generation for the interval |
 | `TOU_BUCKET_COST` | No | The apportion cost of a time of use bucket for the interval. |
@@ -2540,6 +3465,15 @@ Available reading types.
 | `INTERVAL` | No | Readings indicating total consumption or generation of a utility between two points in time. |
 | `ACCUMULATION` | No | Readings indicating total utility consumption since the meter was installed or reset. |
 | `PEAK` | No | Readings indicating the maximum rate of utility transfer. |
+
+## `ReferralParty`
+
+The party of a referral.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `REFERRER` | No |  |
+| `REFERRED` | No |  |
 
 ## `ReferralSchemeAccountTypeOptions`
 
@@ -2592,6 +3526,48 @@ Methods by which repayments can be sent to the customer.
 | `CHEQUE` | No |  |
 | `CARD` | No |  |
 
+## `RepaymentReason`
+
+The reason for the repayment.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `BILLING_ADJUSTMENT` | No |  |
+| `CANCELED_BILL` | No |  |
+| `CHARGEBACK` | No |  |
+| `COMPLAINT_COMPENSATION` | No |  |
+| `CONTRACT_CANCELLATION` | No |  |
+| `CUSTOMER_REFERRAL` | No |  |
+| `DD_FAILURE_ISU` | No |  |
+| `DEPOSIT_RETURN` | No |  |
+| `DOMESTIC_EXPORT_ONLY_REPAYMENT` | No |  |
+| `ETF_CREDIT` | No |  |
+| `ET_ACCOUNT_REFUND` | No |  |
+| `FAILED_PAYMENT` | No |  |
+| `FAST_TRACK` | No |  |
+| `FEED_IN_TARIFF_PAYMENT` | No |  |
+| `FINAL_BALANCE_SETTLEMENT` | No |  |
+| `FULL_CREDIT_REFUND` | No |  |
+| `FULL_PREPAYMENT_REFUND` | No |  |
+| `GENERATOR_ACCOUNT_REFUND` | No |  |
+| `GSOS_PAYMENT` | No |  |
+| `INDEMNITY_CLAIM` | No |  |
+| `INSTANT_BONUS` | No |  |
+| `INSTANT_BONUS_PAID_OUT_MIGRATION` | No |  |
+| `LATE_FAILED_PAYMENT` | No |  |
+| `LEGACY_REFUND` | No |  |
+| `MISTAKEN_PAYMENT_TAKEN` | No |  |
+| `NO_CONTRACT` | No |  |
+| `OVERPAYMENT` | No |  |
+| `OVERPAYMENT_INSTALMENT` | No |  |
+| `OVERPAYMENT_INVOICE` | No |  |
+| `PARTIAL_CREDIT_REFUND` | No |  |
+| `PARTIAL_PREPAYMENT_REFUND` | No |  |
+| `PAYMENT_CORRECTION` | No |  |
+| `REFUND_ENERGY_INDUSTRY_ACT` | No |  |
+| `SEG_PAYMENT` | No |  |
+| `TRANSFER_ISU` | No |  |
+
 ## `RepaymentRequestStatus`
 
 Possible status' for a repayment (or refund) request
@@ -2612,13 +3588,14 @@ Request status.
 | `APPROVAL_PENDING` | No |  |
 | `APPROVAL_ON_HOLD` | No |  |
 | `APPROVAL_REJECTED` | No |  |
-| `HELD` | No |  |
 | `PENDING` | No |  |
+| `HELD` | No |  |
 | `BOOKED` | No |  |
 | `IN_PROGRESS` | No |  |
 | `APPOINTMENT_FAILED` | No |  |
 | `CANCELLED` | No |  |
 | `COMPLETED` | No |  |
+| `VENDOR_UNCONFIRMED` | No |  |
 
 ## `RequestableRepaymentMethod`
 
@@ -2639,6 +3616,17 @@ The requested date type for the supply point.
 | `NEXT_READING_CYCLE` | No |  |
 | `FIXED_DATE` | No |  |
 
+## `RetentionOfferGroupOutcome`
+
+The current status of a retention offer group.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `OPEN` | No |  |
+| `ACTIONED` | No |  |
+| `EXPIRED` | No |  |
+| `REVOKED` | No |  |
+
 ## `RolloverStatus`
 
 Status of an agreement rollover.
@@ -2649,8 +3637,14 @@ Status of an agreement rollover.
 | `REJECTED` | No |  |
 | `ENQUEUED` | No |  |
 | `ERROR` | No |  |
+| `NEEDS_ATTENTION` | No |  |
+| `PENDING_VALIDATION` | No |  |
+| `VALIDATING` | No |  |
 | `DONE` | No |  |
 | `REVOKED` | No |  |
+| `IN_PROGRESS` | No |  |
+| `OFFER_SENT` | No |  |
+| `EXPIRED` | No |  |
 
 ## `SalesChannelChoices`
 
@@ -2681,6 +3675,17 @@ An enumeration.
 | `WORKS_WITH_OCTOPUS` | No |  |
 | `LANDLORD` | No |  |
 | `DEBT_COLLECTION_AGENCY` | No |  |
+| `APP` | No |  |
+| `WEBSITE` | No |  |
+
+## `SalesInteractionAdditionalContactRole`
+
+The roles a contact recorded alongside the account holder in a sales interaction can have.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ACCOUNT_REPRESENTATIVE` | No |  |
+| `ACCOUNT_REPRESENTATIVE_WITH_AUTHORIZATION` | No |  |
 
 ## `ScheduleFrequencyEnum`
 
@@ -2703,12 +3708,13 @@ The based unit of frequency at which payments are to be taken.
 
 ## `ScheduleType`
 
-An enumeration.
+The type of payment schedule.
 
 | Value | Deprecated | Description |
 |---|---|---|
 | `BACS_TRANSFER` | No |  |
 | `CARD_PAYMENT` | No |  |
+| `CUSTOM` | No |  |
 | `DIRECT_DEBIT` | No |  |
 | `PAYMENT_SLIP` | No |  |
 
@@ -2721,16 +3727,22 @@ For when both the EV and charge point have an integration available.
 | `ELECTRIC_VEHICLE` | No |  |
 | `CHARGE_POINT` | No |  |
 
-## `SelfConsumptionType`
+## `SettableCollateralType`
 
-The self consumptions type.
+A kind of collateral that can be set up for a collateral requirement.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `SC00` | No | Sin autoconsumo. |
-| `SC11` | No | Sin excedentes. |
-| `SC12` | No | Con excedentes. |
-| `SC0C` | No | Baja como miembro de autoconsumo colectivo. |
+| `SECURITY_DEPOSIT` | No |  |
+
+## `SetupChannel`
+
+The channels a payment method can be set up through.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `MOTO_IVR` | No |  |
+| `WEB` | No |  |
 
 ## `SmartControlAction`
 
@@ -2787,12 +3799,12 @@ The current lifecycle status of a KrakenFlex device on the smarter tariff API.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `ONBOARDING` | No |  |
-| `PENDING_LIVE` | No |  |
-| `LIVE` | No |  |
-| `ONBOARDING_TEST_IN_PROGRESS` | No |  |
-| `FAILED_ONBOARDING_TEST` | No |  |
-| `RETIRED` | No |  |
+| `ONBOARDING` | No | The device has been registered on the system but has not yet completed the onboarding process. This may include a test charge step, to validate that communication and control of the device is possible within expected limits. |
+| `PENDING_LIVE` | No | The device should soon complete the onboarding process. |
+| `LIVE` | No | The device has completed the onboarding process and is ready for control. |
+| `ONBOARDING_TEST_IN_PROGRESS` | No | There is a test charge in progress for the device. |
+| `FAILED_ONBOARDING_TEST` | No | There has been an issue validating that the device can be reliably communicated with or controlled on the system. |
+| `RETIRED` | No | The device has no connection details and is not currently available for control. |
 
 ## `SmartFlexDeviceState`
 
@@ -2808,9 +3820,10 @@ The current lifecycle status of a KrakenFlex device on the smarter tariff API.
 | `SMART_CONTROL_CAPABLE` | No | Smart Control Capable - live and ready for smart control (e.g. at home and plugged in) but none is scheduled. |
 | `SMART_CONTROL_IN_PROGRESS` | No | Smart Control in Progress - smart control (e.g. smart charging) is scheduled or is currently occurring. |
 | `BOOSTING` | No | Manual Boosting (e.g. bump charging) - user has overridden the schedule to immediately boost (e.g. bump charge now). |
-| `SMART_CONTROL_OFF` | No | Smart Control Off (suspended) - smart control has been (temporarily) disabled (e.g. by the user with holiday mode). |
+| `SMART_CONTROL_OFF` | No | Smart Control Off (suspended) - smart control has been (temporarily) disabled. |
 | `SMART_CONTROL_NOT_AVAILABLE` | No | Smart Control Not Available - not currently capable of smart control (e.g. away from home or unplugged). |
 | `LOST_CONNECTION` | No | Lost Connection - lost connection to the device, ready to re-auth (if not temporary / automatic fix). |
+| `PENDING_RETIREMENT` | No | Pending Retirement - the device has been offboarded by the manufacturer and it will be retired. |
 | `RETIRED` | No | Retired - deleted / de-authed (re-auth not possible, re-register device to onboard again). |
 
 ## `Songs`
@@ -2847,6 +3860,15 @@ The status of a workflow.
 | `FAILED` | No |  |
 | `ERRORED` | No |  |
 
+## `StorylineAnalyzerTypeChoices`
+
+The available types of storyline analyzers.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `DIAGNOSTIC_QUESTIONS` | No |  |
+| `REFUND_ELIGIBILITY` | No |  |
+
 ## `StorylineEntryTypes`
 
 The available types of storyline entries.
@@ -2868,23 +3890,91 @@ The available types of storyline entries.
 | `REFUND` | No |  |
 | `PAYMENT` | No |  |
 | `REPAYMENT` | No |  |
+| `AGREEMENT` | No |  |
 | `OTHER` | No |  |
 | `MESSAGE_SUMMARY` | No |  |
 | `CTI_CALL_SUMMARY` | No |  |
 | `VOICE_CALL_SUMMARY` | No |  |
 
-## `SubsectionType`
+## `SupplyPointFieldSourceEnum`
 
-The subsection type.
+Where a supply point enrollment field's value comes from.
 
 | Value | Deprecated | Description |
 |---|---|---|
-| `WITHOUT_EXCESS_NO_COMPENSATION` | No | Sin excedentes No acogido a compensación. |
-| `WITHOUT_EXCESS_WITH_COMPENSATION` | No | Sin excedentes acogido a compensación. |
-| `WITH_EXCESS_NO_COMPENSATION` | No | Con excedentes no acogidos a compensación. |
-| `WITH_EXCESS_WITH_COMPENSATION` | No | Con excedentes acogidos a compensación. |
-| `NO_SELFCONSUMPTION` | No | Sin autoconsumo. |
-| `DROPOUT_FROM_COLLECTIVE_SELFCONSUMPTION` | No | Baja como miembro de autoconsumo colectivo. |
+| `AUTO` | No |  |
+| `AGENT` | No |  |
+
+## `SupplyPointFieldTypeEnum`
+
+The data type of a supply point enrollment field.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `STR` | No |  |
+| `INT` | No |  |
+| `DECIMAL` | No |  |
+| `BOOL` | No |  |
+| `DATE` | No |  |
+| `DATETIME` | No |  |
+| `CHOICE` | No |  |
+
+## `SupplyPointFieldVisibilityOperatorEnum`
+
+How a visibility rule's conditions combine.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `NOT_IN` | No |  |
+| `ANY` | No |  |
+
+## `SupplyPointMarketName`
+
+The Kraken recognized official market name of the supply point.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `AUS_GAS` | No |  |
+| `AUS_ELECTRICITY` | No |  |
+| `AUS_ELECTRICITY_DISTRIBUTION` | No |  |
+| `AUS_WATER` | No |  |
+| `BEL_ELECTRICITY` | No |  |
+| `BEL_GAS` | No |  |
+| `CAN_ELECTRICITY` | No |  |
+| `CAN_UNMETERED_SUPPLY` | No |  |
+| `DEU_ELECTRICITY` | No |  |
+| `DNK_ELECTRICITY` | No |  |
+| `DNK_GAS` | No |  |
+| `ESP_ELECTRICITY` | No |  |
+| `ESP_GAS` | No |  |
+| `FRA_ELECTRICITY` | No |  |
+| `FRA_GAS` | No |  |
+| `GBR_ELECTRICITY` | No |  |
+| `GBR_GAS` | No |  |
+| `GBR_TELECOM` | No |  |
+| `GBR_WATER` | No |  |
+| `GRC_ELECTRICITY` | No |  |
+| `IRL_NI_ELECTRICITY` | No |  |
+| `IRL_NI_GAS` | No |  |
+| `IRL_ROI_ELECTRICITY` | No |  |
+| `IRL_ROI_GAS` | No |  |
+| `ITA_ELECTRICITY` | No |  |
+| `ITA_GAS` | No |  |
+| `JPN_ELECTRICITY` | No |  |
+| `JPN_GAS` | No |  |
+| `NLD_ELECTRICITY` | No |  |
+| `NZL_ELECTRICITY` | No |  |
+| `PRT_ELECTRICITY_SUPPLY` | No |  |
+| `PRT_GAS_SUPPLY` | No |  |
+| `SAU_ELECTRICITY_SUPPLY` | No |  |
+| `USA_CAISO_ELECTRICITY` | No |  |
+| `USA_ELECTRICITY` | No |  |
+| `USA_ERCOT_ELECTRICITY` | No |  |
+| `USA_MA_ELECTRICITY_VERTICALLY_INTEGRATED` | No |  |
+| `USA_MA_MECO_ELECTRICITY` | No |  |
+| `USA_MA_NANTUCKET_ELECTRICITY` | No |  |
+| `USA_NYISO_ELECTRICITY_VERTICALLY_INTEGRATED` | No |  |
+| `USA_OR_ELECTRICITY_PGE` | No |  |
 
 ## `SupplyPointMarketNameEnum`
 
@@ -2895,6 +3985,13 @@ An enumeration.
 | `ESP_ELECTRICITY` | No |  |
 | `ESP_GAS` | No |  |
 | `SIMPLE_SERVICES` | No |  |
+
+## `TargetType`
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `BUSINESS_CONTRACT` | No |  |
+| `CONTRACT_GROUP` | No |  |
 
 ## `TaskStatusEnum`
 
@@ -2922,9 +4019,16 @@ An enumeration.
 | `IEE_STANDARD` | No | IEE standard |
 | `IEE_REDUCED` | No | IEE reduced |
 | `IEE_EXEMPT` | No | IEE exento |
+| `IEE_MINIMUM` | No | IEE minimum |
+| `IEE_MINIMUM_B2B` | No | IEE minimum B2B |
 | `IEH_STANDARD` | No | IEH |
 | `IEH_REDUCED` | No | IEH (Reducido) |
+| `IEH_REDUCED_B2B` | No | IEH (Reducido B2B) |
 | `IEH_EXEMPT` | No | IEH exento |
+| `IPSI_STANDARD` | No | IPSI standard |
+| `IPSI_REDUCED` | No | IPSI reduced |
+| `IPSI_SUPERREDUCED` | No | IPSI superreduced |
+| `IPSI_EXEMPT` | No | IPSI exempt |
 
 ## `TaxTypesUnitType`
 
@@ -2934,6 +4038,16 @@ An enumeration.
 |---|---|---|
 | `PROPORTION` | No | Proportion |
 | `CURRENCY_PER_KWH` | No | Currency Per Kwh |
+
+## `TerminationFeeTypeEnum`
+
+The type of termination fee.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `FLAT` | No |  |
+| `WHOLE_MONTHS_REMAINING` | No |  |
+| `WHOLE_DAYS_REMAINING` | No |  |
 
 ## `TestChargeErrorType`
 
@@ -3026,6 +4140,46 @@ Time buckets into which readings are grouped.
 | `QUARTER` | No |  |
 | `YEAR` | No |  |
 
+## `TimelineTone`
+
+How a timeline event should be coloured.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `SUCCESS` | No |  |
+| `INFO` | No |  |
+| `WARNING` | No |  |
+| `DANGER` | No |  |
+| `SECONDARY` | No |  |
+
+## `TrailingPartnerCommissionPayoutType`
+
+How a trailing partner commission is calculated.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `UNIT` | No |  |
+| `PERCENTAGE` | No |  |
+
+## `TrancheMarketName`
+
+The market for a tranche target.
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `ESP_ELECTRICITY` | No |  |
+| `ESP_GAS` | No |  |
+| `SIMPLE_SERVICES` | No |  |
+
+## `TrancheRateUnit`
+
+The unit for a tranche rate price (e.g. pence per kWh).
+
+| Value | Deprecated | Description |
+|---|---|---|
+| `PER_KWH` | No |  |
+| `PER_MWH` | No |  |
+
 ## `TransactionTypeFilter`
 
 Filter options for transaction types (e.g., energy charges, water charges, imported payments).
@@ -3039,6 +4193,10 @@ Filter options for transaction types (e.g., energy charges, water charges, impor
 | `IMPORTED_CREDITS` | No | For filtering/excluding imported credit transactions. |
 | `IMPORTED_REPAYMENTS` | No | For filtering/excluding imported repayment transactions. |
 | `IMPORTED_PAYMENTS` | No | For filtering/excluding imported payment transactions. |
+| `CHARGES` | No | For filtering/excluding all charge transactions, imported or not. |
+| `CREDITS` | No | For filtering/excluding all credit transactions, imported or not. |
+| `PAYMENTS` | No | For filtering/excluding all payment transactions, imported or not. |
+| `REPAYMENTS` | No | For filtering/excluding all repayment (refund) transactions, imported or not. |
 
 ## `TransactionTypes`
 
@@ -3096,25 +4254,32 @@ Available units relevant to electricity, gas, and water.
 | `WATT_HOURS` | No |  |
 | `KILOWATT` | No |  |
 | `KILOWATT_HOURS` | No |  |
+| `MEGAWATT` | No |  |
+| `MEGAWATT_HOURS` | No |  |
 | `AMPERE` | No |  |
 | `KILOAMPERE` | No |  |
 | `VOLT` | No |  |
 | `KILOVOLT` | No |  |
 | `VOLT_AMPERE` | No |  |
 | `VOLT_AMPERE_HOURS` | No |  |
-| `VOLT_AMPERE_REACTIVE` | No |  |
-| `VOLT_AMPERE_REACTIVE_HOURS` | No |  |
 | `KILOVOLT_AMPERE` | No |  |
 | `KILOVOLT_AMPERE_HOURS` | No |  |
+| `MEGAVOLT_AMPERE` | No |  |
+| `MEGAVOLT_AMPERE_HOURS` | No |  |
+| `VOLT_AMPERE_REACTIVE` | No |  |
+| `VOLT_AMPERE_REACTIVE_HOURS` | No |  |
 | `KILOVOLT_AMPERE_REACTIVE` | No |  |
 | `KILOVOLT_AMPERE_REACTIVE_HOURS` | No |  |
+| `MEGAVOLT_AMPERE_REACTIVE` | No |  |
+| `MEGAVOLT_AMPERE_REACTIVE_HOURS` | No |  |
 | `POWER_FACTOR` | No |  |
-| `METERS_CUBED` | No |  |
-| `FEET_CUBED` | No |  |
-| `DECALITERS` | No |  |
+| `MEGA_JOULE` | No |  |
 | `LITER` | No |  |
+| `DECALITERS` | No |  |
 | `KILOLITERS` | No |  |
 | `US_GALLONS` | No |  |
+| `METERS_CUBED` | No |  |
+| `FEET_CUBED` | No |  |
 
 ## `UpdateBoostChargeAction`
 
@@ -3144,9 +4309,15 @@ Possible payment vendors.
 | `ACCESS_PAYSUITE_SHELL` | No |  |
 | `BOTTOMLINE_PTX` | No |  |
 | `BOTTOMLINE_PTX_BATCHED` | No |  |
+| `BOTTOMLINE_PTX_BATCHED_HD` | No |  |
+| `BOTTOMLINE_PTX_BATCHED_HD_NHH` | No |  |
 | `BOTTOMLINE_GLOBAL_PAYMENTS_HUB` | No |  |
 | `STRIPE` | No |  |
 | `STRIPE_CONNECT` | No |  |
+| `STRIPE_CONNECT_HD` | No |  |
+| `STRIPE_CONNECT_HD_NHH` | No |  |
+| `STRIPE_CONNECT_HD_NHH_VOICE` | No |  |
+| `STRIPE_CONNECT_HD_VOICE` | No |  |
 | `STRIPE_CONNECT_VOICE` | No |  |
 | `STRIPE_VOICE` | No |  |
 | `WESTPAC` | No |  |
@@ -3156,6 +4327,8 @@ Possible payment vendors.
 | `WESTPAC_QUICKSTREAM` | No |  |
 | `WESTPAC_QUICKSTREAM_MERIDIAN` | No |  |
 | `WESTPAC_QUICKSTREAM_POWERSHOP` | No |  |
+| `WESTPAC_QUICKSTREAM_RED_ENERGY` | No |  |
+| `WESTPAC_QUICKSTREAM_LUMO_ENERGY` | No |  |
 | `GMO` | No |  |
 | `GMO_CARD` | No |  |
 | `STRIPE_KONBINI` | No |  |
@@ -3169,7 +4342,10 @@ Possible payment vendors.
 | `BUCKAROO` | No |  |
 | `BUCKAROO_SEPA` | No |  |
 | `TOTALENERGIES` | No |  |
-| `PAYMENTUS_DIGITAL_WALLET` | No |  |
+| `PAYMENTUS` | No |  |
+| `ADYEN` | No |  |
+| `ANZ` | No |  |
+| `JPMORGAN_GLOBAL_PAYMENTS_2_ACH` | No |  |
 | `CUSTOM` | No |  |
 
 ## `VerificationRequestStatus`
@@ -3189,6 +4365,8 @@ The Voice vendor managing the call.
 | Value | Deprecated | Description |
 |---|---|---|
 | `TWILIO` | No | Twilio. |
+| `GENESYS` | No | Genesys. |
+| `INFOBIP` | No | Infobip. |
 
 ## `WorkScheduleOpenOrClosedReason`
 

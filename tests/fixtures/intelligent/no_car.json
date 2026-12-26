@@ -1,0 +1,24 @@
+{
+  "_comment": "Response shapes from a real Spanish account without a car.",
+  "devices": {
+    "data": {
+      "devices": []
+    }
+  },
+  "completed": {
+    "data": {
+      "completedDispatches": null
+    },
+    "errors": [
+      {
+        "message": "Unable to find device for given account.",
+        "path": [
+          "completedDispatches"
+        ],
+        "extensions": {
+          "errorCode": "KT-CT-4301"
+        }
+      }
+    ]
+  }
+}

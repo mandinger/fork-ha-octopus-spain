@@ -1,6 +1,27 @@
 # Input Objects
 
-Total `INPUT_OBJECT` types: **461**
+Total `INPUT_OBJECT` types: **666**
+
+## `ACHDirectDebitDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountHolder` | `String!` |  | The name of the account holder. |
+| `bankName` | `String` |  | The name of the bank. |
+| `bankRoutingNumber` | `String!` |  | The 9-digit bank routing number. |
+| `fingerprint` | `String` |  | The unique digital identifier of this bank account. |
+| `lastFourDigits` | `String!` |  | The last four digits of the account number. |
+
+## `ACSSDebitDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountHolder` | `String!` |  | The name of the account holder. |
+| `bankName` | `String` |  | The name of the bank. |
+| `fingerprint` | `String` |  | The unique digital identifier of this bank account. |
+| `institutionNumber` | `String!` |  | The 3-digit bank identifier. |
+| `lastFourDigits` | `String!` |  | The last four digits of the account number. |
+| `transitNumber` | `String!` |  | The 5-digit branch identifier. |
 
 ## `APIBrownoutInput`
 
@@ -38,6 +59,12 @@ Total `INPUT_OBJECT` types: **461**
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `identifier` | `ID` |  | Identifier of the Offer. |
+
+## `AcceptRetentionOfferInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `offerIdentifier` | `UUID!` |  | Identifier of the offer the customer accepted. |
 
 ## `AccountBillingAddressInput`
 
@@ -81,6 +108,7 @@ The input type for the account reference.
 | `businessName` | `String` |  | Business name. |
 | `businessNumber` | `String` |  | Business identifier or number. |
 | `cups` | `String` |  | CUPS of supply points. |
+| `device` | `String` |  | Device ID. |
 | `email` | `String` |  | Email of the account user. |
 | `location` | `String` |  | Location (Supply or Billing, full or partial, address or post code). |
 | `meterSerialNumber` | `String` |  | Meter Serial Number. |
@@ -91,12 +119,48 @@ The input type for the account reference.
 | `urn` | `String` |  | URN Number. |
 | `user` | `String` |  | The Account User ID (not account number). |
 
+## `AccountUserDetailInput`
+
+Identifies an account user by a detail namespace and value.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `namespace` | `String!` |  | The namespace of the account user detail. |
+| `value` | `String!` |  | The value of the account user detail. |
+
+## `ActiveLegalEntityInput`
+
+The legal entity of a business lead. The legal entity is found by its name, type and legal address. If there's none, a new active legal entity is created with these details.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `industryClassificationCodes` | `[String]` |  | The industry classification (SIC) codes of the legal entity. |
+| `legalAddress` | `RichAddressInput!` |  | The legal address of the legal entity. |
+| `legalEntityType` | `String!` |  | The type of the legal entity, e.g. 'LTD' or 'SOLE_TRADER'. |
+| `name` | `String!` |  | The registered name of the legal entity. |
+| `primaryTaxIdentifierNumber` | `String` |  | The primary tax identifier number of the legal entity. |
+| `registrationNumber` | `String` |  | The primary registration number of the legal entity. |
+| `secondaryRegistrationNumber` | `String` |  | The secondary registration number of the legal entity. |
+| `secondaryTaxIdentifierNumber` | `String` |  | The secondary tax identifier number of the legal entity. |
+| `tradingName` | `String` |  | The name the legal entity trades under. |
+
 ## `ActualizeContractInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `identifier` | `NonEmptyString!` |  | The unique identifier of the contract to actualize. |
-| `validFrom` | `DateTime!` |  | The day and time from when the contract actualization is valid. |
+| `validFromDate` | `IndustryMidnightAlignedDateField!` |  | The date from when the contract actualization is valid. |
+
+## `AdHocRecipientInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `email` | `String` |  | Recipient's email. |
+| `familyName` | `String!` |  | Recipient's family name. |
+| `givenName` | `String!` |  | Recipient's given name. |
+| `mobile` | `String` |  | Recipient's mobile number. |
+| `postalAddress` | `RichAddressInput` |  | Recipient's postal address. |
+| `title` | `String` |  | Recipient's title. |
 
 ## `AddBusinessToSegmentInput`
 
@@ -124,6 +188,31 @@ Input for adding a child property to a parent property in a hierarchy.
 | `hierarchyName` | `String` | `"default"` | The name of the hierarchy. |
 | `parentId` | `ID!` |  | The ID of the parent property. |
 
+## `AddComplaintNoteInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `complaintUuid` | `UUID!` |  | The UUID of the complaint to add the note to. |
+| `content` | `String!` |  | The content of the note. |
+
+## `AddHistoricalCallParticipantsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `participants` | `[HistoricalCallParticipantInput!]!` |  | The list of historical call participants to add. |
+
+## `AddHistoricalCallRecordingsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `recordings` | `[HistoricalCallRecordingInput!]!` |  | The list of historical call recordings to add. |
+
+## `AddHistoricalCallTranscriptionsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `transcriptions` | `[HistoricalCallTranscriptionInput!]!` |  | The list of historical call transcriptions to add. |
+
 ## `AddNoteToInkConversationInput`
 
 | Field | Type | Default | Description |
@@ -132,6 +221,20 @@ Input for adding a child property to a parent property in a hierarchy.
 | `content` | `String!` |  | The content of the note. |
 | `conversationRelayId` | `ID!` |  | The relay id of the conversation that will be assigned to the bucket. |
 | `isPinned` | `Boolean` | `false` | Is the note pinned, to make it clearer to the support user. |
+
+## `AddOpportunityEventDataInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `conversionStatus` | `ConversionStatusEventDataInput` |  | Structured payload for this opportunity event type. |
+| `flow` | `FlowEventDataInput` |  | Structured payload for this opportunity event type. |
+
+## `AddOpportunityEventInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `eventData` | `AddOpportunityEventDataInput!` |  | Structured event payload. Provide exactly one branch; that branch selects the event type (for example ``btp`` records a BTP event, ``conversionStatus`` records CONVERSION_STATUS). |
+| `opportunityNumber` | `String!` |  | The unique number of the opportunity. |
 
 ## `AddParentToPropertyInput`
 
@@ -142,6 +245,13 @@ Input for adding a parent property to a child property in a hierarchy.
 | `childId` | `ID!` |  | The ID of the child property. |
 | `hierarchyName` | `String` | `"default"` | The name of the hierarchy. |
 | `parentId` | `ID!` |  | The ID of the parent property to add to the child. |
+
+## `AddPartnerUserToTeamInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `partnerTeamNumber` | `String!` |  | The number of the partner team to assign the user to. |
+| `partnerUserNumber` | `String!` |  | The number of the partner user to assign. |
 
 ## `AddPortfolioReferenceInput`
 
@@ -182,6 +292,7 @@ Required information for creating a referral reward for an organization
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `analyzerResults` | `[InkStorylineAnalyzerResultInput!]` |  | Optional analyzer results from Neuralink. |
 | `conversationRelayId` | `ID!` |  | The relay id of the conversation that will be assigned to the bucket. |
 | `entries` | `[InkStorylineEntryInput!]!` |  | A list of entries to add to the storyline. |
 | `generatedAt` | `DateTime!` |  | The time the storyline was generated. |
@@ -189,6 +300,7 @@ Required information for creating a referral reward for an organization
 | `neuralinkRequestId` | `UUID!` |  | The Neuralink request ID. |
 | `summary` | `String` |  | The summary of the storyline. |
 | `topic` | `String` |  | The topic of the storyline. |
+| `triggerId` | `String` |  | The Neuralink trigger ID that caused this storyline to be generated. |
 
 ## `AddUserToPortfolioInput`
 
@@ -198,6 +310,49 @@ Required information for creating a referral reward for an organization
 | `roleCode` | `String!` |  | The role code to assign to the user. |
 | `userNumber` | `String!` |  | The user number for the user to add to the portfolio. |
 
+## `AddressFieldGroupInput`
+
+A group of address field values.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `fields` | `[AddressFieldInput!]!` |  | The fields within this group. |
+| `name` | `String!` |  | The machine identifier of the group (e.g. 'address_fields', 'country_selection'). |
+
+## `AddressFieldInput`
+
+A single address field value submission.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `name` | `String!` |  | The machine identifier of the field (e.g. 'locality', 'postal_code'). |
+| `value` | `String` |  | The submitted value for this field. Null means no value provided. |
+
+## `AffiliateOrganisationsInput`
+
+Filters for the affiliate organisations query.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `isActive` | `Boolean` |  | When set, return only organisations with this active status. |
+
+## `AlignAnswersForQuestionnaireInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `answers` | `[QuestionSlugAndAnswerValueInput!]!` |  | The question slugs and answer values to align for the target. Replaces all saved answers for the target. Answers for questions not included, or with an empty answer, are removed. |
+| `questionnaireSlug` | `String!` |  | The questionnaire slug to align questions and answers for. |
+| `targetId` | `ID!` |  | The account number for account-targeted questionnaires, the property ID for property-targeted questionnaires, or the account property effective period ID for account-property-effective-period-targeted questionnaires. |
+
+## `AmendContractSubjectInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `additions` | `[SubjectAdditionInput]` |  | Accounts to add to the contract's subject group. |
+| `identifier` | `NonEmptyString!` |  | The unique identifier of the business contract to amend. |
+| `removals` | `[SubjectRemovalInput]` |  | Accounts to remove from the contract's subject group. |
+| `updates` | `[SubjectUpdateInput]` |  | Updates to existing account membership periods in the subject group. |
+
 ## `AmendPaymentInput`
 
 | Field | Type | Default | Description |
@@ -205,7 +360,8 @@ Required information for creating a referral reward for an organization
 | `accountNumber` | `String!` |  | The account number. |
 | `amount` | `Int!` |  | The new amount for the amended payment. |
 | `paymentDate` | `Date!` |  | The new date to collect the payment. |
-| `paymentId` | `Int!` |  | The ID of the payment to amend. |
+| `paymentId` | `Int` |  | The ID of the payment to amend. Deprecated: use paymentUuid instead. |
+| `paymentUuid` | `String` |  | The UUID of the payment to amend. |
 | `reason` | `String` |  | Reason for amending the payment. |
 
 ## `ApproveRepaymentInput`
@@ -215,12 +371,33 @@ Required information for creating a referral reward for an organization
 | `accountNumber` | `ID!` |  | The account number for the requested repayment. |
 | `repaymentId` | `ID!` |  | The id of the account repayment to be approved. |
 
+## `ArchiveKnowledgeDatabaseArticleInput`
+
+Required information for archiving a Knowledge Database article.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `articleId` | `Int!` |  | The ID of the article to archive. |
+
+## `ArchivedCallRecordingInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `archivedRecordingFileUri` | `URI!` |  | An S3 virtual-hosted-style URL pointing to the recording file in the S3_ARCHIVE_BUCKET, e.g. https://<bucket>.s3.<region>.amazonaws.com/<key>. The file must already exist in the bucket; it will not be downloaded or copied. |
+| `vendorCallLegId` | `String!` |  | The vendor's call leg ID, used to find the call participant and associate the recording with the correct call. |
+
 ## `AssessCollectionProcessRecordForPauseInputType`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `allowUnpausing` | `Boolean` |  | Whether the assessment should unpause the collection process when applicable. |
+| `allowUnpausing` | `Boolean` |  | Whether to resume automatic pauses when no pause rule applies. Defaults to false. |
 | `number` | `String!` |  | The collection process number to run pause assessment against. |
+
+## `AssessCollectionProcessRecordForWithdrawalInputType`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `number` | `String!` |  | The collection process number to run withdrawal assessment against. |
 
 ## `AssignInkBucketInput`
 
@@ -236,6 +413,12 @@ Required information for creating a referral reward for an organization
 | `estimationGroupCode` | `String!` |  | Unique slug identifier for the estimation group. |
 | `supplyPointExternalId` | `String!` |  | Supply point external identifier. |
 | `supplyPointPeriodStart` | `DateTime` | `null` | Datetime period start to look for supply point. |
+
+## `AssociateArchivedCallRecordingsWithCallsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `recordings` | `[ArchivedCallRecordingInput!]!` |  | The list of external call recordings to associate with calls. |
 
 ## `AssociateCallWithAccountInput`
 
@@ -253,6 +436,14 @@ Required information for creating a referral reward for an organization
 | `itemType` | `CollectionProcessAssociatedItemType!` |  | Associated item type. |
 | `number` | `String!` |  | The Collection Process Record Number. |
 | `occurredAt` | `DateTime` |  | The datetime when action that resulted in the associated item happened. |
+
+## `AttachAgreementsToContractsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountContractIdentifier` | `String` |  | Identifier of the account contract to attach the agreements to. |
+| `agreementIds` | `[Int!]!` |  | IDs of the agreements to attach. |
+| `businessContractIdentifier` | `String` |  | Identifier of the business contract to attach the agreements to. |
 
 ## `AudioRecordingInputType`
 
@@ -284,6 +475,16 @@ Required information for creating a referral reward for an organization
 | `subdomain` | `String!` |  | Subdomain of the affiliate link. |
 | `type` | `String` | `null` | Type of the session. |
 
+## `AusBECSDirectDebitDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountHolder` | `String!` |  | The name of the account holder. |
+| `bankName` | `String` |  | The name of the bank. |
+| `bsbNumber` | `String!` |  | The 6-digit bank-state-branch identifier (format: XXX-XXX). |
+| `fingerprint` | `String` |  | The unique digital identifier of this bank account. |
+| `lastFourDigits` | `String!` |  | The last four digits of the account number. |
+
 ## `AuthenticationInput`
 
 | Field | Type | Default | Description |
@@ -306,7 +507,25 @@ The input type for awarding Loyalty Points.
 | `idempotencyKey` | `UUID` |  | A unique idempotency key for the award operation. |
 | `note` | `String` |  | A note about the award. |
 | `points` | `Int!` |  | The number of Loyalty Points to award. |
-| `reasonCode` | `LoyaltyPointAwardEntryReasonCode` | `null` | The reason code associated with the award. |
+| `reasonCode` | `LoyaltyPointAwardEntryReasonCode` |  | The reason code associated with the award. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
+
+## `BACSDirectDebitDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountHolder` | `String!` |  | The name of the account holder. |
+| `fingerprint` | `String` |  | The unique digital identifier of this bank account. |
+| `lastFourDigits` | `String!` |  | The last four digits of the account number. |
+| `sortCode` | `String!` |  | The sort code of the bank account. |
+
+## `BPAYDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountName` | `String` |  | The name of the account holder. |
+| `billerCode` | `String!` |  | The BPAY biller code. |
+| `referenceNumber` | `String!` |  | The BPAY reference number. |
 
 ## `BackendScreenEventInput`
 
@@ -339,12 +558,12 @@ A payment schedule which triggers a payment the balance of a ledger drops below 
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `accountHolder` | `String` |  |  |
-| `accountNumber` | `String` |  |  |
-| `accountType` | `String` |  |  |
-| `bankCode` | `String` |  |  |
-| `branchCode` | `String` |  |  |
-| `iban` | `String` |  |  |
+| `accountHolder` | `String` |  | The name of the account holder. Required by nearly all vendors. |
+| `accountNumber` | `String` |  | The domestic bank account number. Used together with `branchCode` for GBR, AUS, NZL and CAN bank details. Not needed when `iban` is provided. |
+| `accountType` | `String` |  | The account type. For NZL this is the account suffix (sent together with `bankCode`). For USA it is `CHQ` (checking) or `SAV` (savings). Not used for IBAN, GBR, AUS or CAN details. |
+| `bankCode` | `String` |  | The bank identifier. Used for NZL (together with `accountType`) and CAN bank details. Not used for IBAN, GBR or AUS details. |
+| `branchCode` | `String` |  | The branch identifier: the sort code (GBR), BSB (AUS) or branch code (NZL/CAN). Used together with `accountNumber`. Not needed when `iban` is provided. |
+| `iban` | `String` |  | The International Bank Account Number. Used by SEPA vendors. Not used by vendors that take local account details (GBR, AUS, NZL). |
 
 ## `BaseInitializeAccountInput`
 
@@ -378,14 +597,16 @@ Minimum input required to initiate the Initialize User step prior to sign up. Th
 | `portfolioNumber` | `String` |  | The number of portfolio this user will be linked to. |
 | `role` | `RoleString` | `null` | The user's role for the portfolio. |
 
-## `BaseInstigateContractTerminationInput`
+## `BaseLeaveSupplierInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `contractIdentifier` | `ID!` |  | The ID of the contract. |
-| `contractNote` | `ContractNoteInput` |  | Optional note to capture at the point of termination. |
-| `requestedTerminationDate` | `Date!` |  | The requested date of the termination. |
-| `waiveExitFee` | `Boolean` | `false` | Whether to waive any exit fees associated with the contract or not. |
+| `accountNumber` | `String!` |  | The Kraken account number. |
+| `futureBillingAddress` | `RichAddressInput` | `null` | Future billing address. |
+| `idempotencyKey` | `String` |  | Optional idempotency key to prevent duplicate journey creation on retry. |
+| `isHouseMove` | `Boolean` | `false` | Whether this leave supplier is part of a house move. |
+| `marketData` | `LeaveSupplierMarketInputType` | `null` |  |
+| `subtype` | `LeaveSupplierSubType` | `null` | The type of leave supplier process to initiate. |
 
 ## `BespokeRateConfigurationInput`
 
@@ -404,6 +625,7 @@ Item for the BespokeRateConfiguration term.
 |---|---|---|---|
 | `pricePerUnit` | `Decimal` |  | The price per unit for the bespoke rate item. |
 | `rateSpecificationCode` | `String` |  | The rate specification code for the bespoke rate item. |
+| `rateSpecificationType` | `String` | `"PRODUCT_RATE"` | The rate specification type for the bespoke rate item. |
 | `variantProfile` | `VariantProfileInput` |  | The variant profile for the bespoke rate item. |
 
 ## `BespokeRateScheduleInput`
@@ -418,6 +640,23 @@ Schedule for the BespokeRateConfiguration term.
 | `validFrom` | `DateTime` |  | The datetime the schedule of bespoke rates is valid from. |
 | `validTo` | `DateTime` |  | The datetime the schedule of bespoke rates is valid to. |
 
+## `BespokeRateTermInput`
+
+Input for updating a bespoke rate term within a quote configuration.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `identifier` | `String!` |  | The unique identifier for the term within the quote configuration. |
+| `schedules` | `[UpdateBespokeRateScheduleInput]!` |  | The schedules to update within this term. |
+
+## `BetalingsserviceDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountHolder` | `String` |  | The name of the account holder. |
+| `bankRegistrationNumber` | `String!` |  | The bank registration number of the bank account linked to this mandate, or "****" if unknown. |
+| `lastFourDigits` | `String!` |  | The last four digits of the bank account linked to this mandate, or "****" if unknown. |
+
 ## `BillDueDateInput`
 
 Input type for BillDueDateTerm.
@@ -425,6 +664,8 @@ Input type for BillDueDateTerm.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
+| `numberOfDays` | `Int` |  | The number of days to pay a bill from issue date, after which the debt becomes delinquent. |
+| `typeOfDays` | `DayType` |  | The type of day to consider (WORKING or CALENDAR). |
 
 ## `BillTriggeredBalanceTargetScheduleInput`
 
@@ -449,11 +690,13 @@ A payment schedule which triggers a payment when a bill is issued. Optionally a 
 | `country` | `String` |  | Billing country. |
 | `deliveryPointIdentifier` | `String` |  | Billing delivery point identifier. |
 | `dependentLocality` | `String` |  | Billing dependent locality. |
+| `geographicalId` | `String` |  | Billing address geographical identifier. |
 | `locality` | `String` |  | Billing locality. |
 | `postalCode` | `String` |  | Billing postal code. |
 | `sortingCode` | `String` |  | Billing sorting code. |
 | `streetAddress` | `String` |  | Billing street address. |
 | `structuredStreetAddress` | `GenericScalar` |  | Billing structured street address. |
+| `subAdministrativeArea` | `String` |  | Second-level administrative area. |
 
 ## `BillingDocumentIssuanceFrequencyInput`
 
@@ -462,6 +705,39 @@ Input type for the BillingDocumentIssuanceFrequencyTerm.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
+
+## `BuildEnrollmentPayloadInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `opportunityNumber` | `ID!` |  | The opportunity number to build enrollment payload for. |
+
+## `BulkAwardLoyaltyPointsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `awards` | `[BulkAwardLoyaltyPointsItemInput]!` |  | The list of loyalty points awards to process. |
+| `note` | `String` |  | A note applied to all awards in this bulk request. |
+| `reasonCode` | `LoyaltyPointAwardEntryReasonCode` |  | The reason code associated with all awards in this bulk request. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
+
+## `BulkAwardLoyaltyPointsItemInput`
+
+The input type for a single loyalty points award in a bulk request.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | The account number. |
+| `idempotencyKey` | `UUID!` |  | A unique idempotency key for this award operation. |
+| `points` | `Int!` |  | The number of Loyalty Points to award. |
+
+## `BusinessCreditCheckDataInput`
+
+Input identifying the business to return credit check data for.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `entityReference` | `EntityReferenceInput!` |  | The business to return credit check data for. |
 
 ## `BusinessDetailInput`
 
@@ -484,6 +760,12 @@ Input type for the BillingDocumentIssuanceFrequencyTerm.
 | `hideOnSupportSite` | `Boolean` | `false` | Whether this metadata item should be hidden on the support site and kraken phone. |
 | `key` | `String!` |  | The key of the metadata item. |
 | `value` | `String!` |  | The value of the metadata item. |
+
+## `CallerIdentificationRestrictionsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountBrandCodes` | `[String!]` |  | Brand codes to restrict suggested accounts. When provided, only accounts belonging to one of these brands are suggested for the caller. |
 
 ## `CampaignItemInput`
 
@@ -524,9 +806,15 @@ Input required to cancel a LeaveSupplier journey.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `alignRequestStatus` | `Boolean` | `false` | When true, automatically updates the request status to match the appointment if no active appointments remain. Example: Cancelling the last active appointment on a request will also cancel the request. |
+| `alignRequestStatus` | `OnSiteJobsAlignRequestStatus` | `AUTO` | Whether to automatically update the request status to match the appointment if no active appointments remain. Example: Cancelling the last active appointment on a request will also cancel the request. |
 | `appointmentId` | `UUID!` |  | The ID of the appointment. |
 | `cancellationCategory` | `OnSiteJobsAppointmentCancellationCategory` | `null` | The cancellation reason for this appointment. |
+
+## `CancelOnSiteJobsRequestInputType`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `requestId` | `UUID!` |  | The UUID of the OnSite Jobs request to cancel. |
 
 ## `CancelPaymentInput`
 
@@ -547,6 +835,39 @@ Input required to cancel a LeaveSupplier journey.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `wizardId` | `ID!` |  | The ID of the SmartFlex onboarding wizard to cancel. |
+
+## `CancelledPaymentDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `actionIntent` | `PaymentUUIDOnlyActionIntentInput!` |  | The payment action intent containing Kraken-assigned UUID that identifies this payment. |
+| `cancelledAt` | `DateTime!` |  | The timezone aware datetime when the payment was cancelled. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payment entered the reported state. |
+
+## `CardDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountHolder` | `String!` |  | The name of the account holder. |
+| `cardType` | `CardType!` |  | What kind this card is. |
+| `expiryMonth` | `String` |  | The month this card is due to expire. |
+| `expiryYear` | `String` |  | The year this card is due to expire. |
+| `fingerprint` | `String` |  | The unique digital identifier of this card. |
+| `lastFourDigits` | `String!` |  | The last four digits of the card. |
+| `network` | `CardPaymentNetwork!` |  | What network processes the transactions made by this card. |
+| `walletType` | `String` |  | If this card is a wallet, specify the type. |
+
+## `ChangeContractGroupCompositionInput`
+
+Input type for changing the composition of a contract group.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `contractGroupIdentifier` | `UUID!` |  | The unique identifier of the contract group to update. |
+| `contractIdentifiersToAdd` | `[NonEmptyString!]!` | `[]` | Contract identifiers to add as members of the group. Each membership starts now and lasts until the group ends, or indefinitely if the group has no end date. |
+| `contractIdentifiersToRemove` | `[NonEmptyString!]!` | `[]` | Contract identifiers to remove from membership of the group. |
+| `membershipsToAdd` | `[MembershipInput!]!` | `[]` | Memberships to add with explicit start dates and optional exclusive end dates. An omitted end date defaults to the group's end date, or no end date for an open-ended group. Each contract may appear only once across both addition lists. |
+| `membershipsToEnd` | `[MembershipEndInput!]!` | `[]` | Memberships to end at explicit exclusive end dates. Each contract may appear only once across this list and contractIdentifiersToRemove. |
 
 ## `CharacteristicOverride`
 
@@ -583,6 +904,21 @@ Input type for overriding a product characteristic.
 | `characteristicCode` | `String!` |  | The characteristic code. |
 | `value` | `String!` |  | The value for the characteristic. |
 
+## `ChargedBackPaymentDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `actionIntent` | `PaymentActionIntentOneOfInput!` |  | The payment action intent details that identify the target for this payment. |
+| `amount` | `Int!` |  | The payment amount in the minor unit of currency. |
+| `chargebackDescription` | `String` |  | Any further information about why the payment has been charged back. |
+| `chargebackReason` | `String!` |  | The reason for the payment being charged back. |
+| `chargedBackAt` | `DateTime!` |  | The timezone aware datetime when the payment was charged back. |
+| `customerReference` | `String` |  | The description of the payment, as shown to the customer. |
+| `paymentDate` | `Date!` |  | The date when the payment was made. |
+| `paymentMethod` | `PaymentMethodInput!` |  | The details of the payment method used for this payment. |
+| `reference` | `String!` |  | The reference used to uniquely identify this payment. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payment entered the reported state. |
+
 ## `CheckCreditRiskInput`
 
 | Field | Type | Default | Description |
@@ -590,12 +926,21 @@ Input type for overriding a product characteristic.
 | `accountId` | `Int!` |  | The account ID for which the credit risk is being checked. |
 | `accountUserId` | `Int!` |  | The account user ID for which the credit risk is being checked. |
 
+## `ClickedInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `ipAddress` | `String` |  | The IP address of the device that clicked the link. |
+| `url` | `String!` |  | The URL that was clicked. |
+| `userAgent` | `String` |  | The browser or client user agent string. |
+
 ## `CloseDCAProceedingInputType`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number. |
 | `agency` | `String!` |  | The DCA agency owning the proceeding. |
+| `billingDocumentUuid` | `UUID` |  | The UUID of the billing document whose proceeding should be closed. |
 | `campaign` | `String` |  | The campaign for the proceeding. |
 | `ledgerNumber` | `String` |  | The ledger identifier. |
 | `notifyDca` | `Boolean` |  | Whether to send a notification to the DCA. |
@@ -622,7 +967,11 @@ Input type for CollateralRequiredTerm.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `amount` | `Int!` |  | Amount set up as collateral as condition for account creation. |
+| `collateralType` | `SettableCollateralType` |  | The kind of collateral that satisfies the requirement. Naming one sets the collateral up when the contract is actualized, and fixes the requirement: it cannot be varied afterwards. |
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
+| `reason` | `CollateralRequiredReason!` |  | Reason for setting up required collateral. |
+| `reasonDescription` | `String` |  | The reason spelled out. Required when the reason is OTHER, otherwise omit. |
 
 ## `CollectDepositInput`
 
@@ -638,12 +987,13 @@ Input type for CollateralRequiredTerm.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number. |
-| `amount` | `Int!` |  | The payment amount (in cents). |
+| `amount` | `Int!` |  | The payment amount in minor currency units. |
 | `collectionMethod` | `PaymentType` | `null` | The type of the payment instruction. |
 | `description` | `String!` |  | The reason a payment is being collected, for internal audit purposes. |
-| `idempotencyKey` | `String!` |  |  |
+| `idempotencyKey` | `String!` |  | A unique key to prevent duplicate payment collection. |
 | `ledgerNumber` | `String` |  | The number of the ledger on which to collect the payment. |
 | `paymentDate` | `Date!` |  | The date to attempt to take the payment. Cannot be a date in the past. Payment will be collected on the requested date or as soon as possible after that date. |
+| `reason` | `CollectPaymentReasonChoices` |  | The structured reason for collecting the payment, recorded for audit and reporting purposes. Unlike the free-text description, this can be filtered on. |
 
 ## `CommenceDCAProceedingInputType`
 
@@ -652,11 +1002,20 @@ Input type for CollateralRequiredTerm.
 | `accountNumber` | `String!` |  | The account number. |
 | `agency` | `String!` |  | The agency. |
 | `amount` | `Int` |  | Amount of debt. |
+| `billingDocumentUuid` | `UUID` |  | The billing document UUID for the debt collection proceeding. |
 | `campaign` | `String!` |  | The campaign. |
 | `dateStarted` | `String!` |  | The date where commencement started. |
 | `isWhiteLabel` | `Boolean!` |  | If the commencement is white label. |
 | `ledgerNumber` | `String` |  | The ledger identifier. |
 | `notes` | `String` |  | Notes for the commencement. |
+
+## `CompleteApprovalInputType`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `approvalUuid` | `UUID!` |  | The UUID of the approval to complete. |
+| `approvedAt` | `DateTime` |  | The timestamp when the approval was approved. Must be null if rejected_at is provided. |
+| `rejectedAt` | `DateTime` |  | The timestamp when the approval was rejected. Must be null if approved_at is provided. |
 
 ## `CompleteAuthFlowInput`
 
@@ -666,13 +1025,13 @@ Input type for CollateralRequiredTerm.
 | `stepId` | `ID!` |  | The ID of the SmartFlex onboarding step to complete. |
 | `wizardId` | `ID!` |  | The ID of the SmartFlex onboarding wizard. |
 
-## `CompleteDeviceRegistrationInput`
+## `CompleteReminderInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `accountNumber` | `String!` |  | Account number that the device is registered to. |
-| `externalDeviceIdentifier` | `String!` |  | External reference in the third-party system to identify the device. |
-| `postalCode` | `String!` |  | Postcode of the property (linked to the account) that the device is registered to. |
+| `completedById` | `Int` |  | The ID of the support user completing the reminder. |
+| `reason` | `String` |  | Reason for completing the reminder. |
+| `reminderId` | `Int!` |  | The ID of the reminder to complete. |
 
 ## `CompleteSmartFlexOnboardingStepInput`
 
@@ -700,16 +1059,13 @@ Input fields for completing a standalone payment.
 | `ipAddress` | `String` |  | The IP address of the customer confirming the double opt-in, if applicable. |
 | `token` | `String!` |  | The token for the consent to be updated. |
 
-## `ConnectAiAgentToCallInput`
+## `ConfirmOnSiteJobsJobResolutionActionInputType`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `callId` | `ID!` |  | The ID of the call to connect the AI agent to. |
-| `inferLanguageAttribute` | `Boolean` | `true` | Whether to infer the preferred language of the calling account. |
-| `inferOperationsGroupAttributes` | `Boolean` | `true` | Whether to infer the operations group attributes of the calling account. |
-| `priority` | `Int` | `0` | The priority with which the call should be routed. A higher number corresponds to a higher routing priority. |
-| `routingAttributes` | `[String!]` |  | List of routing attribute references to add to the call. For example, 'SKILL.ENERGY'. Each attribute should already have been created in Kraken. |
-| `waitingBehaviourUrl` | `String` |  | A URL that defines the behaviour of the call when it is in the conference. If not set, audio configured in Kraken will be played to the caller. The URL must return a response that can be interpreted by the vendor handling the call. For example, if the call is handled by Twilio, TwiML supported by a <Conference> waitUrl must be returned. |
+| `actionKey` | `String!` |  | The key of the job resolution action to confirm. |
+| `jobResolutionId` | `UUID!` |  | The UUID of the job resolution. |
+| `note` | `String` |  | An optional note about how the action was done. |
 
 ## `ConsentInput`
 
@@ -722,9 +1078,30 @@ Input fields for completing a standalone payment.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `campaign` | `String` |  | The campaign the consent was obtained through. Only recorded by updateAccountUserConsents. |
+| `channel` | `ConsentEventChannel` |  | The route the customer used to give or confirm their consent. Only recorded by updateAccountUserConsents. |
 | `consentTypeCode` | `String!` |  | The code of the consent type. |
+| `ipAddress` | `String` |  | The IP address of the customer giving or confirming their consent. Only recorded by updateAccountUserConsents. |
 | `source` | `ConsentEventSource` |  | The source of the consent event. |
 | `value` | `ConsentValue` |  | The value to update the consent to. |
+
+## `ConsumptionSplitInput`
+
+Input for a time-of-use consumption split.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `splitPercentage` | `Decimal!` |  | Percentage split for this TOU time slot. |
+| `timeSlot` | `String!` |  | Specific time slot within the TOU scheme (e.g. PEAK, OFFPEAK, SHOULDER). |
+
+## `ContactEmailInput`
+
+Add, change or remove one of an account user's contact email addresses. Provide `newEmail` alone to add a new address; `currentEmail` with `newEmail` to change that address; or `currentEmail` with an empty `newEmail` to remove it.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `currentEmail` | `String` |  | An existing contact email address to change or remove. Omit to add a new address. |
+| `newEmail` | `String` |  | The contact email address to set. Provide an empty string together with `currentEmail` to remove that address. |
 
 ## `ContractFiltersInput`
 
@@ -746,12 +1123,19 @@ Input type for the ContractMetaDataTerm.
 
 ## `ContractNoteInput`
 
-Input for capturing a note alongside a contract journey mutation.
+Input for capturing a note alongside a contract mutation.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `note` | `String` |  | Optional free-text note (max 1,000 characters). |
 | `reasonSlug` | `NonEmptyString!` |  | The slug of the reason for this note. |
+
+## `ContractReferencesInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountContractIdentifier` | `String` |  | Identifier of the account contract this journey's account is subject to. |
+| `businessContractIdentifier` | `String` |  | Identifier of the business contract this journey's account is subject to. |
 
 ## `ContractedVolumeConfigurationInput`
 
@@ -762,15 +1146,61 @@ Input type for the ContractedVolumeConfigurationType.
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
 | `periods` | `[ContractedVolumePeriodInput]` |  | The periods for the contracted volume configuration. |
 
+## `ContractedVolumeConfigurationTraitInput`
+
+Input type for the ContractedVolumeTrait.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `periods` | `[ContractedVolumePeriodInput]` |  | The periods for the contracted volume configuration. |
+
 ## `ContractedVolumePeriodInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `characteristics` | `GenericScalar` |  | The market-supply-characteristic scope, as a code-to-value map. |
 | `marketName` | `String` |  | The market name the contracted volume applies to. |
+| `maximum` | `Decimal` |  | Optional upper bound around the value (e.g. a tolerance cap). |
+| `measurementPeriod` | `ContractedVolumeMeasurementPeriod!` |  | The measurement cadence of the quantity. |
+| `minimum` | `Decimal` |  | Optional lower bound around the value (e.g. a take-or-pay floor). |
+| `purpose` | `ContractedVolumePurpose!` |  | The role of the quantity. |
 | `unit` | `String` |  | The unit for the commodity provided by the contracted volume. |
-| `validFrom` | `DateTime` |  | The datetime the period the contracted volume is valid from. |
-| `validTo` | `DateTime` |  | The datetime the period the contracted volume is valid to. |
+| `validFrom` | `DateTime` |  | When the contracted volume is valid from. |
+| `validTo` | `DateTime` |  | When the contracted volume is valid to. |
 | `value` | `Decimal` |  | The decimal value of the quantity provided by the contracted volume. |
+
+## `ConversionStatusEventDataInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `description` | `String` |  | Optional detail shown on the opportunity timeline. |
+| `name` | `String!` |  | Label for the conversion milestone. |
+| `status` | `String!` |  | Status of the conversion milestone. |
+
+## `CorrectExpiredContractEndDateInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `identifier` | `NonEmptyString!` |  | The unique identifier of the expired contract to correct. |
+| `validToDate` | `IndustryMidnightAlignedDateField!` |  | The corrected end date. Like the contract's `validTo`, it is exclusive: the contract applies up to, but not including, this date. It must not be in the future, and must be after the contract's start date and the start of its current version. |
+
+## `CorrectivePeriodInput`
+
+Input type for the CorrectivePeriod term.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `isVariable` | `Boolean` |  | Whether the term is variable. |
+| `marketConfigs` | `[CorrectivePeriodMarketConfigInput]!` |  | Per-market corrective period configurations. |
+
+## `CorrectivePeriodMarketConfigInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `length` | `Int!` |  | The length of the corrective period window. |
+| `lengthUnit` | `String!` |  | The unit of time for the corrective period length. |
+| `marketName` | `String!` |  | The market this corrective period configuration applies to. |
+| `supplyPointIds` | `[BigInt]` |  | Supply point IDs this config applies to. Omit or pass null to apply to all supply points in this market. |
 
 ## `CreateAPICallInput`
 
@@ -828,24 +1258,10 @@ The input type for the account charge.
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number. |
 | `displayNote` | `String` |  | Optional short note about account charge for customer display. |
-| `grossAmount` | `Int!` |  | The gross amount of the charge to be added. |
+| `grossAmountDetails` | `MoneyInput` |  | The gross amount of the charge to be added. Exactly one of `grossAmount` and `grossAmountDetails` must be provided. |
 | `metadata` | `JSONString` |  | Any extra data that will be associated with account charge. |
 | `note` | `String` |  | Optional short note about account charge for internal use. |
 | `reason` | `String!` |  | The reason why the charge is added to the account. This should be a valid charge reason code. |
-
-## `CreateAccountCreditInput`
-
-The input type for the account credit.
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `accountNumber` | `String!` |  | The account number. |
-| `grossAmount` | `Int!` |  | The gross amount of the credit to be created. |
-| `metadata` | `JSONString` |  | Any extra data that will be associated with account credit. |
-| `netAmount` | `Int!` |  | The net amount of the credit to be created. |
-| `note` | `String` |  | Optional short note about account credit. |
-| `reason` | `AccountCreditReasonType!` |  | The reason why the credit is added to the account. |
-| `salesTaxAmount` | `Int!` |  | The sales tax amount of the credit to be created. |
 
 ## `CreateAccountFileAttachmentInput`
 
@@ -853,8 +1269,16 @@ The input type for the account credit.
 |---|---|---|---|
 | `accountNumber` | `String!` |  |  |
 | `category` | `Category!` |  |  |
-| `clientMutationId` | `String` |  |  |
 | `filename` | `String!` |  |  |
+
+## `CreateAccountManualHoldInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | The account number to place a manual billing hold on. |
+| `reasonCode` | `String!` |  | The code of an active manual hold reason. |
+| `validFrom` | `DateTime` |  | The start of the hold validity period. Defaults to the current time if not provided. |
+| `validTo` | `DateTime!` |  | The end of the hold validity period. |
 
 ## `CreateAccountNoteInput`
 
@@ -912,7 +1336,9 @@ Input type for updating the payment schedule on a ledger. Requires an `account_n
 |---|---|---|---|
 | `contactEmail` | `String!` |  | The contact email for the link. |
 | `contactName` | `String!` |  | The contact name for the link. |
-| `organisationId` | `ID!` |  | The organisation for whom to create the affiliate link for. |
+| `isBusiness` | `Boolean` |  | Is this link for business customers. |
+| `organisationId` | `ID` |  | The organisation for whom to create the affiliate link for. Deprecated in favour of organisationNumber. |
+| `organisationNumber` | `String` |  | The number of the organisation for whom to create the affiliate link for. Preferred over organisationId; either one must be provided. |
 | `subdomain` | `String!` |  | Will be validated as follows: - should be at least two characters - should only contain (letters, numbers, and Hyphen) - should not contain bad words - should not contain any of the reserved words including: affiliates, api, business, click, consul, developer, friends, kraken, mail, sendgrid, tech, webhooks, www, www2 |
 
 ## `CreateAffiliateOrganisationInputType`
@@ -1029,18 +1455,31 @@ Input type for updating the payment schedule on a ledger. Requires an `account_n
 | `number` | `String!` |  | The Collection Process Record Number. |
 | `occurredAt` | `DateTime` |  | When the event actually occurred. If not provided, uses current time. |
 
-## `CreateComplaintInputType`
+## `CreateContractGroupInput`
+
+Input type for creating a contract group.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `accountNumber` | `String!` |  | The account number of the account the complaint is for. |
-| `brand` | `String!` |  | The brand associated with the complaint. |
-| `communicationSource` | `ComplaintSourceChoices!` |  | Source of the complaint. |
-| `preferredContactMethod` | `String` |  | The complainant's preferred contact method. |
-| `status` | `String!` |  | The complaint status. |
-| `subtype` | `String` |  | Complaint subtype. |
-| `summary` | `String` |  | A summary of the complaint. |
-| `type` | `String!` |  | Complaint type. |
+| `externalIdentifier` | `NonEmptyString` |  | Optional identifier supplied by the caller. Must be unique across contract groups and at most 255 characters. Creating a group with an identifier that already exists is rejected. |
+| `groupType` | `String!` |  | The type of the contract group. |
+| `managingParty` | `ManagingPartyInput` |  | The managing party for the contract group. |
+| `memberships` | `[MembershipInput!]!` | `[]` | Memberships of the contract group. |
+| `name` | `String` |  | Optional human-readable name for the contract group. Non-unique. Must be at least 1 character and at most 255 characters. |
+| `traits` | `[OneOfTraitInput!]!` | `[]` | The contract group's traits. |
+| `validFrom` | `IndustryMidnightAlignedDateField!` |  | The date from which the contract group is valid. |
+| `validTo` | `IndustryMidnightAlignedDateField` |  | The date until which the contract group is valid. Leave null for open-ended groups. |
+
+## `CreateContractGroupVersionInput`
+
+Input type for creating a new version of a contract group.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `contractGroupIdentifier` | `UUID!` |  | The unique identifier of the contract group to update. |
+| `traits` | `[OneOfTraitInput!]!` | `[]` | The traits for the new contract group version. |
+| `validFrom` | `IndustryMidnightAlignedDateField!` |  | The date from which the new version applies. |
+| `validTo` | `IndustryMidnightAlignedDateField` |  | The date until which the new version applies. Leave null for an open-ended version. |
 
 ## `CreateContractInput`
 
@@ -1050,12 +1489,12 @@ Input type for creating a contract.
 |---|---|---|---|
 | `party` | `PartyInput!` |  | The party for the contract. |
 | `sale` | `SalesDetailsInput!` |  | The sale metadata associated with the contract. |
-| `signedAt` | `DateTime!` |  | Date when the contract was signed. |
+| `signedAtDate` | `IndustryMidnightAlignedDateField!` |  | Date when the contract was signed. |
 | `subject` | `[NonEmptyString!]` |  | The accounts impacted by this contract, supplied as a list of account numbers. This field is only applicable when the party is a business. |
 | `terms` | `[OneOfTermInput!]!` |  | The terms of the contract. |
 | `title` | `NonEmptyString` |  | Title of the contract. |
-| `validFrom` | `DateTime!` |  | Date from which the contract is valid. |
-| `validTo` | `DateTime` |  | Date until which the contract is valid. Leave null for open-ended contracts. |
+| `validFromDate` | `IndustryMidnightAlignedDateField!` |  | Date from which the contract is valid. |
+| `validToDate` | `IndustryMidnightAlignedDateField` |  | Date until which the contract is valid. Leave null for open-ended contracts. |
 
 ## `CreateContributionAgreementInput`
 
@@ -1091,9 +1530,23 @@ Input type for creating a contract.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `accountNumber` | `String!` |  |  |
-| `depositKey` | `String!` |  |  |
-| `reason` | `String!` |  |  |
+| `accountNumber` | `String!` |  | The account number for which to create a deposit agreement. |
+| `depositKey` | `String!` |  | The unique key for the deposit agreement being created. |
+| `reason` | `String!` |  | The reason for creating the deposit agreement. |
+
+## `CreateDraftLegalEntityInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `industryClassificationCodes` | `[String!]` |  | The industry classification codes for the legal entity. |
+| `legalAddress` | `RichAddressInput` |  | The legal address of the legal entity. |
+| `legalEntityType` | `LegalEntityTypeOptions` |  | The type of legal entity. |
+| `name` | `String!` |  | The name of the legal entity. |
+| `primaryRegistrationNumber` | `String` |  | The registration number deemed as primary for the legal entity. |
+| `primaryTaxIdentifierNumber` | `String` |  | The tax identifier number deemed as primary for the legal entity. |
+| `secondaryRegistrationNumber` | `String` |  | The registration number deemed as secondary for the legal entity. |
+| `secondaryTaxIdentifierNumber` | `String` |  | The tax identifier number deemed as secondary for the legal entity. |
+| `tradingName` | `String` |  | The trading name of the legal entity. |
 
 ## `CreateEnergyAccountInput`
 
@@ -1139,15 +1592,43 @@ Input type for creating a contract.
 | `subcategory` | `ExternalAccountEventSubCategory` |  | The subcategory of the event. |
 | `userId` | `String!` |  | The user that the event should be created for. |
 
+## `CreateExternalMessageEventInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `additionalVendorData` | `JSONString` |  | Optional JSON object for vendor-specific data that doesn't fit the structured event data fields. Stored separately from the structured fields. |
+| `clickedEventData` | `ClickedInput` |  | Event data for CLICKED events. |
+| `deferredEventData` | `DeferredInput` |  | Event data for DEFERRED events. |
+| `deliveryFailedEventData` | `DeliveryFailedInput` |  | Event data for DELIVERY_FAILED events. |
+| `eventType` | `MessageEventType!` |  | The type of message event. |
+| `occurredAt` | `DateTime!` |  | The date and time this event occurred. |
+| `openedEventData` | `OpenedInput` |  | Event data for OPENED events. |
+| `vendor` | `String!` |  | The name of the external messaging vendor. |
+| `vendorMessageId` | `String!` |  | The unique ID of the message in the external vendor's system. This must match a previously created external message. |
+
 ## `CreateExternalMessageInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number of the account to link this message to. |
-| `emailContent` | `EmailContentInput!` |  | Content specific for emails. If the message sent was an email, then this should be provided. |
+| `emailContent` | `EmailContentInput` |  | Content specific for emails. Exactly one of emailContent or smsContent must be provided. |
 | `sentAt` | `DateTime!` |  | The date and time this message was sent. |
+| `smsContent` | `SMSContentInput` |  | Content specific for SMS messages. Exactly one of emailContent or smsContent must be provided. |
 | `vendor` | `String!` |  | The name of the external messaging vendor that sent this message (for example, 'SENDGRID'). |
 | `vendorMessageId` | `String!` |  | The unique ID of the message in the external vendor's system. |
+
+## `CreateExternalReferralInput`
+
+Required information for creating a referral between an account in Kraken and a party held in an external system.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | The number of the account of the party held in Kraken. |
+| `externalReference` | `String!` |  | The identifier of the other party in the external system. |
+| `krakenParty` | `ReferralParty!` |  | Whether the party held in Kraken is the referrer or the referee. |
+| `params` | `ExternalReferralParamsInput` |  | Client-specific parameters of the referral. |
+| `referralCode` | `String` |  | The referral code used to make the referral, if one was used (for auditing purposes). |
+| `referralSchemeCode` | `String!` |  | The code of an active external referral scheme for the account's brand and account type. |
 
 ## `CreateGoodsQuoteInput`
 
@@ -1167,10 +1648,17 @@ Input type for creating a contract.
 | `marketParams` | `JSONString` |  | A JSON object containing market parameters to store on the quote. |
 | `productsToQuote` | `[ProductToQuoteInput]!` |  | Products to get a quote for. |
 
+## `CreateHistoricalCallsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `calls` | `[HistoricalCallInput!]!` |  | The list of historical calls to create. |
+
 ## `CreateInboundCallInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `callerIdentificationRestrictions` | `CallerIdentificationRestrictionsInput` |  | Restrictions used to narrow the accounts suggested for the caller. These are supplied by the upstream IVR flow, which knows contextual information about the call (for example, which brand's phone number was dialled). |
 | `fromPhoneNumber` | `String!` |  | The phone number that the call is from. |
 | `toPhoneNumber` | `String!` |  | The phone number that the call is to. |
 | `vendor` | `VoiceVendor!` |  | The Voice vendor managing the call. |
@@ -1184,7 +1672,7 @@ Input type for creating a contract.
 | `channel` | `InkCommunicationChannel!` |  | The channel type the posted message should be treated as in Ink. It is used to determine how the message should be processed and what channel-specific features are available for this message. |
 | `messageHeaders` | `JSONString` |  | An optional parameter where we can pass the generic message headers if it has one Email channel tries to get the value `conversation-relay-id` from this parameter |
 | `messageId` | `String!` |  | An arbitrary, unique ID for this message. This must be unique for each message that is supplied using the same organisation; collisions between messages provided by different organisations are tolerated. Stored as vendor_id. |
-| `newMessage` | `InkMessageInput!` |  |  |
+| `newMessage` | `InkMessageInput!` |  | The message to ingest. |
 | `occurredAt` | `DateTime` |  | When the message occurred in the system of origin. |
 | `vendor` | `String` |  | An optional vendor value to denote which system it originated from. If no vendor is passed, we will get the default generic vendor from the setting called INK_DEFAULT_GENERIC_MESSAGE_API_VENDOR. |
 
@@ -1194,80 +1682,100 @@ Input type for creating a contract.
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The number of the Kraken account that the message was from. |
 | `messageId` | `String!` |  | An arbitrary, unique ID for this message. Used in combination with vendor to guarantee uniqueness of the message in Ink. Stored as vendor_id. |
-| `newMessage` | `InkMessageInput!` |  |  |
+| `newMessage` | `InkMessageInput!` |  | The message to ingest. |
 | `occurredAt` | `DateTime` |  | When the message occurred in the system of origin. |
 | `vendor` | `String` |  | An optional value that is used in conjunction with message_id to guarantee uniqueness of a message in Ink. It is usually name of the system the message originated from. If not supplied, Ink provides a default system value. |
+
+## `CreateInternalCompanyInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `legalAddress` | `RichAddressInput` |  | The legal address of the internal company. |
+| `name` | `String!` |  | The name of the internal company. |
+| `primaryRegistrationNumber` | `String` |  | The registration number deemed as primary for the internal company. |
+| `primaryTaxIdentifierNumber` | `String` |  | The tax identifier number deemed as primary for the internal company. |
+| `secondaryRegistrationNumber` | `String` |  | The registration number deemed as secondary for the internal company. |
+
+## `CreateJoinSupplierSecurityDepositsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountDeposit` | `SecurityDepositInput` |  | The account level security deposit input data. |
+| `processNumber` | `ID!` |  | The process number of the join supplier process. |
+| `supplyPointDeposits` | `[SupplyPointSecurityDepositInput!]` |  | List of per supply point security deposit input data. |
+
+## `CreateKnowledgeDatabaseArticleFromTextInput`
+
+Input fields for creating a Knowledge Database article from text.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `articleType` | `ArticleType!` |  | The content type of the article to create. |
+| `audience` | `ArticleAudience!` |  | Whether the article is for internal or external consumption. |
+| `brandCodes` | `[String!]` |  | The codes of the brands to associate with the article. |
+| `domainCodes` | `[String!]` |  | The codes of the domains to associate with the article. |
+| `tags` | `[String!]` |  | Any metadata tags to attach to the article. |
+| `text` | `String!` |  | The body text of the article. |
+| `title` | `String!` |  | The title of the article. |
 
 ## `CreateLeadInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountNumber` | `String` | `null` | Account number's external identifier. |
-| `address` | `RichAddressInput` |  | The address for the lead. |
-| `assignedToAffiliateNumber` | `String` | `null` | The number of the affiliate organisation assigned to the lead. |
-| `assignedToTeamName` | `String` | `null` | The team associated with the lead. |
-| `assignedToUsername` | `String` | `null` | The username of the user assigned to the lead. |
-| `consents` | `[ConsentTypeInput]` |  | Consents to be associated with the lead. |
+| `businessNumber` | `String` |  | The number of the business the lead belongs to, if known. |
 | `extraDetailsItems` | `[ExtraDetailsItem]` |  | The extra details for the lead. |
 | `leadContacts` | `[LeadContactDetailsInput]!` |  | A list of contact details for the lead. |
-| `leadType` | `LeadTypeChoices` | `null` | The type of the lead. |
-| `nationalId` | `String` | `null` | The national ID. |
-| `salesChannel` | `String` | `null` | The sales channel of the lead. |
+| `leadType` | `LeadTypeChoices` | `null` | The type of lead to create. It must be one of the available lead types and can't be changed after the lead is created. It's required when more than one lead type is available; when only one is, the lead gets that type. |
 
-## `CreateMfaDeviceInputType`
+## `CreateLegalEntityInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mfaMethod` | `MFAMethodChoices!` |  | MFA enrolment method. |
+| `industryClassificationCodes` | `[String!]` |  | The industry classification codes for the legal entity. |
+| `legalAddress` | `RichAddressInput!` |  | The legal address of the legal entity. |
+| `legalEntityType` | `LegalEntityTypeOptions!` |  | The type of legal entity. |
+| `name` | `String!` |  | The name of the legal entity. |
+| `primaryRegistrationNumber` | `String` |  | The registration number deemed as primary for the legal entity. |
+| `primaryTaxIdentifierNumber` | `String` |  | The tax identifier number deemed as primary for the legal entity. |
+| `secondaryRegistrationNumber` | `String` |  | The registration number deemed as secondary for the legal entity. |
+| `secondaryTaxIdentifierNumber` | `String` |  | The tax identifier number deemed as secondary for the legal entity. |
+| `tradingName` | `String` |  | The trading name of the legal entity. |
 
-## `CreateNewAgreementFromProductSwitchProcessInput`
+## `CreateOfferGroupForProductSwitchInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `productSwitchProcessId` | `ID!` |  | ID of the product switch process model already initiated. |
+| `accountNumber` | `String!` |  | The number of the account whose supply point is switching product. |
+| `marketName` | `String!` |  | The market of the supply point. Supply point identifiers can repeat across markets, so both are needed to find it. |
+| `supplyPointIdentifier` | `ID!` |  | The market identifier of the supply point to get offers for. |
 
 ## `CreateOfferGroupForQuotingInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `offerValidFrom` | `DateTime` |  | Validity start of the created offers. Defaults to the offer's creation moment. |
+| `offerValidTo` | `DateTime` |  | Validity end (expiry) of the created offers. Defaults to `offer_valid_from` plus the configured offer validity period. |
 | `productOfferings` | `[OfferingForQuotingInput]!` |  | List of Offerings. |
 
 ## `CreateOnSiteJobsRequestInputType`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `accountNumber` | `String` |  | The Kraken account to associate with the request. |
 | `assets` | `[OnSiteJobsAssetInput!]!` |  | Request related assets. |
 | `comment` | `String` |  | Comment for the request. |
-| `emergencyApprovalDetails` | `String` | `""` | Details to be reviewed by the approver when the request is an emergency requiring approval. |
+| `customFields` | `JSONString` |  | Custom fields for the external reason. |
+| `externalReason` | `String` |  | External reason for the request. |
+| `externalReference` | `String` |  | External reference for the request. |
 | `isEmergency` | `Boolean` | `false` | Is emergency. |
 | `overrideRequestCheckWarnings` | `Boolean` | `false` | Ignore any warnings raised by the request checks. |
+| `propertyId` | `BigInt` |  | The Kraken property to associate with the request. |
 | `reporter` | `ReporterInput` | `null` | Request reporter. |
 | `runRequestChecks` | `Boolean` | `true` | Run validation checks before creating the request. Cannot be false when using AccountUser authentication. |
 | `status` | `OnSiteJobsRequestStatus` | `PENDING` | Request status. This value may be overridden to APPROVAL_PENDING if the reason or emergency requires approval. |
 | `supplyPointIdentifierToMarketNameMapping` | `[SupplyPointIdentifierToMarketNameMappingInput!]` |  | Supply point external identifier to market name mappings to associate with the request. If this is provided, `supply_point_internal_ids` cannot be provided. |
 | `supplyPointInternalIds` | `[Int!]` |  | List of internal IDs of supply points to associate with the request. If this is provided, `supply_point_identifier_to_market_name_mapping` cannot be provided. |
-
-## `CreateOpportunityAndLeadInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `accountNumber` | `String!` |  | The account number. |
-| `address` | `RichAddressInput!` |  | The billing address for the lead. |
-| `assignedToAffiliateNumber` | `String` | `null` | The number of the affiliate organisation the opportunity is assigned to. |
-| `assignedToTeamName` | `String` | `null` | The name of the team the opportunity is assigned to. |
-| `assignedToUsername` | `String` | `null` | The username of the user to assign the opportunity to. |
-| `consents` | `[ConsentTypeInput]` |  | Consents to be associated with the opportunity. |
-| `extraDetailsItems` | `[_CreateOpportunityExtraDetailsItem]` |  | The extra details for the opportunity. |
-| `funnelCode` | `String!` |  | The code of the funnel. |
-| `leadContactDetails` | `LeadContactDetailsInput!` |  | The contact details for the lead. |
-| `leadType` | `String!` |  | The type of the lead. |
-| `nationalId` | `String` |  | The national ID. |
-| `notes` | `String!` |  | Notes about the opportunity. |
-| `opportunityAddress` | `RichAddressInput` |  | The address for the opportunity. |
-| `productOfferingId` | `String` |  | The ID of the product offering. |
-| `salesChannel` | `String!` |  | The sales channel of the opportunity. |
-| `supplyPoints` | `[LeadSupplyPoint]` |  | Supply points for the opportunity. |
-| `useSameAddressAsBilling` | `Boolean` | `false` | Whether to use the same address for billing. |
 
 ## `CreateOpportunityFileAttachmentInput`
 
@@ -1283,14 +1791,14 @@ Input type for creating a contract.
 |---|---|---|---|
 | `address` | `RichAddressInput` |  | The address for the opportunity. |
 | `assignedToAffiliateNumber` | `String` | `null` | The number of the affiliate organisation the opportunity is assigned to. |
-| `assignedToTeamName` | `String` | `null` | The name of the team the opportunity is assigned to. |
-| `assignedToUsername` | `String` | `null` | The username of the user to assign the opportunity to. |
+| `assignedToTeamIdentifier` | `String` |  | The identifier of the team to assign the opportunity to. |
+| `assignedToUserIdentifier` | `String` |  | The identifier of the user to assign the opportunity to. |
 | `extraDetailsItems` | `[_CreateOpportunityExtraDetailsItem]` |  | The extra details for the opportunity. |
-| `funnelCode` | `String!` |  | The code of the funnel. |
+| `funnelCode` | `String` |  | The code of the funnel. |
 | `leadNumber` | `String!` |  | The number of the lead. |
 | `notes` | `String!` |  | Notes about the opportunity. |
 | `productOfferingIdentifier` | `String` |  | The ID of the product offering. |
-| `salesChannel` | `String!` |  | The sales channel of the opportunity. |
+| `salesChannel` | `String` |  | The sales channel of the opportunity. |
 | `supplyPoints` | `[LeadSupplyPoint]` |  | Supply points for the opportunity. |
 | `useSameAddressAsBilling` | `Boolean` | `false` | Whether to use the same address for billing. |
 
@@ -1302,6 +1810,15 @@ Input type for creating a contract.
 | `number` | `String` |  | The number of the loyalty card. |
 | `scheme` | `String` |  | The scheme of the loyalty card. |
 
+## `CreateOrUpdateProductPricesInput`
+
+Prices to create for a product, one entry per rate group and validity period.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `prices` | `[ProductPriceInput!]!` |  | The prices to create. |
+| `product` | `String!` |  | The product code. |
+
 ## `CreateOrUpdateTimeSeriesEntriesInput`
 
 All information provided in order to create or update time series entries associated with an existing time series.
@@ -1311,6 +1828,26 @@ All information provided in order to create or update time series entries associ
 | `code` | `NonEmptyString!` |  | The time series code. |
 | `entries` | `[TimeSeriesEntryInput!]!` |  | The time series entries. |
 | `productCode` | `NonEmptyString` |  | The product code associated to the time series. |
+| `version` | `Int` |  | The version of the time series. Defaults to the latest active version. |
+
+## `CreateOrganisationFileUploadInput`
+
+Input fields to register an organisation file after it has been uploaded.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `category` | `String!` |  | The category of the file. Allowed values are configured for the client. |
+| `s3Key` | `String!` |  | S3 key returned when the upload URL was generated. |
+
+## `CreatePartnerUserInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `email` | `String!` |  | The partner user's email address. |
+| `familyName` | `String!` |  | The partner user's family name. |
+| `givenName` | `String!` |  | The partner user's given name. |
+| `partnerTeamNumber` | `String!` |  | The number of the partner team to assign the new user to. |
+| `roleCode` | `String!` |  | The code of the role to grant to the new partner user. |
 
 ## `CreatePaymentActionIntentInput`
 
@@ -1321,12 +1858,23 @@ All information provided in order to create or update time series entries associ
 | `targetIdentifier` | `String!` |  | The unique identifier for the target the payment should be associated with. |
 | `targetType` | `PaymentActionIntentTargetType!` |  | The type of target the payment should be associated with. |
 
+## `CreatePaymentMethodActionIntentInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | The account number. |
+| `idempotencyKey` | `String!` |  | The unique string used to identify this intent to ensure it is only processed once. |
+| `owners` | `[PaymentMethodOwnerInput]` |  | The owners of the financial account the payment method represents. |
+| `targetIdentifier` | `String!` |  | The unique identifier for the target the payment method should be associated with. |
+| `targetType` | `PaymentMethodActionIntentTargetType!` |  | The type of target the payment method should be associated with. |
+
 ## `CreatePortfolioInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `brandCode` | `String` | `"OCTOPUS_ENERGY_SPAIN"` | The brand to associate with this portfolio, if not provided the default brand will be used. |
+| `brandCode` | `String` |  | The brand to associate with this portfolio, if not provided the default brand will be used. |
 | `collectiveBilling` | `Boolean` | `false` | Whether collective bills should be issued for the portfolio's accounts. The default value is False. |
+| `collectivePayments` | `Boolean` | `false` | Whether collective payments will be used for the portfolio's bills. The default value is False. |
 | `operationsTeamId` | `ID` |  | The ID of the operations team to associate with this portfolio.If no team is provided, no team will be assigned to the portfolio. |
 
 ## `CreatePortfolioUserRoleInput`
@@ -1425,9 +1973,16 @@ Required information for creating a referral
 | `assigneeUsername` | `String` |  | The username of the user responsible for completing the reminder. |
 | `businessId` | `Int` |  | The business ID. |
 | `content` | `String!` |  | Reminder content. |
-| `dueAt` | `DateTime!` |  | When the reminder is due. |
+| `dueAt` | `DateTime` |  | When the reminder is due. |
+| `params` | `JSONString` |  | Additional parameters for the reminder type. |
 | `reminderTypeName` | `String!` |  | The reminder type name. |
 | `reopenInkConversation` | `Boolean` |  | Reopen ink conversation. |
+
+## `CreateRetentionOfferGroupInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `agreementRolloverNumber` | `String!` |  | Number of the agreement rollover to create a retention offer group for. |
 
 ## `CreateScheduledTransactionsInput`
 
@@ -1449,36 +2004,39 @@ Required information for creating a referral
 
 ## `CreateShellAccountInput`
 
+Input fields for creating a shell account.
+
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `billingAddressLine1` | `String` |  |  |
-| `billingAddressLine2` | `String` |  |  |
-| `billingAddressLine3` | `String` |  |  |
-| `billingAddressLine4` | `String` |  |  |
-| `billingAddressLine5` | `String` |  |  |
-| `billingName` | `String` |  |  |
+| `billingAddressLine1` | `String` |  | First line of the billing address. |
+| `billingAddressLine2` | `String` |  | Second line of the billing address. |
+| `billingAddressLine3` | `String` |  | Third line of the billing address. |
+| `billingAddressLine4` | `String` |  | Fourth line of the billing address. |
+| `billingAddressLine5` | `String` |  | Fifth line of the billing address. |
+| `billingName` | `String` |  | The name to use for billing purposes. |
 | `billingPeriodDay` | `Int` |  | Day to fixed bill on if billing_period_length set. |
 | `billingPeriodLength` | `String` |  | For fixed billing accounts only, the length of their billing period. Can be MONTHLY or QUARTERLY. |
 | `billingPeriodMonth` | `Int` |  | Month to start billing from if billing_period_length set to QUARTERLY or the multiplier is > 1. |
 | `billingPeriodMultiplier` | `Int` |  | For fixed billing accounts only, the number the period length is to be multiplied by to get the total period length, i.e. for billing every second month, select 2 combined with a billing period length MONTHLY. Can't be > 1 for quarterly billing. |
-| `billingPostcode` | `String` |  |  |
+| `billingPostcode` | `String` |  | The billing address postcode. |
 | `billingRichAddress` | `String` |  | This must be a string-ified version of the JSON representation of RichAddressInput type. |
-| `brand` | `String` |  |  |
-| `businessType` | `String` |  |  |
-| `clientMutationId` | `String` |  |  |
-| `companyName` | `String` |  |  |
-| `companyNumber` | `String` |  |  |
-| `dateOfBirth` | `Date` |  |  |
-| `email` | `String!` |  |  |
-| `familyName` | `String!` |  |  |
-| `givenName` | `String!` |  |  |
-| `isBusinessAccount` | `Boolean` |  |  |
-| `landline` | `String` |  |  |
-| `mobile` | `String` |  |  |
-| `password` | `String` |  |  |
-| `passwordUpdateToken` | `String` |  |  |
-| `portfolioNumber` | `String` |  |  |
-| `urn` | `String` |  |  |
+| `brand` | `String` |  | The brand to associate the account with. |
+| `businessType` | `String` |  | The type of business for business accounts. |
+| `clientMutationId` | `String` |  | A unique identifier for the client performing the mutation. |
+| `companyName` | `String` |  | The name of the company for business accounts. |
+| `companyNumber` | `String` |  | The company registration number for business accounts. |
+| `dateOfBirth` | `Date` |  | The user's date of birth. |
+| `email` | `String!` |  | The user's email address. |
+| `familyName` | `String!` |  | The user's family (last) name. |
+| `givenName` | `String!` |  | The user's given (first) name. |
+| `isBusinessAccount` | `Boolean` |  | Whether this is a business account. |
+| `landline` | `String` |  | The user's landline phone number. |
+| `mobile` | `String` |  | The user's mobile phone number. |
+| `password` | `String` |  | The password for the new account user. |
+| `passwordUpdateToken` | `String` |  | Token required to set a password during account creation. |
+| `portfolioNumber` | `String` |  | The portfolio number to associate the account with. |
+| `taxNumber` | `String` |  | The tax number for the business account. |
+| `urn` | `String` |  | Unique reference number from a 3rd party enrolment. |
 
 ## `CreateSolarWalletRelationshipType`
 
@@ -1491,13 +2049,64 @@ Required information for creating a referral
 
 ## `CreateTimeSeriesPricesInput`
 
-Input data to create prices associated with the time series represented by the code.
-
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `code` | `NonEmptyString!` |  | The time series code. |
 | `entries` | `[TimeSeriesEntryInput!]!` |  | The time series entries. |
 | `productCode` | `NonEmptyString` |  | The product code associated to the time series. |
+| `version` | `Int` |  | The version of the time series. Defaults to the latest active version. |
+
+## `CreditCheckMetadataInput`
+
+Metadata about the credit check: agency, type, timing, and identifiers.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `checkId` | `UUID!` |  | Unique identifier for this credit check, used for idempotency. |
+| `checkType` | `CreditCheckType!` |  | Whether this was a soft or hard check. |
+| `checkedAt` | `DateTime!` |  | Timestamp at which the credit check was performed (timezone-aware). |
+| `creditRequestReason` | `CreditCheckRequestReason` |  | Why this check was requested, if known. |
+| `externalReference` | `String` |  | Optional reference linking this check to the Kraken process that requested it, such as a join supplier process number. |
+| `vendor` | `CreditCheckAgency!` |  | The agency that returned this outcome. |
+
+## `CreditCheckOutcomeDataInput`
+
+Decision and risk classification returned by the agency.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `checkResults` | `[CreditCheckResultInput!]` |  | Optional per-sub-check results returned by the agency. |
+| `decision` | `CreditCheckDecisionState!` |  | The agency's decision for this check. |
+| `reason` | `String` |  | Optional reason or explanation accompanying the decision. |
+| `riskBracket` | `CreditCheckRiskBracket!` |  | The risk band this outcome falls into. |
+
+## `CreditCheckRawPayloadInput`
+
+Optional raw request and response payloads for audit purposes.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `rawRequest` | `String` |  | Raw request payload sent to the credit reference agency. |
+| `rawResponse` | `String` |  | Raw response payload received from the credit reference agency. |
+
+## `CreditCheckResultInput`
+
+Result of an individual sub-check returned by the agency.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `key` | `String!` |  | Identifier for the sub-check (e.g. risk_list, delinquent_debt). |
+| `value` | `JSONString!` |  | The sub-check result payload as a valid JSON string. |
+
+## `CreditScoresInput`
+
+Optional numeric scores returned by the agency.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `creditScore` | `Decimal` |  | Numeric credit score returned by the agency. |
+| `probabilityOfDefault` | `Decimal` |  | Probability of default as a rate between 0 and 1. |
+| `riskScore` | `Decimal` |  | Numeric risk score returned by the agency. |
 
 ## `CupsValidationToContractInput`
 
@@ -1514,6 +2123,7 @@ Details about the customer.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `contactEmail` | `String` |  | A contact email address for the account user. Unlike the `email` field, it does not have to be unique: the same address can belong to several account users. |
 | `dateOfBirth` | `Date` |  | The customer's date of birth. |
 | `email` | `String` |  | Account email. |
 | `familyName` | `String!` |  | Family name. |
@@ -1574,7 +2184,15 @@ The input type for deducting Loyalty Points.
 | `idempotencyKey` | `UUID` |  | A unique idempotency key for the deduction operation. |
 | `note` | `String` |  | A note about the deduction. |
 | `points` | `Int!` |  | The number of Loyalty Points to deduct. |
-| `reasonCode` | `LoyaltyPointDeductionEntryReasonCode` | `null` | The reason code associated with the deduction. |
+| `reasonCode` | `LoyaltyPointDeductionEntryReasonCode` |  | The reason code associated with the deduction. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
+
+## `DeferredInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `attempt` | `Int` |  | The number of delivery attempts made so far. |
+| `reason` | `String` |  | The reason for the deferral. |
 
 ## `DelayerDaysInput`
 
@@ -1599,11 +2217,13 @@ Input type for the PaysByDirectDebitTerm.
 |---|---|---|---|
 | `accountNumber` | `String!` |  | Account number. |
 
-## `DeleteMfaDeviceInputType`
+## `DeleteKnowledgeDatabaseArticleInput`
+
+Required information for deleting a Knowledge Database article.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mfaMethod` | `MFAMethodChoices!` |  | MFA method. |
+| `articleId` | `Int!` |  | The ID of the article to delete. |
 
 ## `DeletePropertyDescendantsInput`
 
@@ -1618,14 +2238,29 @@ Input for deleting all descendants of a property in a hierarchy.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `externalProvider` | `NotifiableApplicationExternalProvider` |  | The provider that delivers push notifications for the application: `PINPOINT` for AWS Pinpoint / `FCM` for Firebase Cloud Messaging. Disambiguates apps that share a bundle ID and service but use different providers. Defaults to `PINPOINT` when omitted. |
 | `token` | `String!` |  | Device push notification token. |
+
+## `DeliveryFailedInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `isPermanent` | `Boolean` |  | Whether the failure is permanent. For example True for hard bounces or permanent SMS failures, False for soft bounces or temporary failures, null if unknown. |
+| `reason` | `String` |  | The reason for the delivery failure. |
+| `vendorErrorCode` | `String` |  | The vendor-specific error code (for example, SMTP '550' or Twilio '30006'). |
 
 ## `DepositAgreementInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `accountNumber` | `String!` |  |  |
-| `depositKey` | `String!` |  |  |
+| `accountNumber` | `String!` |  | The account number for the deposit agreement. |
+| `depositKey` | `String!` |  | The key identifying the deposit agreement. |
+
+## `DetachAgreementsFromContractsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `agreementIds` | `[Int!]!` |  | IDs of the agreements to detach from all linked contracts. |
 
 ## `DetachSupplyPointFromEstimationGroupInput`
 
@@ -1669,6 +2304,22 @@ Input for deleting all descendants of a property in a hierarchy.
 | `ipAddress` | `String!` |  | The IP address of the customer requesting the double opt-in. |
 | `mobileNumber` | `String` |  | The mobile number of the customer requesting the double opt-in. |
 
+## `DraftLegalEntityDetailsInput`
+
+The details of a legal entity, to create a new draft one or to update an existing draft one.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `industryClassificationCodes` | `[String]` |  | The industry classification (SIC) codes of the legal entity. |
+| `legalAddress` | `RichAddressInput` |  | The legal address of the legal entity. |
+| `legalEntityType` | `String` |  | The type of the legal entity, e.g. 'LTD' or 'SOLE_TRADER'. If omitted, an existing legal entity keeps its current type. |
+| `name` | `String!` |  | The registered name of the legal entity. |
+| `primaryTaxIdentifierNumber` | `String` |  | The primary tax identifier number of the legal entity. |
+| `registrationNumber` | `String` |  | The primary registration number of the legal entity. |
+| `secondaryRegistrationNumber` | `String` |  | The secondary registration number of the legal entity. |
+| `secondaryTaxIdentifierNumber` | `String` |  | The secondary tax identifier number of the legal entity. |
+| `tradingName` | `String!` |  | The name the legal entity trades under. |
+
 ## `EVChargerLeadZohoType`
 
 | Field | Type | Default | Description |
@@ -1684,22 +2335,6 @@ Input for deleting all descendants of a property in a hierarchy.
 | `powerBalance` | `Boolean` |  | Power balance of the lead. |
 | `triphasic` | `Boolean` |  | Triphasic of the lead. |
 
-## `ElectricityAgreementTransferEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `changeOfTenancyType` | `ChangeOfTenancyType!` |  | Change of tenancy type (subrogation or transfer). |
-| `externalIdentifier` | `String!` |  | The market supply point identification number. |
-| `requestedSupplyStartDate` | `Date` |  | The requested supply start date for the supply point. |
-| `requestedSupplyStartDateType` | `RequestedDateType` | `null` | The requested supply start date type for the supply point. |
-
-## `ElectricityEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `agreementTransferData` | `ElectricityAgreementTransferEnrollmentMarketInput` |  | Data required for agreement transfer enrollment (move in with change of tenancy by subrogation or transfer, without new product selection). |
-| `productCatalogData` | `ElectricityProductCatalogEnrollmentMarketInput` |  | Data required for enrollment with product catalogue. |
-
 ## `ElectricityFiltersInput`
 
 Filter measurements by electricity parameters.
@@ -1712,56 +2347,6 @@ Filter measurements by electricity parameters.
 | `readingFrequencyType` | `ReadingFrequencyType` | `RAW_INTERVAL` | The frequency of the reading. |
 | `readingQuality` | `ReadingQualityType` | `COMBINED` |  |
 | `registerId` | `String` |  | The identifier of the register associated to this reading. |
-
-## `ElectricityProductCatalogEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `externalIdentifier` | `String!` |  | The market supply point identification number. |
-| `monthlyPaymentAmount` | `Int` |  | The monthly payment amount to set for a regular payment schedule. |
-| `moveInData` | `ElectricityProductCatalogMoveInEnrollmentMarketInput` |  | Data required for move-in enrollment with change of tenancy by transfer and a new product. |
-| `product` | `String!` |  | The code of the product to be enrolled. |
-| `productCharacteristics` | `GenericScalar` |  | A JSON object containing the product characteristics for the selected product. |
-| `ratesAgreedAt` | `DateTime` |  | The datetime when the rates of the product were agreed. This is usually the datetime corresponding to when the quote/offer was generated. |
-| `requestedSupplyStartDate` | `Date` |  | The requested supply start date for the supply point. |
-| `requestedSupplyStartDateType` | `RequestedDateType` | `null` | The requested supply start date type for the supply point. |
-| `retailerSwitchData` | `ElectricityProductCatalogRetailerSwitchEnrollmentMarketInput` |  | Data required for retailer switch enrollment without change of tenancy. |
-| `retailerSwitchWithChangeOfTenancyData` | `ElectricityProductCatalogRetailerSwitchWithChangeOfTenancyEnrollmentMarketInput` |  | Data required for retailer switch enrollment with change of tenancy. |
-| `supplyPointCharacteristicsList` | `[CharacteristicValueInput]` |  | List of supply point characteristics. |
-
-## `ElectricityProductCatalogMoveInEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `changeOfTenancyType` | `ChangeOfTenancyType!` |  | Change of tenancy type (must be transfer for product catalog enrollment). |
-
-## `ElectricityProductCatalogRetailerSwitchEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `dismissDebtRejections` | `Boolean!` |  | Whether to dismiss debt-related rejections during enrollment. |
-| `dismissSocialBonusRejections` | `Boolean!` |  | Whether to dismiss social bonus-related rejections during enrollment. |
-| `essentialIndicator` | `EssentialIndicator!` |  | Indicates if the supply is not essential, essential for electrodependency or essential without electrodependency. |
-| `essentialIndicatorLastMovementDate` | `Date` |  | The date the essential supply was changed at. |
-| `reeCode` | `String` |  | Identifies the DNO. |
-
-## `ElectricityProductCatalogRetailerSwitchWithChangeOfTenancyEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `atrContractType` | `ATRType!` |  | The ATR contract type. |
-| `atrTariff` | `ElectricityATRChoices!` |  | The ATR tariff type. |
-| `changeOfTenancyType` | `ChangeOfTenancyType!` |  | Change of tenancy type. |
-| `cnae` | `String!` |  | The CNAE code associated with the supply point. |
-| `dismissDebtRejections` | `Boolean!` |  | Whether to dismiss debt-related rejections during enrollment. |
-| `dismissSocialBonusRejections` | `Boolean!` |  | Whether to dismiss social bonus-related rejections during enrollment. |
-| `essentialIndicator` | `EssentialIndicator!` |  | Indicates if the supply is not essential, essential for electrodependency or essential without electrodependency. |
-| `essentialIndicatorLastMovementDate` | `Date` |  | The date the essential supply was changed at. |
-| `estimatedAnnualConsumption` | `Int` |  | The estimated annual consumption. |
-| `power` | `[Float]!` |  | List of power values (provide a maximum of 6). |
-| `reeCode` | `String` |  | Identifies the DNO. |
-| `selfConsumptionType` | `SelfConsumptionType!` |  | The self consumption type. |
-| `subsectionType` | `SubsectionType` | `null` | The subsection type. |
 
 ## `ElectricityTerminationInput`
 
@@ -1781,8 +2366,9 @@ Input required to initiate a LeaveSupplier journey for the electricity market.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `bodyHtml` | `String` |  | An HTML email body. At least one of bodyTxt or bodyHtml must be provided. |
-| `bodyTxt` | `String` |  | A plain text email body. At least one of bodyTxt or bodyHtml must be provided. |
+| `bodyHtml` | `String` |  | An HTML email body. At least one of bodyTxt, bodyHtml or bodyHtmlFileReference must be provided. Cannot be provided together with bodyHtmlFileReference. |
+| `bodyHtmlFileReference` | `String` |  | A reference to a pre-uploaded HTML email body, as returned in the processed event once the file has been virus scanned and sanitised. At least one of bodyTxt, bodyHtml or bodyHtmlFileReference must be provided. Cannot be provided together with bodyHtml. |
+| `bodyTxt` | `String` |  | A plain text email body. At least one of bodyTxt, bodyHtml or bodyHtmlFileReference must be provided. |
 | `fromEmail` | `String!` |  | Either the sender's email address or the sender's name and email address (for example, 'sender@example.com' or 'Sender Name <sender@example.com>'). |
 | `replyToEmails` | `[String]` |  | List of reply-to email addresses (for example, 'reply@example.com'). |
 | `subjectTxt` | `String!` |  | The email subject line. |
@@ -1799,7 +2385,10 @@ Input required to initiate a LeaveSupplier journey for the electricity market.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `callId` | `ID!` |  | The ID of the call to enqueue. |
+| `callId` | `ID!` |  | Identifier for the call to enqueue, as an integer or a UUID. |
+| `enqueueAsCallback` | `Boolean` | `false` | Enqueue the call as a callback: the caller's place in the queue is held, the call ends, and we ring them back when an agent accepts. |
+| `enqueueContext` | `String` |  | Optional free-text context about the call to surface to the next support user who picks it up (for example, a summary of the caller's intent). |
+| `enqueuedByAiAgent` | `Boolean` | `false` | Whether the call is being enqueued by an AI agent. This field is used for internal monitoring only by the Kraken team and has no effect. |
 | `inferLanguageAttribute` | `Boolean` | `true` | Whether to infer the preferred language of the calling account. |
 | `inferOperationsGroupAttributes` | `Boolean` | `true` | Whether to infer the operations group attributes of the calling account. |
 | `priority` | `Int` | `0` | The priority with which the call should be routed. A higher number corresponds to a higher routing priority. |
@@ -1814,21 +2403,52 @@ The input type for enrolling an account in loyalty program.
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number to enroll. |
 | `accountUserId` | `ID` |  | The account user id to enroll. |
+| `membershipFields` | `[LoyaltyPointsMembershipFieldInput!]` |  | Values for the scheme's third-party membership fields, as returned by `loyaltyPointsMembershipFields`. Required for a scheme which has a partner, and not accepted for one which has none. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
 
 ## `EnrollmentInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The Kraken account number. |
-| `bankDetails` | `BankDetailsInput` | `null` | Bank details for setting up a payment instruction as part of the enrollment. |
-| `contractIdentifiers` | `[String]` |  | Contract identifiers for contracts that this journey's account is subject to. |
-| `instructionDetails` | `InstructionDetailsInput` | `null` | Details of an externally created payment instruction to be recorded in Kraken. |
+| `bankDetails` | `BankDetailsInput` |  | Bank details for setting up a payment instruction as part of the enrollment. |
+| `contractReferences` | `ContractReferencesInput` |  | Typed contract identifiers for contracts that this journey's account is subject to. |
+| `idempotencyKey` | `String` |  | Optional idempotency key to prevent duplicate journey creation on retry. |
+| `instructionDetails` | `InstructionDetailsInput` |  | Details of an externally created payment instruction to be recorded in Kraken. |
 | `leaveSupplierNumber` | `String` |  | If this is a house move, the number of the leave supplier process associated with the move out. |
 | `note` | `String` |  | Enrollment note. |
-| `paymentSchedule` | `PaymentScheduleDetailsInput` | `null` | Details of the payment schedule(s) to be created as part of enrollment. |
-| `paymentSlipDetails` | `PaymentSlipDetailsInput` | `null` | Payment slip details for setting up a payment instruction in the vendor's system as part of the enrollment. |
-| `salesInfo` | `SalesInformationInput` | `null` | Sales info for this enrollment. |
-| `securityDeposit` | `SecurityDepositInput` | `null` | Details of the security deposit to be created as part of enrollment. |
+| `orderSubmittedAt` | `DateTime` |  | Optional datetime when the order was submitted. If not provided, the current time will be used. |
+| `paymentSchedule` | `PaymentScheduleDetailsInput` |  | Details of the payment schedule(s) to be created as part of enrollment. |
+| `paymentSlipDetails` | `PaymentSlipDetailsInput` |  | Payment slip details for setting up a payment instruction in the vendor's system as part of the enrollment. |
+| `salesInfo` | `SalesInformationInput` |  | Sales info for this enrollment. |
+| `securityDeposit` | `SecurityDepositInput` |  | Details of the security deposit to be created as part of enrollment. |
+| `storedPaymentMethodDetailsReference` | `String` |  | UUID reference returned by the storeDirectDebitPaymentMethodDetails mutation. Used when bank details were pre-stored with the vendor before an account existed, e.g. during third-party SFTP enrolment. |
+
+## `EntityReferenceInput`
+
+Reference identifying a Kraken entity by its type and public identifier.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `entityId` | `String!` |  | The entity's public identifier: the number of an account user, the displayable number of a business, the number of a lead, or an identity document number such as a tax code. |
+| `entityType` | `CreditCheckEntityType!` |  | The kind of entity referenced. |
+
+## `EscalateInkConversationInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | Account number that requested to escalate the conversation. |
+| `conversationRelayId` | `ID!` |  | The relay id of the conversation to escalate to the team leader. |
+| `note` | `String` |  | An optional note explaining why the customer is escalating the conversation. At most 2000 characters. |
+
+## `ExtendAgreementPeriodInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | A code that uniquely identifies the account. |
+| `agreementId` | `ID!` |  | A code that uniquely identifies the agreement. |
+| `reason` | `String` |  | The reason for the change. |
+| `validTo` | `Date!` |  | The end date of the agreement (exclusive). The agreement will end on midnight of this date, such that the previous day is the last day covered by this agreement. |
 
 ## `ExternalAccountEventContent`
 
@@ -1840,12 +2460,30 @@ A piece of content associated with an external account event.
 | `description` | `String!` |  | A human-readable description of the content. |
 | `value` | `String!` |  | The value of the content. |
 
+## `ExternalReferralParamsInput`
+
+Client-specific parameters of an external referral.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `noData` | `Boolean` |  | Ignored. External referrals have no parameters in this Kraken. |
+
+## `ExtraDetailInput`
+
+Input for updating an extra detail field in a quote configuration. At least one of field_value or field_type must be provided.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `fieldCode` | `String!` |  | The code of the extra detail field to update. |
+| `fieldType` | `ExtraDetailFieldType!` |  | The type of the extra detail field. |
+| `fieldValue` | `String!` |  | The value to set for the extra detail field. |
+
 ## `ExtraDetailsItem`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `key` | `String` | `null` | The key of the extra detail item to be added or modified. |
-| `value` | `GenericScalar` | `null` | The value of the extra detail item to be added or modified. |
+| `key` | `String!` |  | The key of the extra detail item to be added or modified. |
+| `value` | `GenericScalar!` |  | The value of the extra detail item to be added or modified. |
 
 ## `FailedPaymentDetailsInput`
 
@@ -1853,13 +2491,31 @@ A piece of content associated with an external account event.
 |---|---|---|---|
 | `actionIntent` | `PaymentActionIntentOneOfInput!` |  | The payment action intent details that identify the target for this payment. |
 | `amount` | `Int!` |  | The payment amount in the minor unit of currency. |
-| `customerReference` | `String!` |  | The description of the payment, as shown to the customer. |
-| `failedAt` | `DateTime!` |  | The datetime when the payment failed. |
+| `customerReference` | `String` |  | The description of the payment, as shown to the customer. |
+| `failedAt` | `DateTime!` |  | The timezone aware datetime when the payment failed. |
 | `failureDescription` | `String` |  | The customer-facing description of the failure. |
 | `failureReason` | `FailureReason!` |  | The reason for the failure. |
 | `paymentDate` | `Date!` |  | The date when the payment was made. |
 | `paymentMethod` | `PaymentMethodInput!` |  | The details of the payment method used for this payment. |
 | `reference` | `String!` |  | The reference used to uniquely identify this payment. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payment entered the reported state. |
+| `vendorFailureCode` | `String` |  | The code the payment provider specified. |
+
+## `FailedPayoutDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `actionIntent` | `PayoutActionIntentInput!` |  | The payout action intent details that identify the target for this payout. |
+| `amount` | `Int!` |  | The payout amount in the minor unit of currency. |
+| `customerReference` | `String!` |  | The description of the payout, as shown to the customer. |
+| `failedAt` | `DateTime!` |  | The timezone aware datetime when the payout failed. |
+| `failureDescription` | `String` |  | The customer-facing description of the failure. |
+| `failureReason` | `PayoutFailureReason!` |  | The reason for the failure. |
+| `paymentDate` | `Date!` |  | The date when the payout was made. |
+| `paymentMethod` | `PaymentMethodInput!` |  | The details of the payment method used for this payout. |
+| `paymentUuid` | `String` |  | If this payout is a refund, the Kraken-assigned UUID of the payment being refunded. |
+| `reference` | `String!` |  | The reference used to uniquely identify this payout. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payout entered the reported state. |
 | `vendorFailureCode` | `String` |  | The code the payment provider specified. |
 
 ## `FetchGeneratePaymentFingerprintInput`
@@ -1872,8 +2528,41 @@ A piece of content associated with an external account event.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `attachmentId` | `ID` | `null` | File attachment ID. |
+| `attachmentId` | `Int` | `null` | File attachment ID. |
 | `opportunityNumber` | `String` | `null` | Opportunity number. |
+
+## `FinancialAccountDetailsOneOfInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `achDirectDebit` | `ACHDirectDebitDetailsInput` |  | The ACH direct debit details of this payment method. |
+| `acssDebit` | `ACSSDebitDetailsInput` |  | The Canadian pre-authorized debit details of this payment method. |
+| `ausBecsDirectDebit` | `AusBECSDirectDebitDetailsInput` |  | The Australian BECS direct debit details of this payment method. |
+| `bacsDirectDebit` | `BACSDirectDebitDetailsInput` |  | The BACS direct debit details of this payment method. |
+| `betalingsservice` | `BetalingsserviceDetailsInput` |  | The Betalingsservice details of this payment method. |
+| `bpay` | `BPAYDetailsInput` |  | The BPAY details of this payment method. |
+| `card` | `CardDetailsInput` |  | The card details of this payment method. |
+| `jpnDirectDebit` | `JPNDirectDebitDetailsInput` |  | The Japanese direct debit details of this payment method. |
+| `nzlBecsDirectDebit` | `NzlBECSDirectDebitDetailsInput` |  | The New Zealand BECS direct debit details of this payment method. |
+| `sepaDirectDebit` | `SEPADirectDebitDetailsInput` |  | The SEPA direct debit details of this payment method. |
+
+## `FinancialParametersInput`
+
+Optional financial parameters derived from the outcome.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `advanceAmount` | `Int!` |  | Advance payment amount in minor currency units (e.g. pence). |
+| `depositAmount` | `Int!` |  | Security deposit amount in minor currency units (e.g. pence). |
+
+## `FlowEventDataInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `description` | `String` |  | A descriptive text about the flow event. |
+| `flowId` | `String!` |  | The ID of the flow. |
+| `name` | `String!` |  | The name of the flow event. It will be the label to show. |
+| `status` | `String!` |  | The status of the flow. |
 
 ## `ForceReauthenticationInput`
 
@@ -1883,6 +2572,20 @@ The input type for repudiating previously issued Kraken Tokens and refresh token
 |---|---|---|---|
 | `includeThirdParties` | `Boolean!` |  | Also force third-party applications you have authorized to use your account to reauthenticate. |
 
+## `ForecastConsumptionEntryInput`
+
+Input for partially updating a forecast consumption entry. Only provided fields will be updated; omitted fields remain unchanged. To clear consumption_split, pass an empty list.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `consumptionSplit` | `[ConsumptionSplitInput]` |  | TOU split breakdown. Pass an empty list to clear, omit to keep existing. |
+| `identifier` | `String!` |  | The unique identifier of the forecast consumption entry to update. |
+| `touName` | `String` |  | Unique identifier of the time-of-use scheme for this entry. |
+| `unit` | `String` |  | Unit of the consumption value. |
+| `validFrom` | `DateTime` |  | Start of the period this entry covers. |
+| `validTo` | `DateTime` |  | End of the period this entry covers. |
+| `value` | `Decimal` |  | Forecast consumption value. |
+
 ## `FormSubmissionInput`
 
 | Field | Type | Default | Description |
@@ -1890,23 +2593,6 @@ The input type for repudiating previously issued Kraken Tokens and refresh token
 | `accountNumber` | `String!` |  |  |
 | `content` | `JSONString!` |  | Form content. |
 | `formType` | `FormType` | `null` | Form type. |
-
-## `GasAgreementTransferEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `changeOfTenancyType` | `ChangeOfTenancyType!` |  | Change of tenancy type (subrogation or transfer) for the supply point. |
-| `externalIdentifier` | `String!` |  | The market supply point identification number. |
-| `isNewRegularAddress` | `NoYes!` |  | New use of the supply point address. |
-| `requestedSupplyStartDate` | `Date` |  | The requested supply start date for the supply point. |
-| `requestedSupplyStartDateType` | `RequestedDateType!` |  | The requested supply start date type for the supply point. |
-
-## `GasEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `agreementTransferData` | `GasAgreementTransferEnrollmentMarketInput` |  | Data required for agreement transfer enrollment. |
-| `productCatalogData` | `GasProductCatalogEnrollmentMarketInput` |  | Data required for enrollment with product catalogue. |
 
 ## `GasFiltersInput`
 
@@ -1919,50 +2605,23 @@ Filter measurements by gas parameters.
 | `readingFrequencyType` | `ReadingFrequencyType` | `RAW_INTERVAL` | The frequency of the reading. |
 | `registerId` | `String` |  | The identifier of the register associated to this reading. |
 
-## `GasProductCatalogEnrollmentMarketInput`
+## `GasSelfReadingDocumentRecordInput`
+
+A document supporting the self-reading, e.g. a photo of the meter.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `externalIdentifier` | `String!` |  | The market supply point identification number. |
-| `monthlyPaymentAmount` | `Int` |  | The monthly payment amount to set for a regular payment schedule. |
-| `product` | `String!` |  | The code of the product to be enrolled. |
-| `productCharacteristics` | `GenericScalar` |  | A JSON object containing the product characteristics for the selected product. |
-| `ratesAgreedAt` | `DateTime` |  | The datetime when the rates of the product were agreed. This is usually the datetime corresponding to when the quote/offer was generated. |
-| `requestedSupplyStartDate` | `Date` |  | The requested supply start date for the supply point. |
-| `requestedSupplyStartDateType` | `RequestedDateType` | `null` | The requested supply start date type for the supply point. |
-| `retailerSwitchData` | `GasProductCatalogueRetailerSwitchEnrollmentMarketInput` |  | Data required for retailer switch enrollment without change of tenancy. |
-| `retailerSwitchWithChangeOfTenancyData` | `GasProductCatalogueRetailerSwitchWithChangeOfTenancyEnrollmentMarketInput` |  | Data required for retailer switch enrollment with change of tenancy. |
-| `supplyPointCharacteristicsList` | `[CharacteristicValueInput]` |  | List of supply point characteristics. |
-
-## `GasProductCatalogueRetailerSwitchEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `dismissDebtRejections` | `Boolean!` |  | Whether to dismiss debt-related rejections during enrollment. |
-| `estimatedAnnualFlow` | `String!` |  | The estimated annual flow. |
-
-## `GasProductCatalogueRetailerSwitchWithChangeOfTenancyEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `changeOfTenancyType` | `ChangeOfTenancyType!` |  | Change of tenancy type (subrogation or transfer) for the supply point. |
-| `city` | `String!` |  | The city of the supply property. |
-| `dismissDebtRejections` | `Boolean!` |  | Whether to dismiss debt-related rejections during enrollment. |
-| `door` | `String` |  | The door of the supply property. |
-| `estimatedAnnualFlow` | `String!` |  | The estimated annual flow. |
-| `floor` | `String` |  | The floor of the supply property. |
-| `isPrincipalHouse` | `Boolean!` |  | Whether the supply property is the principal house of the customer. |
-| `postalCode` | `String!` |  | The postal code of the supply property. |
-| `province` | `Provinces!` |  | The province of the supply property. |
-| `streetName` | `String!` |  | The street name of the supply property. |
-| `streetNumber` | `String!` |  | The street number of the supply property. |
-| `streetType` | `String!` |  | The street type of the supply property. |
+| `date` | `Date!` |  | The date of the document. |
+| `documentType` | `GasSelfReadingAttachedDocumentType!` |  | The kind of document being supplied. |
+| `extraInfo` | `String` |  | Free text describing the document, at most 255 characters. |
+| `url` | `String!` |  | Where the distributor can retrieve the document, at most 255 characters. |
 
 ## `GasSelfReadingSubmissionInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `cups` | `String!` |  | The CUPS identifier for the supply point. |
+| `documentRecords` | `[GasSelfReadingDocumentRecordInput]` |  | Documents supporting the reading, sent to the distributor, at most 10. |
 | `extraInfo` | `String` |  | Optional additional information about the reading. |
 | `readingDate` | `Date!` |  | Date when the reading was taken. |
 | `readingValue` | `Decimal!` |  | The meter reading value. |
@@ -1979,12 +2638,19 @@ Input required to initiate a LeaveSupplier journey for the gas market.
 | `desiredEffectiveDate` | `Date` |  | The requested last day of supply. |
 | `desiredEffectiveDateType` | `RequestedDateType!` |  | The requested supply end date type for the leave supplier. |
 | `desiredEffectiveTime` | `Time` | `null` | The requested suppy end time for the leave supplier. |
+| `sourceType` | `Complainant` |  | The type of requester of the A144 suspension. Required for the SUSPENSION cut reason. |
 | `supplyPointIdentifier` | `String!` |  | The market supply point identification number. |
 | `typeOfPerson` | `PersonType` | `null` | The declared reason for the request. |
 
 ## `GenerateAffiliatesAudioRecordingPreSignedUrlInput`
 
 Input fields to generate a pre-signed upload URL for an affiliates audio recording.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `filename` | `String!` |  | The name of the file to be uploaded. |
+
+## `GenerateExternalMessagingUploadUrlInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -2015,6 +2681,15 @@ Input fields to generate a pre-signed upload URL for a leads file attachment.
 | `category` | `OpportunityAttachmentCategory!` |  | The category of the file. The list of allowed values is specified by the client. |
 | `filename` | `String!` |  | The name of the file to be uploaded. |
 | `opportunityNumber` | `String!` |  | The unique opportunity number to which the file is related. |
+
+## `GenerateOrganisationFileUploadPreSignedUrlInput`
+
+Input fields to generate a pre-signed upload URL for an organisation file.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `category` | `String!` |  | The category of the file. Allowed values are configured for the client. |
+| `filename` | `String!` |  | The name of the file to be uploaded. |
 
 ## `GetEmbeddedSecretForNewPaymentInstructionInput`
 
@@ -2048,6 +2723,12 @@ The input needed for getting the external URL for setting up a payment instructi
 | `returnUrlFailure` | `String` |  | The URL to redirect the user to after the action resulted in a failure. |
 | `returnUrlSuccess` | `String` |  | The URL to redirect the user to after the action was completed successfuly. |
 
+## `GetOrCreateRetentionRolloverAgreementInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `agreementRolloverNumber` | `String!` |  | Number of the retention agreement rollover to get or create the agreement for. |
+
 ## `GrantUserAccessToBusinessInput`
 
 | Field | Type | Default | Description |
@@ -2062,8 +2743,85 @@ Input type for the GuaranteeOfOriginConfigurationTerm.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `guaranteeOfOriginPercentage` | `GuaranteeOfOriginPercentage` | `null` | The percentage of the guarantee of origin. |
+| `guaranteeOfOriginPercentageValue` | `Int` |  | The whole percentage, from 0 to 100, of the guarantee of origin. Takes precedence over 'guaranteeOfOriginPercentage'. |
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
+
+## `HistoricalCallInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `direction` | `CallDirection!` |  | The direction of the call. |
+| `duration` | `Int` |  | The duration of the call in seconds. |
+| `fromPhoneNumber` | `String!` |  | The phone number the call was made from. |
+| `groupNames` | `[String!]` |  | Names of call groups to associate with the call. |
+| `id` | `UUID!` |  | UUID identifying the call, also used as an idempotency key. |
+| `occurredAt` | `DateTime!` |  | The datetime the call occurred. |
+| `tagNames` | `[String!]` |  | Names of call tags to associate with the call. |
+| `terminationReason` | `CallTerminationReason` |  | The reason the call was terminated. Defaults to COMPLETED. |
+| `toPhoneNumber` | `String!` |  | The phone number the call was made to. |
+| `vendor` | `String!` |  | The telephony vendor or system the call originated from. |
+
+## `HistoricalCallParticipantInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `callId` | `UUID!` |  | UUID identifying the call this participant belongs to. |
+| `createdAt` | `DateTime!` |  | The datetime the participant was created. |
+| `joinedAt` | `DateTime` |  | The datetime the participant joined the call. If omitted the participant is recorded as having not answered. |
+| `leftAt` | `DateTime!` |  | The datetime the participant left the call. |
+| `participantType` | `HistoricalCallParticipantTypeEnum!` |  | The type of participant. |
+| `phoneNumber` | `String` |  | The phone number of the participant. Required for PHONE_NUMBER participants. |
+| `vendorCallLegId` | `String!` |  | The call system's identifier for this call leg. Duplicate entries for the same vendor and call leg ID will be skipped. |
+| `vendorUserId` | `String` |  | The call system's identifier for the agent. Required for SUPPORT_USER participants. |
+
+## `HistoricalCallRecordingInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `callId` | `UUID!` |  | UUID identifying the call this recording belongs to. |
+| `duration` | `Int!` |  | The duration of the recording, in seconds. |
+| `sourceS3Url` | `String!` |  | The S3 URL of the recording in the client's own S3 bucket. |
+| `startedAt` | `DateTime!` |  | The datetime the recording started. |
+| `vendorRecordingId` | `String` |  | The call system's identifier for this recording. Recommended, to prevent duplicate recordings being added for a given call if the same data is reimported. |
+
+## `HistoricalCallTranscriptionFileInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `isRedacted` | `Boolean!` |  | Whether this file is the redacted version of the transcript. |
+| `sourceS3Url` | `String!` |  | The S3 URL of the transcript file in the client's own S3 bucket. |
+
+## `HistoricalCallTranscriptionInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `files` | `[HistoricalCallTranscriptionFileInput!]!` |  | The transcript files. At least one is required, with at most one redacted and one unredacted file. |
+| `recordingId` | `UUID!` |  | UUID identifying the recording this transcription belongs to. |
+| `transcribedAt` | `DateTime!` |  | The datetime the transcription was produced. |
+| `vendor` | `String!` |  | A label for the system that produced the transcription. Stored as given. |
+
+## `ISO20022AmountInput`
+
+A monetary amount expressed as an ISO 20022 structured value.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `amount` | `Decimal!` |  | The amount as a decimal string in the major unit of the currency (e.g. '3.14'). It must convert to a whole number of minor units. |
+| `currency` | `String` |  | The ISO 4217 currency code of the amount (e.g. GBP). If omitted, the currency of this Kraken instance is used. If provided, it must match the currency of this Kraken instance. |
+
+## `ImportTrancheRateInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `calculatedAt` | `DateTime!` |  | Date at which the rate was calculated. |
+| `costOfEnergyReport` | `String` |  | S3 path to the document that breaks the tranche rate down into individual components (e.g. Cost of Energy report). |
+| `marketName` | `TrancheMarketName!` |  | Market name for the tranche target. |
+| `periodFrom` | `DateTime!` |  | Start of the period for which the rate was calculated. |
+| `periodTo` | `DateTime!` |  | End of the period for which the rate was calculated. |
+| `pricePerUnit` | `String!` |  | Price per unit (e.g. 5 pence per KWh). |
+| `targetIdentifier` | `ID` |  | ID linked to the contract or contract group. |
+| `targetType` | `TargetType` |  | Type of the target for the rate (e.g: BUSINESS_CONTRACT, CONTRACT_GROUP). |
+| `unit` | `TrancheRateUnit!` |  | Unit by which the rate is paid by (e.g: pence/KWh or pence/MWh). The API will work out the minor unit of the local currency (.e.g: pence, cents, ...). |
 
 ## `IndexationOptionsInput`
 
@@ -2071,6 +2829,15 @@ Input type for the GuaranteeOfOriginConfigurationTerm.
 |---|---|---|---|
 | `escalationStartAt` | `DateTime` |  | The escalation start date for the product rate override configuration. |
 | `indexCode` | `String` |  | The index code for the product rate override configuration. |
+
+## `InitiateAgreementRescissionInput`
+
+Required information for initiating an agreement rescission.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `agreementId` | `ID!` |  | The ID of the agreement to rescind. |
+| `reason` | `String` |  | The reason for rescinding the agreement. |
 
 ## `InitiateHostedStandalonePaymentInput`
 
@@ -2095,7 +2862,8 @@ Input fields for initiating a hosted standalone payment. The amount should alway
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountNumber` | `String!` |  | Identification of the account that requesting the product switch. |
-| `quotedProductId` | `ID!` |  | ID of the selected quoted product, obtain from quoting that supply point. |
+| `offerIdentifier` | `ID` |  | Identifier of the Commercial Offer to accept. Provide either this or quotedProductId, not both. |
+| `quotedProductId` | `ID` |  | ID of the selected quoted product, obtained from quoting that supply point. Provide either this or offerIdentifier, not both. |
 | `suppressCommunications` | `Boolean` | `true` | Suppress Product Switch communications. |
 | `switchDate` | `Date!` |  | The date at which the product switch becomes effective. |
 | `userId` | `ID` |  | The user for whom to perform the update. This is only needed when using an Organisation role. |
@@ -2112,10 +2880,38 @@ Input fields for initiating a standalone payment. The amount should always be pr
 | `description` | `String!` |  | A description of the purpose of the payment. |
 | `isTelephoneInitiated` | `Boolean` |  | Whether the authorisation to initiate the payment was given over the phone. |
 | `ledgerNumber` | `String` |  | The number of the specific ledger against which this payment should be applied. |
+| `returnUrl` | `String` |  | The URL to return to after a redirect during the embedded flow. |
+
+## `InitiatedPaymentDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `actionIntent` | `PaymentUUIDOnlyActionIntentInput!` |  | The payment action intent containing Kraken-assigned UUID that identifies this payment. |
+| `amount` | `Int!` |  | The payment amount in the minor unit of currency. |
+| `customerReference` | `String` |  | The description of the payment, as shown to the customer. |
+| `initiatedAt` | `DateTime!` |  | The timezone aware datetime when the payment was initiated with the vendor. |
+| `paymentDate` | `Date!` |  | The date when the payment was made. |
+| `paymentMethod` | `PaymentMethodInput!` |  | The details of the payment method used for this payment. |
+| `reference` | `String!` |  | The reference used to uniquely identify this payment. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payment entered the reported state. |
+
+## `InitiatedPayoutDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `actionIntent` | `PayoutActionIntentInput!` |  | The payout action intent details that identify the target for this payout. |
+| `amount` | `Int!` |  | The payout amount in the minor unit of currency. |
+| `customerReference` | `String!` |  | The description of the payout, as shown to the customer. |
+| `initiatedAt` | `DateTime!` |  | The timezone aware datetime when the payout was initiated at the vendor. |
+| `paymentDate` | `Date!` |  | The date when the payout was made. |
+| `paymentMethod` | `PaymentMethodInput!` |  | The details of the payment method used for this payout. |
+| `paymentUuid` | `String` |  | If this payout is a refund, the Kraken-assigned UUID of the payment being refunded. |
+| `reference` | `String!` |  | The reference used to uniquely identify this payout. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payout entered the reported state. |
 
 ## `InkEmailMessageInput`
 
-This type is used to create an inbound email.
+This type is used to create an email.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -2162,10 +2958,10 @@ An Ink message used as an input. This is intended to be morally equivalent to a 
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `email` | `InkEmailMessageInput` |  |  |
-| `generic` | `InkGenericMessageInput` |  |  |
-| `liveChat` | `InkLiveChatMessageInput` |  |  |
-| `post` | `InkPostMessageInput` |  |  |
+| `email` | `InkEmailMessageInput` |  | Input for Email type messages. |
+| `generic` | `InkGenericMessageInput` |  | Input for Generic type messages. |
+| `liveChat` | `InkLiveChatMessageInput` |  | Input for Live Chat type messages. |
+| `post` | `InkPostMessageInput` |  | Input for Post type messages. |
 
 ## `InkPostMessageInput`
 
@@ -2178,6 +2974,31 @@ This type is used to create an inbound post.
 | `notes` | `String` |  | Notes on the letter. |
 | `plainTextContent` | `String!` |  | The content of the message, as plain text. |
 
+## `InkSendMessageInput`
+
+A message that is to be sent. Exactly one of the properties is expected to be provided.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `email` | `InkEmailMessageInput` |  | Input for email type message. |
+| `whatsapp` | `InkSendWhatsAppMessageInput` |  | Input for WhatsApp type message. `replyToMessageRelayId` must be an inbound WhatsApp message. |
+
+## `InkSendWhatsAppMessageInput`
+
+A free-form WhatsApp message. It can only be sent as a reply to a message the customer sent, and only while WhatsApp's 24-hour customer service window for that customer is open.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `plainTextContent` | `String!` |  | The content of the message, as plain text. It can be at most 4096 characters when the reply is sent on WhatsApp, and 1600 when it is sent on Twilio WhatsApp. Longer content is rejected with `KT-CT-7671`. |
+
+## `InkStorylineAnalyzerResultInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `analyzerType` | `StorylineAnalyzerTypeChoices!` |  | The type of analyzer that produced this result. |
+| `data` | `JSONString!` |  | The analyzer result data, structure depends on analyzer_type and schema_version. |
+| `schemaVersion` | `String!` |  | The schema version of the analyzer result data (e.g., 'v1'). |
+
 ## `InkStorylineEntryInput`
 
 | Field | Type | Default | Description |
@@ -2189,16 +3010,23 @@ This type is used to create an inbound post.
 | `occurredAt` | `DateTime!` |  | The datetime when the storyline entry occurred. |
 | `url` | `String` |  | Optional URL related to the storyline entry. |
 
-## `InstigateContractVariationInput`
-
-Input type for instigating a contract variation.
+## `InstalmentScheduleInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `applicableAt` | `DateTime` |  | The date from which the varied terms will apply. |
-| `contractNote` | `ContractNoteInput` |  | Optional note to capture at the point of variation. |
-| `identifier` | `NonEmptyString!` |  | The unique identifier of the contract to vary. |
-| `terms` | `[OneOfTermInput!]!` |  | The terms to be varied in the contract. |
+| `endDate` | `Date` |  | The date on which the instalment schedule will end. |
+| `frequency` | `InstalmentPeriodEnum` | `MONTHLY` | The based unit of frequency at which payments are to be taken. |
+| `frequencyMultiplier` | `Int` | `1` | The multiple of the frequency at which payment are taken; should be between 1 and 11. |
+| `numberOfInstalments` | `Int` |  | The number of instalments the schedule should have. |
+| `paymentDay` | `Int` | `1` | The day of the month/week at which to take payment; allowed values: -28 to 28 (excl. 0) for 'MONTHLY', -7 to 7 (excl. 0) for 'WEEKLY'. Negative values count backwards from the end of the month/week. |
+
+## `InstigateLeaveSupplierForCollectionProcessInputType`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `collectionProcessNumber` | `String!` |  | The collection process record number to instigate a leave supplier for. |
+| `disconnectionAction` | `CollectionProcessDisconnectionAction` | `TERMINATE` | The disconnection action. Defaults to final termination. |
+| `requestedSupplyEndDate` | `Date` |  | The requested last day of supply for the disconnection. Omit or pass null to request disconnection as soon as possible. |
 
 ## `InstructionDetailsInput`
 
@@ -2217,7 +3045,7 @@ Input for invalidating an arbitrary payment instruction.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `accountNumber` | `String!` |  |  |
+| `accountNumber` | `String!` |  | The account number associated with the payment instruction. |
 | `id` | `String!` |  | The id of the payment instruction to be invalidated. |
 
 ## `InvalidatePreSignedTokenInput`
@@ -2253,6 +3081,23 @@ Input type for the InvalidateRefreshTokensForUser mutation.
 |---|---|---|---|
 | `email` | `String!` |  | The email address of the user whose tokens should be invalidated. |
 
+## `InverterPreferencesInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `deviceId` | `String!` |  | UUID of the device. |
+| `isSolarCurtailmentEnabled` | `Boolean!` |  | Whether solar curtailment is enabled for this integrated inverter device. |
+
+## `JPNDirectDebitDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountHolder` | `String!` |  | The name of the account holder. |
+| `bankCode` | `String` |  | The code of the bank. |
+| `bankName` | `String` |  | The name of the bank. |
+| `branchCode` | `String` |  | The branch code of the bank account. |
+| `lastFourDigits` | `String!` |  | The last four digits of the account number. |
+
 ## `JoinSupplierAcceptTermsAndConditionsInput`
 
 | Field | Type | Default | Description |
@@ -2266,19 +3111,25 @@ Input type for the LatePaymentFeesTerm. This type is used to create or update la
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `flatFeeAmount` | `Decimal` |  | The flat fee amount for late payment. |
+| `flatFeeAmount` | `Int` |  | The flat fee amount for late payment. |
 | `interestPolicyName` | `String` |  | The interest policy to use for late payment fee calculations. |
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
 | `percentageFee` | `Decimal` |  | The percentage fee for late payment. |
-| `percentageIntervalDays` | `Decimal` |  | The interval in days for the percentage fee (1=daily, 7=weekly, 30=monthly, 365=yearly). |
+| `percentageIntervalDays` | `Int` |  | The interval in days for the percentage fee (1=daily, 7=weekly, 30=monthly, 365=yearly). |
 
 ## `LeadBlockListValidationInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `emailDomain` | `String` |  | email_domain |
-| `iban` | `String` |  | iban |
-| `nameKeyword` | `String` |  | name_keyword |
+| `emailDomain` | `String` |  |  |
+| `iban` | `String` |  |  |
+| `nameKeyword` | `String` |  |  |
+
+## `LeadByContactInfoSearchInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `searchIdentifier` | `String!` |  | A piece of contact information to search for the lead by (e.g., email, phone number, national ID, or business number). |
 
 ## `LeadContactDetailsFiltersInput`
 
@@ -2290,18 +3141,40 @@ Input type for the LatePaymentFeesTerm. This type is used to create or update la
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `consents` | `[ConsentTypeInput]` |  | Consents to be associated with this contact. |
+| `contactAddress` | `RichAddressInput` |  | The address of the contact. |
 | `email` | `String` |  | The email address of the contact. |
 | `extraDetailItems` | `[ExtraDetailsItem]` |  | Extra details for the contact as key/value pairs. |
 | `familyName` | `String` |  | The family name of the contact. |
 | `givenName` | `String` |  | The given name of the contact. |
-| `phoneNumber` | `String` |  | The phone number of the contact. |
-| `roles` | `[LeadContactRoles]` | `null` | The roles of the contact. |
+| `landlineNumber` | `String` |  | The landline phone number of the contact. |
+| `nationalId` | `String` |  | The national ID. |
+| `phoneNumber` | `String` |  | The mobile phone number of the contact. |
+| `preferredLanguage` | `String` |  | The preferred language of the contact as an ISO code (e.g. 'es-es'). |
+| `roles` | `[LeadContactRoles]` | `null` | The roles of the contact. An empty list is invalid; a new contact requires at least one role. |
+
+## `LeadExistingLegalEntityInput`
+
+An existing legal entity to link to a lead. Find it with the `legalEntitiesByName` query.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `details` | `DraftLegalEntityDetailsInput` |  | Details to update the legal entity with before linking it. Only a draft legal entity can be updated: omit this to link an active one. |
+| `id` | `ID!` |  | The ID of the legal entity. |
+
+## `LeadPaymentDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `bankDetails` | `BankDetailsInput!` |  | The bank account details to store. |
+| `paymentCommsDeliveryPreference` | `PaymentCommsDeliveryPreferenceChoices` |  | The preferred delivery method for payment communications. |
 
 ## `LeadSupplyPoint`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `externalIdentifier` | `String!` |  | The supply point ID. |
+| `industryData` | `[SupplyPointIndustryDataInput!]` |  | Industry data for the supply point. Each code must be a field configured for the supply point's market. |
 | `marketName` | `String!` |  | The product's market name. |
 
 ## `LeadSupplyPointFiltersInput`
@@ -2314,22 +3187,9 @@ Input type for the LatePaymentFeesTerm. This type is used to create or update la
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `assignedToAffiliateNumber` | `String` | `"NotSupplied"` | Filter opportunities by assigned to affiliate number. |
-| `assignedToTeam` | `String` | `"NotSupplied"` | The name of the team the leads are assigned to. |
-| `assignedToUsername` | `String` | `"NotSupplied"` | The username of the user the leads are assigned to. |
 | `freeText` | `String` | `null` | Free text field that will search against different identifiers of the lead. Currently supported include: lead number, phone number, email, name. |
 | `leadType` | `LeadTypeChoices` | `null` | Filter leads by type. |
 | `stageCode` | `String` | `null` | Filter leads by stage code. |
-
-## `LeaveSupplierInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `accountNumber` | `String!` |  | The Kraken account number. |
-| `futureBillingAddress` | `RichAddressInput` | `null` | Future billing address. |
-| `marketData` | `LeaveSupplierMarketInputType` | `null` |  |
-| `requestedSupplyEndDate` | `Date!` |  | The requested last day of supply. |
-| `subtype` | `LeaveSupplierSubType` | `null` | The type of leave supplier process to initiate. |
 
 ## `LeaveSupplierMarketInputType`
 
@@ -2338,83 +3198,18 @@ Input type for the LatePaymentFeesTerm. This type is used to create or update la
 | `electricitySupplyPointData` | `[ElectricityTerminationInput]` |  | A list of Electricity leave supplier details. |
 | `gasSupplyPointData` | `[GasTerminationInput]` |  | A list of Gas leave supplier details. |
 
-## `LegacyCustomerOrderInput`
-
-Input type for specifying a customer, either an account or a business (legacy).
+## `LegalEntityLookupInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `account` | `NonEmptyString` |  | The account number. |
-| `business` | `Int` |  | The business identifier. |
+| `id` | `ID` |  | The legal entity ID. |
 
-## `LegacyItemProfileInput`
-
-Input type for item profile (legacy).
+## `LegalEntitySearchInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `characteristics` | `JSONString!` |  | The characteristic values for this item profile. |
-
-## `LegacyMarketDataInput`
-
-Input type combining base supply point group fields with market-specific enrollment data (legacy). Inherits address/property fields from BaseSupplyPointGroupInput and adds a single `context` field whose type is a dynamically constructed InputObjectType containing one field per configured market (morally a oneOf – callers should supply exactly one).
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `addressDetails` | `LifecycleAddressInput` | `null` | The address where the supply points to be supplied are located. |
-| `context` | `OneOfMarketEnrollmentInputType!` |  | Market-specific enrollment details. Provide exactly one of the configured market input objects inside this container. |
-| `property` | `ID` |  | The ID of the property where the supply points are located. |
-
-## `LegacyOrderInput`
-
-Input type for creating or updating an order (legacy).
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `customer` | `LegacyCustomerOrderInput!` |  | The customer identifier who is placing the order. |
-| `lines` | `[LegacyOrderLineInput!]!` |  | The order lines for this order. |
-| `sale` | `SalesRecordInput!` |  | The sales record associated with this order. |
-| `signedAt` | `DateTime` |  | The date and time at which the order was signed. A contract signing date, for example. This is required if the order contains terms. |
-| `source` | `String` |  | The source Offering identifier that generated this Order. |
-| `terms` | `[OneOfTermInput!]` |  | The terms applicable to this order. |
-
-## `LegacyOrderItemInput`
-
-Input type for order item (legacy).
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `code` | `NonEmptyString!` |  | The code identifying the item. |
-| `marketData` | `LegacyMarketDataInput!` |  | Market-specific data for the item. |
-| `profile` | `LegacyItemProfileInput` |  | The profile containing characteristics of the item. |
-
-## `LegacyOrderLineInput`
-
-Input type for `OrderLine` (legacy).
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `item` | `LegacyOrderItemInput!` |  | The item being ordered. |
-| `period` | `LegacyOrderLinePeriodInput!` |  | The period for which this order line is valid. Can be a range or a duration. |
-| `target` | `NonEmptyString` |  | The target customer identifier for this order line. |
-| `terms` | `[OneOfTermInput!]` |  | The terms applicable to this order line. |
-
-## `LegacyOrderLinePeriodInput`
-
-Input type for order line period - either explicit dates or duration (legacy). Use either (start + end) OR duration, not both.
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `end` | `DateTime` |  | The end date and time of the period. |
-| `start` | `DateTime` |  | The start date and time of the period. |
-
-## `LegacyProcessOrderInput`
-
-Input type for processing an order (legacy).
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `order` | `LegacyOrderInput!` |  | The order to be processed. |
+| `displayableNumber` | `String` |  | Search legal entities by displayable number. |
+| `name` | `String` |  | Search legal entities by name. |
 
 ## `LifecycleAddressInput`
 
@@ -2436,6 +3231,30 @@ Input type for processing an order (legacy).
 | `businessId` | `ID!` |  | The business ID. |
 | `roleCode` | `BusinessRoleString` | `null` | The business role code of the linked account (default to OWNER). |
 | `shouldOverwrite` | `Boolean` |  | Whether the business should be overwritten (default to false). |
+
+## `LinkCustomerBusinessToLegalEntityInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `customerBusinessId` | `ID!` |  | The customer business identifier. |
+| `legalEntityId` | `ID!` |  | The legal entity identifier. |
+| `shouldOverwrite` | `Boolean` | `false` | Whether an existing link from the legal entity to a different customer business should be overwritten. |
+
+## `LinkInternalCompanyToLegalEntityInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `internalCompanyId` | `ID!` |  | The internal company identifier. |
+| `legalEntityId` | `ID!` |  | The legal entity identifier. |
+| `shouldOverwrite` | `Boolean` | `false` | Whether an existing link from the legal entity to a different internal company should be overwritten. |
+
+## `LinkPartnerToLegalEntityInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `legalEntityId` | `ID!` |  | The legal entity identifier. |
+| `partnerBusinessId` | `ID!` |  | The partner identifier. |
+| `shouldOverwrite` | `Boolean` | `false` | Whether an existing link from the legal entity to a different partner should be overwritten. |
 
 ## `LinkUserToLineInput`
 
@@ -2460,6 +3279,7 @@ The input type for retrieving a loyalty point ledger entry.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountUserId` | `ID!` |  | The account user id. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
 
 ## `LoyaltyPointsBalanceInput`
 
@@ -2467,6 +3287,24 @@ The input type for retrieving a loyalty point ledger entry.
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number. |
 | `accountUserId` | `String` |  | Optional account user id for more granular balance. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
+
+## `LoyaltyPointsMembershipFieldInput`
+
+A value for one of a loyalty scheme's third-party membership fields.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `code` | `String!` |  | The code of the field, as returned by `loyaltyPointsMembershipFields`. |
+| `value` | `String!` |  | The value. Send integers as digits, and booleans as `true` or `false`. |
+
+## `LoyaltyPointsMembershipFieldsInput`
+
+The input type for getting a loyalty scheme's third-party membership fields.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `schemeCode` | `String!` |  | The loyalty scheme to get the membership fields of. |
 
 ## `LoyaltyPointsProgramEligibilityInput`
 
@@ -2475,6 +3313,44 @@ The input type for checking eligibility to join the loyalty points program.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number to check. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
+
+## `LoyaltySettlementDetailInput`
+
+A partner-specific detail of a loyalty settlement.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `key` | `String!` |  | The name of the detail, e.g. fileKey. |
+| `value` | `String!` |  | The value of the detail, e.g. settlements/1.csv. |
+
+## `ManagingPartyInput`
+
+Input type for specifying a managing party for a contract group.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `identifier` | `NonEmptyString!` |  | The identifier of the managing party. |
+| `partyType` | `NonEmptyString!` |  | The type of the managing party. |
+
+## `MembershipEndInput`
+
+Input type for ending a contract group membership at a specified date.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `contractIdentifier` | `NonEmptyString!` |  | The identifier of the contract whose membership ends. |
+| `validTo` | `IndustryMidnightAlignedDateField!` |  | The exclusive end date of the contract's membership. |
+
+## `MembershipInput`
+
+Input type for specifying a membership of a contract group.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `contractIdentifier` | `NonEmptyString!` |  | The identifier of the contract. |
+| `validFrom` | `IndustryMidnightAlignedDateField!` |  | The date on which the contract's membership starts. |
+| `validTo` | `IndustryMidnightAlignedDateField` |  | The date on which the contract's membership ends. |
 
 ## `MetadataInput`
 
@@ -2485,6 +3361,7 @@ The metadata input type for mutations.
 | `identifier` | `String!` |  | An identifier for the associated object, e.g. account_number for the Account linked object type or email for the Account User linked object type. |
 | `key` | `String!` |  | The key for the metadata. |
 | `linkedObjectType` | `LinkedObjectType!` |  | The object that the metadata is associated with. |
+| `useExternalReference` | `Boolean` |  | When true, interpret identifier as an external reference rather than the object's native identifier. |
 | `value` | `JSONString!` |  | The metadata value which should be a valid JSON string. |
 
 ## `MinimumContractLengthInput`
@@ -2496,6 +3373,24 @@ Input type for the MinimumContractLengthTerm.
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
 | `length` | `Int!` |  | The minimum length of the contract. |
 | `unitOfTime` | `String!` |  | The unit of time for the contract length. |
+
+## `MinorUnitAmountInput`
+
+A monetary amount expressed in the minor units of a currency.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `amount` | `BigInt!` |  | The amount in the smallest denomination of the currency (e.g. pence for GBP, cents for USD), for example 314 for 3.14 USD. |
+| `iso4217CurrencyCode` | `String` |  | The ISO 4217 currency code of the amount (e.g. GBP). If omitted, the currency of this Kraken instance is used. If provided, it must match the currency of this Kraken instance. |
+
+## `MoneyInput`
+
+A monetary amount. Exactly one of `amountAsMinorUnits` or `amountAsISO20022` must be provided.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `amountAsISO20022` | `ISO20022AmountInput` |  | The amount as an ISO 20022 structured value. |
+| `amountAsMinorUnits` | `MinorUnitAmountInput` |  | The amount in the minor units of the currency (e.g. pence for GBP). |
 
 ## `MoveToBucketInput`
 
@@ -2514,6 +3409,16 @@ Input type for the MinimumContractLengthTerm.
 | `familyName` | `String` |  | The family name of the recipient. |
 | `givenName` | `String` |  | The given name of the recipient. |
 | `mobile` | `String` |  | The mobile phone number of the recipient. |
+
+## `NzlBECSDirectDebitDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountHolder` | `String!` |  | The name of the account holder. |
+| `bankName` | `String` |  | The name of the bank. |
+| `branchCode` | `String` |  | The branch code of the bank account. |
+| `fingerprint` | `String` |  | The unique digital identifier of this bank account. |
+| `lastFourDigits` | `String!` |  | The last four digits of the account number. |
 
 ## `OCPPAuthenticationInput`
 
@@ -2572,7 +3477,7 @@ The input type for obtaining a long-lived refresh token.
 |---|---|---|---|
 | `additionalDetails` | `JSONString` |  | Additional details about the asset. |
 | `externalIdentifier` | `NonEmptyString` |  | Asset external identifier. |
-| `fuelType` | `OnSiteJobsAssetFuelType` | `null` | The current asset fuel type. |
+| `fuelType` | `OnSiteJobsAssetFuelType` |  | The current asset fuel type. |
 | `kind` | `OnSiteJobsAssetKind!` |  | Asset kind. |
 | `status` | `OnSiteJobsAssetStatus!` |  | Asset status. |
 | `supplyPointIdentifierToMarketNameMapping` | `SupplyPointIdentifierToMarketNameMappingInput` |  | Supply point external identifier to market name mapping to associate with the asset. If this is provided, `supply_point_internal_id` cannot be provided. |
@@ -2582,6 +3487,7 @@ The input type for obtaining a long-lived refresh token.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `alignRequestStatusWithAppointment` | `Boolean` | `true` | When true, automatically updates the request status to match its appointments. Defaults to true. |
 | `appointmentStatus` | `OnSiteJobsAppointmentStatus!` |  | The current status of the appointment. |
 | `assets` | `[OnSiteJobsAssetInput!]` |  | List of assets associated with the appointment. |
 | `cancellationCategory` | `OnSiteJobsAppointmentCancellationCategory` | `null` | The cancellation reason for this appointment. |
@@ -2590,10 +3496,21 @@ The input type for obtaining a long-lived refresh token.
 | `endAt` | `DateTime` |  | The end date/time of this appointment. |
 | `externalReference` | `String!` |  | The external reference provided by the vendor/contractor for the appointment. |
 | `jobNotes` | `JSONString` |  | The job notes. |
-| `jobType` | `String!` |  | The type of job this appointment is for. |
+| `jobType` | `NonEmptyString!` |  | The type of job this appointment is for. |
 | `requestId` | `UUID!` |  | The UUID of the On-Site Jobs request appointment is for. |
+| `resolutionReasonCode` | `String` |  | The resolution reason code for the appointment status. |
 | `runActionsBasedOnStatus` | `Boolean` | `true` | Whether to run the side-effect action based on the new appointment status. Only applicable if a value was provided in the `status` field. Defaults to true. |
 | `startAt` | `DateTime!` |  | The start date/time of this appointment. |
+
+## `OnSiteJobsRequestBookingDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `comment` | `String` |  | Comment for the request. |
+| `isEmergency` | `Boolean` | `false` | Is emergency. |
+| `reporter` | `ReporterInput` | `null` | Request reporter. |
+| `supplyPointIdentifierToMarketNameMapping` | `[SupplyPointIdentifierToMarketNameMappingInput!]` |  | Supply point external identifier to market name mappings to associate with the request. If this is provided, `supply_point_internal_ids` cannot be provided. |
+| `supplyPointInternalIds` | `[Int!]` |  | List of internal IDs of supply points to associate with the request. If this is provided, `supply_point_identifier_to_market_name_mapping` cannot be provided. |
 
 ## `OnSiteJobsUpdateAppointmentInput`
 
@@ -2601,16 +3518,19 @@ The input type for obtaining a long-lived refresh token.
 |---|---|---|---|
 | `alignRequestStatusWithAppointment` | `Boolean` | `true` | When true, automatically updates the request status to match its appointments. Defaults to true. |
 | `appointmentId` | `UUID!` |  | The Kraken ID of the appointment to update. |
+| `appointmentOn` | `Date` |  | The date of a full-day appointment. |
 | `assets` | `[OnSiteJobsAssetInput!]` |  | List of assets associated with the appointment. |
 | `bypassTerminalAppointmentStatus` | `Boolean` | `false` | When true, allows updating an appointment that is already in a terminal status. Defaults to false. |
-| `cancellationCategory` | `OnSiteJobsAppointmentCancellationCategory` | `null` | The cancellation category, if applicable. |
+| `cancellationCategory` | `OnSiteJobsAppointmentCancellationCategory` |  | The cancellation category, if applicable. |
 | `comments` | `String` |  | Optional comments about the appointment. |
-| `commsStrategy` | `OnSiteJobsCommsStrategy` | `null` | The communication strategy to apply to this appointment. |
+| `commsStrategy` | `OnSiteJobsCommsStrategy` |  | The communication strategy to apply to this appointment. |
 | `endAt` | `DateTime` |  | The new end datetime for the appointment. For open-ended appointments, set to None. |
+| `externalReference` | `NonEmptyString` |  | The external reference provided by the vendor/contractor for the appointment. Only vendor/contractor may set this field. |
 | `jobNotes` | `JSONString` |  | Optional job notes as a JSON object. |
+| `resolutionReasonCode` | `String` |  | The resolution reason code for the appointment status update. |
 | `runActionsBasedOnStatus` | `Boolean` | `true` | Whether to run the side-effect action based on the new appointment status. Only applicable if a value was provided in the `status` field. Defaults to true. |
 | `startAt` | `DateTime` |  | The new start datetime for the appointment. |
-| `status` | `OnSiteJobsAppointmentStatus` | `null` | The new status for the appointment. |
+| `status` | `OnSiteJobsAppointmentStatus` |  | The new status for the appointment. |
 
 ## `OnSiteJobsUpdateRequestInput`
 
@@ -2619,15 +3539,7 @@ The input type for obtaining a long-lived refresh token.
 | `assets` | `[OnSiteJobsAssetInput!]` |  | List of assets associated with the request. |
 | `comment` | `String` |  | Comment for the request. |
 | `requestId` | `UUID!` |  | The UUID of the OnSite Jobs request to update. |
-| `status` | `OnSiteJobsRequestStatus` | `null` | Request status. |
-
-## `OneOfMarketEnrollmentInputType`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `electricitySupplyPointData` | `ElectricityEnrollmentMarketInput` | `null` | Electricity enrollment details. |
-| `gasSupplyPointData` | `GasEnrollmentMarketInput` | `null` | Gas enrollment details. |
-| `services` | `SimpleServicesEnrollmentMarketInput` | `null` | Simple Service enrollment details. |
+| `status` | `OnSiteJobsRequestStatus` |  | Request status. |
 
 ## `OneOfTermInput`
 
@@ -2640,10 +3552,12 @@ The input type for obtaining a long-lived refresh token.
 | `collateralrequired` | `CollateralRequiredInput` | `null` | Input type for contract term. |
 | `contractedvolumeconfiguration` | `ContractedVolumeConfigurationInput` | `null` | Input type for contract term. |
 | `contractmetadata` | `ContractMetaDataInput` | `null` | Input type for contract term. |
+| `correctiveperiod` | `CorrectivePeriodInput` | `null` | Input type for contract term. |
 | `delayerdays` | `DelayerDaysInput` | `null` | Input type for contract term. |
 | `guaranteeoforiginconfiguration` | `GuaranteeOfOriginConfigurationInput` | `null` | Input type for contract term. |
 | `latepaymentfees` | `LatePaymentFeesInput` | `null` | Input type for contract term. |
 | `minimumcontractlength` | `MinimumContractLengthInput` | `null` | Input type for contract term. |
+| `partnercommission` | `PartnerCommissionInput` | `null` | Input type for contract term. |
 | `paysbydirectdebit` | `PaysByDirectDebitInput` | `null` | Input type for contract term. |
 | `productrateoverrideconfiguration` | `ProductRateOverrideConfigurationInput` | `null` | Input type for contract term. |
 | `promotionassignmentterm` | `PromotionAssignmentTermInput` | `null` | Input type for contract term. |
@@ -2651,19 +3565,74 @@ The input type for obtaining a long-lived refresh token.
 | `taxadjustmentconfiguration` | `TaxAdjustmentConfigurationInput` | `null` | Input type for contract term. |
 | `terminationfee` | `TerminationFeeInput` | `null` | Input type for contract term. |
 | `timeofuseoverride` | `TimeOfUseOverrideInput` | `null` | Input type for contract term. |
+| `tranchetargetconfiguration` | `TrancheTargetConfigurationInput` | `null` | Input type for contract term. |
+| `tranchetargetfee` | `TrancheTargetFeeInput` | `null` | Input type for contract term. |
+
+## `OneOfTraitInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `contractedVolumeConfigurationTrait` | `ContractedVolumeConfigurationTraitInput` |  | Input type for a contract-group trait. |
+| `trancheTargetConfigurationTrait` | `TrancheTargetConfigurationTraitInput` |  | Input type for a contract-group trait. |
+| `trancheTargetFeeTrait` | `TrancheTargetFeeTraitInput` |  | Input type for a contract-group trait. |
+
+## `OpenedInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `ipAddress` | `String` |  | The IP address of the device that opened the message. |
+| `machineOpen` | `Boolean` |  | Whether the open was triggered by an automated system or bot, null if unknown. |
+| `userAgent` | `String` |  | The browser or client user agent string. |
 
 ## `OpportunitiesQueryInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `assignedToAffiliateNumber` | `String` | `null` | Filter opportunities by assigned to affiliate number. |
-| `assignedToTeam` | `String` | `null` | Filter opportunities by assigned to team. |
+| `assignedToTeamIdentifier` | `String` |  | The identifier of the team the leads are assigned to. |
+| `assignedToUserIdentifier` | `String` |  | The identifier of the user the leads are assigned to. |
+| `createdAfter` | `DateTime` |  | Filter opportunities created at or after this datetime (inclusive). |
+| `createdBefore` | `DateTime` |  | Filter opportunities created before this datetime (exclusive). Together, createdAfter and createdBefore represent the [createdAfter, createdBefore) interval. |
+| `email` | `String` |  | Filter opportunities by contact email address. This filter is ignored when freeText is a valid email. |
+| `freeText` | `String` | `null` | Search opportunities by opportunity number, customer name, email, phone number, or national ID. If freeText is a valid email and email is also provided, the email from freeText takes precedence. |
 | `funnelCode` | `String` | `null` | Filter opportunities by funnel code. |
+| `landlineNumber` | `String` |  | Filter opportunities by contact landline number. |
 | `leadNumber` | `String` | `null` | Filter opportunities by lead number. |
+| `phoneNumber` | `String` |  | Filter opportunities by contact phone number. |
 | `productOfferingId` | `String` | `null` | Filter opportunities by product offering identifier. |
 | `salesChannel` | `String` | `null` | Filter opportunities by sales channel. |
 | `stageCode` | `String` | `null` | Filter opportunities by stage. |
 | `supplyPointMarkets` | `[SupplyPointMarketNameEnum]` |  | Filter opportunities by supply point markets. |
+
+## `OpportunityEventsQueryInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `opportunityNumber` | `String!` |  | Return the events recorded against the opportunity with this number. |
+
+## `OpportunityLookupInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String` |  | The account number linked to the opportunity. |
+| `joinSupplierProcessNumber` | `String` |  | The number of the join supplier process associated with the opportunity. |
+| `opportunityNumber` | `String` |  | The unique number of the opportunity. |
+
+## `OptionsLanguagePreferenceInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | Account number of the account to update. |
+| `optionsLanguagePreference` | `OptionsLanguagePreferenceChoices!` |  | The language preference to set for the account, from the available options. |
+
+## `OrganisationReferenceInput`
+
+A namespaced external reference for a partner organisation.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `namespace` | `String!` |  | The namespace that qualifies this reference. |
+| `value` | `String!` |  | The reference value within the namespace. |
 
 ## `OutcomeInput`
 
@@ -2675,10 +3644,38 @@ The input type for obtaining a long-lived refresh token.
 
 ## `OwnerInput`
 
+Input object type representing a payment method owner. Note, this is based on exposing the db primary key of the underlying owner entity. This approach has since been superseded - please use `PaymentMethodOwnerInput` instead.
+
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `ownerId` | `ID` |  | The ID of the owner. |
 | `ownerType` | `PaymentInstructionOwnerTypeChoices` | `null` | The type of owner entity. |
+
+## `PartnerCommissionContractConfigInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `applyUplift` | `Boolean` |  | Whether to apply uplift to the partner commission. |
+| `displayOnBill` | `Boolean` |  | Whether the partner commission uplift is displayed as a line item on the bill. |
+| `overrideFixedAmount` | `Decimal` |  | Override for the fixed amount of the partner commission. |
+| `overrideTrailingPercentage` | `Decimal` |  | Override for the trailing commission percentage (1-100). |
+| `overrideUnitAmount` | `Decimal` |  | Override for the unit amount of the partner commission. |
+| `partnerCommissionNumber` | `String!` |  | The unique number identifying the partner commission. |
+
+## `PartnerCommissionInput`
+
+Input type for the PartnerCommission term.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `configurations` | `[PartnerCommissionContractConfigInput]!` |  | The set of partner commission configurations for this term. |
+| `isVariable` | `Boolean` |  | Whether the term is variable. |
+
+## `PartnerTeamInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `number` | `String!` |  | The partner team number. |
 
 ## `PartyInput`
 
@@ -2694,7 +3691,7 @@ Input type for specifying a contract party, either an account or a business.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `number` | `String!` |  | Collection process number to pause. |
-| `pauseLength` | `Int!` |  | Number of calendar days to pause collection process. |
+| `pauseLength` | `Int` |  | Number of calendar days to pause the collection process, with a minimum of 1 day. The current maximum is read from the dynamic setting COLLECTION_PROCESS_MANUAL_PAUSE_MAX_LENGTH_DAYS; if unset, the deployed client default applies (shared default: 90 days). If omitted or null, the process remains paused until manually resumed. |
 | `pauseStartAt` | `DateTime!` |  | Start datetime for pause. |
 | `reason` | `String!` |  | Reason for pausing collection process. |
 
@@ -2713,6 +3710,7 @@ Input type for specifying a contract party, either an account or a business.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `options` | `PaymentActionIntentOptionsInput` |  | Ad-hoc details of a payment action intent. |
+| `paymentUuid` | `String` |  | The Kraken-assigned UUID of the existing payment. |
 | `token` | `String` |  | The token of an existing payment action intent. |
 
 ## `PaymentActionIntentOptionsInput`
@@ -2728,27 +3726,54 @@ Input type for specifying a contract party, either an account or a business.
 |---|---|---|---|
 | `actionIntent` | `PaymentActionIntentOneOfInput!` |  | The payment action intent details that identify the target for this payment. |
 | `amount` | `Int!` |  | The payment amount in the minor unit of currency. |
-| `customerReference` | `String!` |  | The description of the payment, as shown to the customer. |
+| `customerReference` | `String` |  | The description of the payment, as shown to the customer. |
 | `paymentDate` | `Date!` |  | The date when the payment was made. |
 | `paymentMethod` | `PaymentMethodInput!` |  | The details of the payment method used for this payment. |
 | `reference` | `String!` |  | The reference used to uniquely identify this payment. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payment entered the reported state. |
+
+## `PaymentMethodActionIntentOneOfInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `options` | `PaymentMethodActionIntentOptionsInput` |  | Ad-hoc details of a payment method action intent. |
+| `token` | `String` |  | The token of an existing payment method action intent. |
+
+## `PaymentMethodActionIntentOptionsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `owners` | `[PaymentMethodOwnerInput]` |  | The owners of the financial account this instruction represents. |
+| `targetIdentifier` | `String!` |  | The unique identifier for the target the payment method should be associated with. |
+| `targetType` | `PaymentMethodActionIntentTargetType!` |  | The type of target the payment method should be associated with. |
 
 ## `PaymentMethodInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `reference` | `String` |  | If a payment method is associated with this payment, the reference of that payment method. |
 | `type` | `String!` |  | The code of the payment method type used for this payment. |
 
-## `PaymentScheduleDetailsInput`
+## `PaymentMethodOwnerInput`
 
-Input type for payment schedule details. This enables us to collect information to create 4 different types of schedules during enrollment: - Payment on receipt of bill - Payment at a fixed day of the month once a receipt of bill has been issued - Payment when a ledger balance drops below a certain value - Payment at regular intervals for a fixed amount This is intended to be morally equivalent to a "union" input type.
+Input object type representing a payment method owner. Note, this is similar to the `OwnerInput` above but is based on non primary db key identifier.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `balanceTriggered` | `BalanceTriggeredScheduleInput` |  |  |
-| `billTriggered` | `BillTriggeredScheduleInput` |  |  |
-| `billTriggeredBalanceTarget` | `BillTriggeredBalanceTargetScheduleInput` |  |  |
-| `regularTriggered` | `RegularTriggeredScheduleInput` |  |  |
+| `ownerIdentifier` | `String` |  | The unique identifier of the owner. |
+| `ownerType` | `PaymentInstructionOwnerTypeChoices` |  | The type of owner entity. |
+
+## `PaymentScheduleDetailsInput`
+
+Input type for payment schedule details. This enables us to collect information to create 5 different types of schedules during enrollment: - Payment on receipt of bill - Payment at a fixed day of the month once a receipt of bill has been issued - Payment when a ledger balance drops below a certain value - Payment at regular intervals for a fixed amount - Planned payments This is intended to be morally equivalent to a "union" input type.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `balanceTriggered` | `BalanceTriggeredScheduleInput` |  | Balance triggered schedule details. |
+| `billTriggered` | `BillTriggeredScheduleInput` |  | Bill triggered schedule details. |
+| `billTriggeredBalanceTarget` | `BillTriggeredBalanceTargetScheduleInput` |  | Schedule details for bill triggered schedule with a target balance. |
+| `instalment` | `InstalmentScheduleInput` |  | Schedule details for instalment schedule. |
+| `regularTriggered` | `RegularTriggeredScheduleInput` |  | Regular triggered schedule details. |
 
 ## `PaymentSlipDetailsInput`
 
@@ -2757,6 +3782,18 @@ Input type for payment slip details. This is used to set up a new payment instru
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `payerIsCustomer` | `Boolean!` |  | True if the customer also the payer. |
+
+## `PaymentUUIDOnlyActionIntentInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `paymentUuid` | `String!` |  | The Kraken-assigned UUID of the existing payment. |
+
+## `PayoutActionIntentInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `payoutUuid` | `String!` |  | The Kraken-assigned UUID of the existing payout. |
 
 ## `PayoutReferralForAccountInput`
 
@@ -2776,6 +3813,14 @@ Input type for the PaysByDirectDebitTerm.
 |---|---|---|---|
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
 | `paysByDirectDebit` | `Boolean!` |  | Whether the account is paying by direct debit or not. |
+
+## `PersonCreditCheckDataInput`
+
+Input identifying the person to return credit check data for.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `entityReference` | `EntityReferenceInput!` |  | The person to return credit check data for. |
 
 ## `PhotoInput`
 
@@ -2810,9 +3855,11 @@ Information about the query/mutation for which one wants to know the possible er
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number. |
 | `displayNote` | `String` |  | Optional short note about the credit, to be displayed to the user. |
+| `idempotencyKey` | `UUID` |  | An optional unique key that makes the request safe to retry. If a credit has already been posted with this key, no new credit is posted and an error is returned. |
 | `ledgerNumber` | `String` |  | The number of the ledger where the credit will be posted. |
 | `netAmount` | `Int!` |  | The net amount of the credit to be posted. Amount should be posted in the smallest unit of currency. |
 | `note` | `String` |  | Optional short note about the credit, to be displayed to internal systems. |
+| `postedDate` | `Date` |  | The posted date of the credit to be posted. Defaults to today. Credits cannot be posted before the end of the latest closed statement on the ledger. |
 | `reason` | `String!` |  | The reason why the credit is posted. This should be a valid credit reason code. |
 | `taxAmount` | `Int!` |  | The tax amount of the credit to be posted. Amount should be posted in the smallest unit of currency. |
 
@@ -2883,6 +3930,27 @@ Rate group prices for a product.
 | `code` | `String!` |  | The product code. |
 | `monthlyEstimate` | `Int!` |  | The estimated cost per month in cents. |
 
+## `ProductPriceInput`
+
+A price for a single rate group, with its own validity period and variant.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `periodEnd` | `DateTime` |  | The end of validity for this price. |
+| `periodStart` | `DateTime!` |  | The start of validity for this price. |
+| `price` | `Decimal!` |  | The price per unit. |
+| `rateGroup` | `String!` |  | The rate group code. |
+| `variant` | `ProductPriceVariantInput!` |  | The variant that this price applies to. |
+
+## `ProductPriceVariantInput`
+
+The characteristics and schemes that define a variant of a rate.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `characteristics` | `GenericScalar!` |  | The characteristic values for the variant. |
+| `schemes` | `GenericScalar` |  | The scheme labels for the variant. |
+
 ## `ProductRateOverrideConfigurationInput`
 
 Input type for the ProductRateOverrideConfigurationTerm.
@@ -2948,7 +4016,7 @@ Input type for defining a promotion assignment schedule.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `discountTargets` | `JSONString!` |  | A mapping from discount codes to lists of targets. Each target is represented as {'target_type': {'domain': ..., 'type': ...}, 'identifier': ...}. |
+| `discountTargets` | `JSONString!` |  | A mapping from discount codes to lists of targets. Each target is represented as: { 'target_type': {'domain': ..., 'type': ...}, 'identifier': ..., 'displayed_on_bill': ..., 'eligibility_window': {'window_type': ..., 'window_data': ...} } Eligibility_window is optional. Supported window_type values are: 'FIXED_PERIOD' (window_data: {'period': {'start': <ISO datetime>, 'end': <ISO datetime>}}) and 'RELATIVE_DURATION' (window_data: {'calendar_unit': 'day'\|'week'\|'month'\|'year', 'count': <int>}). |
 | `promotionCode` | `String!` |  | The promotion code for this schedule. |
 
 ## `PromotionAssignmentTermInput`
@@ -2959,14 +4027,6 @@ Input type for the PromotionAssignmentTerm.
 |---|---|---|---|
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
 | `schedules` | `[PromotionAssignmentScheduleInput]!` |  | A list of promotion assignment schedules to be associated with the contract. |
-
-## `PublishApprovalApprovedEventInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `approvalId` | `ID!` |  | The ID of the approval. |
-| `approvedAt` | `DateTime!` |  | The datetime when the approval was approved. |
-| `processType` | `String!` |  | The underlying process requiring an approval. |
 
 ## `PublishTransactionalMessagingExternalTriggerInput`
 
@@ -3002,15 +4062,12 @@ Input type for the PromotionAssignmentTerm.
 | `voucherType` | `String!` |  | The type of voucher. |
 | `voucherValueInCents` | `Int!` |  | How much to credit the account for this voucher in cents. |
 
-## `QueryComplexityInputType`
-
-Information about the complexity of the query.
+## `QuestionSlugAndAnswerValueInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `operationName` | `String` |  | The operation name of the query to calculate complexity for if more than one is provided. |
-| `query` | `String!` |  | The query to calculate complexity for. |
-| `variables` | `JSONString` |  | Any variables to include for the query. Pagination variables should be included as they will affect the overall weight of the query. |
+| `answer` | `String!` |  | The answer value to record for this question slug. |
+| `slug` | `String!` |  | Slug that uniquely identifies the question within the questionnaire. |
 
 ## `QuoteShareInput`
 
@@ -3019,6 +4076,43 @@ Information about the complexity of the query.
 | `accountNumber` | `String` |  | Account for which the quote was created. |
 | `quoteCode` | `String!` |  | Quote code. |
 | `recipient` | `Recipient!` |  | Recipient information. |
+
+## `QuotingRateCharacteristicValueInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `code` | `String!` |  | The code of the characteristic. |
+| `value` | `String!` |  | The value of the characteristic the rate applies to. |
+
+## `QuotingRateDataInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `characteristicValues` | `[QuotingRateCharacteristicValueInput!]` |  | The value the rate applies to for each of the rate's characteristics. |
+| `pricePerUnit` | `Decimal!` |  | The price per unit for the rate. |
+| `rateSpecificationCode` | `String!` |  | The code of the rate specification or shared rate this rate prices. |
+| `schemeLabels` | `[QuotingRateSchemeLabelInput!]` |  | The label the rate applies to on each of the rate's schemes. |
+
+## `QuotingRateScheduleInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `items` | `[QuotingRateDataInput!]!` |  | The rates to quote over the period. |
+| `validFrom` | `DateTime` |  | When the rates start to apply. Defaults to the start of the quote period. |
+| `validTo` | `DateTime` |  | When the rates stop applying. Defaults to the end of the quote period. |
+
+## `QuotingRateSchemeLabelInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `label` | `String!` |  | The label the rate applies to, for example a time of use such as 'Day'. |
+| `schemeType` | `QuotingRateSchemeType!` |  | The type of the scheme the label belongs to. The rate has at most one scheme of each type. |
+
+## `QuotingTermInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `partnercommission` | `PartnerCommissionInput` |  | Input type for the PartnerCommission term. |
 
 ## `RateGroupEligibilityConfigurationInput`
 
@@ -3049,6 +4143,7 @@ Input type for defining a rate group eligibility schedule. This input type is us
 | `isEligible` | `Boolean!` |  | Indicates if the rate group is eligible. |
 | `productCode` | `String!` |  | The product code associated with the rate group. |
 | `rateGroupCode` | `String!` |  | The rate group code. |
+| `supplyPointIdentifier` | `String` |  | The external identifier of the supply point this schedule targets. When omitted, the schedule targets all agreements for the product. |
 
 ## `RateGroupPricesInput`
 
@@ -3058,6 +4153,16 @@ Rate group prices for a product.
 |---|---|---|---|
 | `prices` | `[PriceForStreamInput!]!` |  | The prices for the rate group. |
 | `rateGroup` | `String!` |  | The rate group code. |
+
+## `RateRequestedErrorInput`
+
+A rate request error to store against a rates request.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `errorCode` | `String!` |  | The error code. |
+| `errorDescription` | `String!` |  | A description of the error. |
+| `errorType` | `RateRequestedErrorType!` |  | The type of error. |
 
 ## `ReactivateCollectionProcessRecordInputType`
 
@@ -3074,12 +4179,80 @@ Rate group prices for a product.
 | `givenName` | `String` |  | Given name of the recipient. |
 | `mobile` | `String` |  | Mobile number of the recipient. |
 
+## `RecordActivatedPaymentMethodInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `actionIntent` | `PaymentMethodActionIntentOneOfInput!` |  | The payment method action intent details or token. |
+| `financialAccountDetails` | `FinancialAccountDetailsOneOfInput` |  | The financial account details for this payment method. The details type must match what's configured for the provided payment method type. Not required if the payment method has no associated financial details. |
+| `paymentMethodType` | `String!` |  | The code of the payment method type this payment method should be associated with. |
+| `reference` | `String!` |  | The non-blank reference used to uniquely identify this payment method. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payment method entered the reported state. |
+| `usableFrom` | `DateTime!` |  | The timezone aware datetime, specifying when the payment method is usable from. |
+| `usableTo` | `DateTime` |  | The timezone aware datetime, specifying when the payment method is usable to. |
+
+## `RecordCancelledPaymentInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `noticePriority` | `NoticePriority!` |  | The priority with which this information needs to be resolved. |
+| `payments` | `[CancelledPaymentDetailsInput]!` |  | A list of payments that have been cancelled. The list may contain at most 250 items. |
+
+## `RecordChargedBackPaymentInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `noticePriority` | `NoticePriority!` |  | The priority with which this information needs to be resolved. |
+| `payments` | `[ChargedBackPaymentDetailsInput]!` |  | A list of payments that have been charged back. The list may contain at most 250 items. |
+
 ## `RecordFailedPaymentInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `noticePriority` | `NoticePriority!` |  | The priority with which this information needs to be resolved. |
 | `payments` | `[FailedPaymentDetailsInput]!` |  | A list of payments that have failed. The list may contain at most 250 items. |
+
+## `RecordFailedPayoutInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `noticePriority` | `NoticePriority!` |  | The priority with which this information needs to be resolved. |
+| `payouts` | `[FailedPayoutDetailsInput]!` |  | A list of payouts that have failed. The list may contain at most 250 items. |
+
+## `RecordInitiatedPaymentInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `noticePriority` | `NoticePriority!` |  | The priority with which this information needs to be resolved. |
+| `payments` | `[InitiatedPaymentDetailsInput]!` |  | A list of payments that have been initiated. The list may contain at most 250 items. |
+
+## `RecordInitiatedPayoutInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `noticePriority` | `NoticePriority!` |  | The priority with which this information needs to be resolved. |
+| `payouts` | `[InitiatedPayoutDetailsInput]!` |  | A list of payouts that have been initiated. The list may contain at most 250 items. |
+
+## `RecordInvalidatedPaymentMethodInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `invalidationReason` | `InvalidationReason!` |  | The reason the payment method was invalidated. |
+| `paymentMethodType` | `String!` |  | The code of the payment method type this payment method is associated with. |
+| `reference` | `String!` |  | The reference used to uniquely identify this payment method. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payment method entered the invalidated state. |
+| `usableTo` | `DateTime` |  | The timezone aware datetime specifying when the payment method was usable to. |
+
+## `RecordLoyaltySettlementInput`
+
+Input fields for recording the outcome of a loyalty settlement.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `batchReference` | `String!` |  | The third party's own reference for the settlement. |
+| `details` | `[LoyaltySettlementDetailInput!]` |  | Partner-specific details of the settlement, as key/value pairs. For example: [{key: "fileKey", value: "settlements/1.csv"}]. |
+| `settlementId` | `UUID!` |  | The ID of the loyalty settlement, as given to the third party. |
+| `status` | `LoyaltySettlementOutcome!` |  | The outcome of the settlement. |
 
 ## `RecordPendingPaymentInput`
 
@@ -3088,12 +4261,45 @@ Rate group prices for a product.
 | `noticePriority` | `NoticePriority!` |  | The priority with which this information needs to be resolved. |
 | `payments` | `[PaymentDetailsInput]!` |  | A list of payments that are pending. |
 
+## `RecordSalesInteractionInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String` |  | The account number, if known. |
+| `additionalContactDetails` | `SalesInteractionAdditionalContactDetailsInput` |  | A contact to add to the new lead alongside the account holder, with the given role. It's stored the same way as a contact added with `updateLeadContacts`. It can only be set when the sale creates a new lead: the sale is rejected when it matches an existing lead. Leave it out when the account holder also holds the role. |
+| `assignedToAffiliateNumber` | `String` | `null` | The number of the affiliate organisation the opportunity is assigned to. |
+| `assignedToTeamIdentifier` | `String` |  | The identifier of the team to assign the opportunity to. |
+| `assignedToUserIdentifier` | `String` |  | The identifier of the user to assign the opportunity to. |
+| `businessNumber` | `String` |  | The number of the business the lead belongs to, if known. |
+| `extraDetailsItems` | `[_CreateOpportunityExtraDetailsItem]` |  | The extra details for the opportunity. |
+| `funnelCode` | `String` |  | The code of the funnel. |
+| `leadContactDetails` | `LeadContactDetailsInput!` |  | The contact details for the lead. |
+| `leadType` | `String!` |  | The type of the lead. It must be one of the available lead types and can't be changed after the lead is created. It can only be empty when a single lead type is available, and a new lead then gets that type. |
+| `legalEntity` | `ActiveLegalEntityInput` |  | The legal entity to link to the business lead, replacing any it already has. It's found by its name, type and legal address. An active one is linked as it is. A draft one is activated, after it's completed with these details if it's missing data. If there's none, a new active one is created with these details. |
+| `loaReference` | `String` |  | The id of a letter-of-authority file already stored on the broker's affiliate organisation. Business sales are rejected when this does not match an attachment on that organisation. Other lead types ignore it. |
+| `notes` | `String!` |  | Notes about the opportunity. |
+| `opportunityAddress` | `RichAddressInput` |  | The address for the opportunity. |
+| `paymentDetails` | `LeadPaymentDetailsInput` |  | The payment details to store for the lead. Equivalent to calling `storeBankDetailsForLead` separately. |
+| `productOfferingCode` | `String` |  | The code of the product offering, which every version of the offering shares. The opportunity gets the version of the offering that is active when the sales interaction is recorded. Only offerings sold on their own can be given by code, not offering fragments or add-ons. It can be given instead of productOfferingId, but not with it. |
+| `productOfferingId` | `String` |  | The ID of the product offering stored on the opportunity. When quotingParameters is present, this is also the offering the quote is for. It can't be given with productOfferingCode. |
+| `quotingParameters` | `SalesInteractionQuotingParametersInput` |  | Quoting parameters for the offering. When present, an offer is generated from them and that offer is accepted. |
+| `salesChannel` | `String` |  | The sales channel of the opportunity. |
+| `supplyPoints` | `[SalesInteractionSupplyPointInput]` |  | Supply points for the opportunity. |
+| `useSameAddressAsBilling` | `Boolean` | `false` | Whether to use the same address for billing. |
+
 ## `RecordSuccessfulPaymentInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `noticePriority` | `NoticePriority!` |  | The priority with which this information needs to be resolved. |
 | `payments` | `[SuccessfulPaymentDetailsInput]!` |  | A list of payments that have succeeded. The list may contain at most 250 items. |
+
+## `RecordSuccessfulPayoutInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `noticePriority` | `NoticePriority!` |  | The priority with which this information needs to be resolved. |
+| `payouts` | `[SuccessfulPayoutDetailsInput]!` |  | A list of payouts that have succeeded. The list may contain at most 250 items. |
 
 ## `RedeemLoyaltyPointsInput`
 
@@ -3104,6 +4310,7 @@ The input type for redeeming Loyalty Points.
 | `accountNumber` | `String!` |  | The account number. |
 | `accountUserId` | `ID` |  | The account user id. |
 | `points` | `Int!` |  | The number of Loyalty Points to redeem. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
 
 ## `RedeemReferralClaimCodeInput`
 
@@ -3123,6 +4330,26 @@ Required payload to redeem the benefit for partner reward referral scheme
 | `idempotencyKey` | `String!` |  | Unique constraint to prevent duplicate requests. |
 | `paymentId` | `ID!` |  | The ID of the payment to refund. |
 | `reason` | `String!` |  | Reason for refunding the payment. |
+
+## `RefundVoucherInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `voucherPurchaseId` | `ID!` |  | The ID of the voucher purchase to refund. |
+
+## `RegisterCustomerAssetInput`
+
+Input for registering a new customer asset
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | Account number. |
+| `name` | `String!` |  | Device name. |
+| `organisationDeviceId` | `String!` |  | Organisation-specific device ID. |
+| `physicalId` | `String!` |  | Physical device ID (e.g., VIN). |
+| `propertyId` | `Int!` |  | Property ID. |
+| `supplyPointId` | `Int` |  | Supply point ID. |
+| `type` | `CustomerAssetTypeEnum` |  | Device type (one of: EV, EVSE, HEAT_PUMP, INVERTER, SMART_METER, STORAGE_HEATER, THERMOSTAT). |
 
 ## `RegisterLeadFlowStatusEventInput`
 
@@ -3150,7 +4377,8 @@ Required payload to redeem the benefit for partner reward referral scheme
 |---|---|---|---|
 | `bundleId` | `String!` |  | Register a push notification binding. A push notification binding connects an account user to a specific application running on a specific device through a 'registration token' (Android) or 'device token' (iOS). Using this binding we can send push notifications to the account user's devices. |
 | `expiresAt` | `DateTime` |  | The time at which the push notification binding expires. |
-| `service` | `String` |  | The push notification service the application is registered with. For iOS applications this will be 'APNS' and for Android applications this will be 'GCM'. For iOS Sandbox applications, the value is 'APNS_SANDBOX'. |
+| `externalProvider` | `NotifiableApplicationExternalProvider` |  | The provider that delivers push notifications for the application: `PINPOINT` for AWS Pinpoint / `FCM` for Firebase Cloud Messaging. Disambiguates apps that share a bundle ID and service but use different providers. Defaults to `PINPOINT` when omitted. |
+| `service` | `String` |  | The push notification service the application is registered with. Pinpoint: `'GCM'` for Android / `'APNS'` for iOS / `'APNS_SANDBOX'` for iOS Sandbox applications. Firebase: `'ANDROID_FCM'` for Android / `'IOS_FCM'` for iOS applications. Must belong to the given `externalProvider`, which defaults to `PINPOINT` when omitted. |
 | `token` | `String!` |  | Device push notification token. |
 
 ## `RegularTriggeredScheduleInput`
@@ -3162,6 +4390,13 @@ A payment schedule which triggers a payment at regular intervals.
 | `frequency` | `ScheduleFrequencyEnum` | `MONTHLY` | The based unit of frequency at which payments are to be taken. |
 | `frequencyMultiplier` | `Int` | `1` | The multiple of the frequency at which payment are taken; should be between 1 and 11. |
 | `paymentDay` | `Int` | `1` | The day of the month/week at which to take payment; allowed values: -28 to 28 (excl. 0) for 'MONTHLY', -7 to 7 (excl. 0) for 'WEEKLY'. Negative values count backwards from the end of the month/week. |
+
+## `RemoveBankDetailsForLeadInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `leadNumber` | `String!` |  | The unique number of the lead to remove bank details for. |
+| `paymentMethodReference` | `ID!` |  | The uuid that references the bank details to remove. |
 
 ## `RemoveCampaignFromAccountInput`
 
@@ -3177,6 +4412,13 @@ A payment schedule which triggers a payment at regular intervals.
 |---|---|---|---|
 | `campaignId` | `String!` |  | The campaign ID. |
 | `campaignItemIds` | `[String]!` |  | The IDs of the items to remove. |
+
+## `RemovePartnerUserFromTeamInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `partnerTeamNumber` | `String!` |  | The number of the partner team to remove the user from. |
+| `partnerUserNumber` | `String!` |  | The number of the partner user to remove from the team. |
 
 ## `RemovePropertyFromHierarchyInput`
 
@@ -3195,6 +4437,13 @@ Input fields for Repayment Intervention.
 |---|---|---|---|
 | `reason` | `String` |  | The Repayment Intervention reason. |
 | `repaymentId` | `ID!` |  | The repayment ID. |
+
+## `ReplacePartnerReferencesInputType`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `partnerNumber` | `String!` |  | The partner to set references for. |
+| `references` | `[OrganisationReferenceInput]!` |  | External references attached to the organisation, keyed by namespace. Supplying an empty list clears all references. Supplying a non-empty list replaces the full set of references. |
 
 ## `ReporterInput`
 
@@ -3229,16 +4478,24 @@ Input type for the RequestPasswordReset mutation.
 | `accountNumber` | `String!` |  | The account number for the requested ledger's account. |
 | `amountInMinorUnit` | `Int!` |  | The amount to be repaid. |
 | `idempotencyKey` | `String!` |  | Unique constraint to prevent duplicate requests. |
-| `instructionReference` | `String` |  | Optional. The instruction that should be used for transferring money to the customer. Note if specified, this will be preferred over the `method` input if both are given. |
+| `instructionReference` | `String` |  | The instruction that should be used for transferring money to the customer. This field is required if method is not provided. If both are specified, this will be preferred over the method input. |
 | `ledgerNumber` | `String` |  | The ledger number from which the repayment will be requested. |
-| `method` | `RequestableRepaymentMethod` | `null` | The method by which the money will be transferred to the customer. |
+| `method` | `RequestableRepaymentMethod` | `null` | The method by which the money will be transferred to the customer. This field is required if instruction_reference is not provided. |
 | `reason` | `String` |  | The reason for the repayment. |
+| `reasonCode` | `RepaymentReason` |  | The reason code classifying the repayment request. Defaults to PARTIAL_CREDIT_REFUND if not provided. |
 
-## `ResetPasswordMutationInput`
+## `RescindContractInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `clientMutationId` | `String` |  |  |
+| `identifier` | `NonEmptyString!` |  | The unique identifier of the contract to rescind. |
+
+## `ResetPasswordMutationInput`
+
+Input for resetting a password.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
 | `password` | `String!` |  |  |
 | `token` | `String!` |  |  |
 | `userId` | `String!` |  |  |
@@ -3251,12 +4508,38 @@ Input type for the RequestPasswordReset mutation.
 | `token` | `String!` |  | The token from the presigned url. |
 | `userId` | `String!` |  | A base64 bytestring representing the user's unique id. |
 
+## `RestorePreviousAgreementInput`
+
+Required information for restoring the agreement that was in place before a rescinded agreement.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `ID!` |  | The number of the account that the agreement rescission belongs to. |
+| `number` | `ID!` |  | The number of the agreement rescission whose previous agreement should be restored. |
+| `reason` | `String` |  | The reason for restoring the previous agreement. At most 512 characters. |
+
 ## `ResumeCollectionProcessInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `number` | `String!` |  | Collection process number to resume. |
 | `reason` | `String!` |  | Reason for resuming collection process. |
+
+## `RetireCustomerAssetInput`
+
+Input for retiring a customer asset
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `customerAssetId` | `ID!` |  | Customer asset ID. |
+| `retiredAt` | `DateTime` |  | The date and time when the asset was retired (defaults to now if not provided). |
+
+## `RetrieveSupplyAccountByCupsIdentifierInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `cups` | `String!` |  | The CUPS to look up. 22-character CUPS are accepted and normalised. |
+| `marketType` | `CupsMarketType` |  | The market the CUPS is expected to belong to. When given, the lookup only matches a supply point in that market - a CUPS on supply in the other market returns null. |
 
 ## `ReverseEnrollmentInput`
 
@@ -3290,6 +4573,12 @@ Input required to reverse a LeaveSupplier journey.
 |---|---|---|---|
 | `identifier` | `NonEmptyString!` |  | The unique identifier of the contract to revoke. |
 
+## `RevokePartnerUserAccessInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `partnerUserNumber` | `String!` |  | The number of the partner user to delete. |
+
 ## `RevokeUserAccessFromBusinessInput`
 
 | Field | Type | Default | Description |
@@ -3308,13 +4597,15 @@ A postal address. This data model is based on the structure used by Google's [li
 | `country` | `String` |  | ISO 3166-1 alpha-2 code of the country this address belongs to, e.g. `AU`, `GB`, `JP`, `NZ`. |
 | `deliveryPointIdentifier` | `String` |  | Identifier used by the local postal service for this address, e.g. AU DPID, GB postcode + Delivery Point Suffix, US Zip-9 + Delivery Point. This is the value that gets encoded in the barcode printed on the envelope by large-volume bulk mail providers. |
 | `dependentLocality` | `String` |  | UK dependent localities, or neighbourhoods or boroughs in some other locations. |
+| `geographicalId` | `String` |  | Identifier for this address in its territory's official address register, e.g. DAR ID in DK, UPRN in GB, G-NAF ID in AU. |
 | `locality` | `String` |  | City or town portion of an address, e.g. US city, AU suburb/town, NZ suburb and city/town, IT comune, UK post town. |
 | `name` | `String` |  | A personal name. |
 | `organization` | `String` |  | The name of a business or organisation. |
 | `postalCode` | `String` |  | Postal code (ZIP code in the US). |
 | `sortingCode` | `String` |  | Sorting code, e.g. FR CEDEX code. This field is not used in many countries. |
 | `streetAddress` | `String` |  | At most one of this field and `structured_street_address` can be supplied. This is a divergence from `RichAddressType.street_address`, where the field is always supplied; if `structured_street_address` is present, it's generated from that. |
-| `structuredStreetAddress` | `GenericScalar` |  | At most one of this field and `street_address` can be supplied. ### `AU`: Australia The following keys may be present; all are optional. All keys have string values, and their meaning is the same as their aseXML counterparts. (Note that, unlike aseXML, all keys are provided at the top level, rather than being nested.) - `flat_or_unit_type` - `flat_or_unit_number` - `floor_or_level_type` - `floor_or_level_number` - `building_or_property_name` - `location_descriptor` - `lot_number` - `house_number_1` - `house_number_suffix_1` - `house_number_2` - `house_number_suffix_2` - `street_name` - `street_type` - `street_suffix` - `postal_delivery_type` - `postal_delivery_number_prefix` - `postal_delivery_number_value` - `postal_delivery_number_suffix` ### `JP`: Japan The following keys may be present; all are optional. If keys are empty, they may be omitted from the response entirely. - `chome` - `banchi` - `go` - `edaban` - `kana_building_name` - `kanji_building_name` - `building_number` - `room_number` - `address_code` - `physical_location_identifier` - `kana_company_name` - `kanji_company_name` ### `NZ`: New Zealand The following keys may be present; all are optional. If keys are empty, they may be omitted from the response entirely. - `flat_or_unit_type` - `flat_or_unit_number` - `floor_or_level_type` - `floor_or_level_number` - `property_name` - `building_name` - `house_number_1` - `house_number_suffix_1` - `house_number_2` - `house_number_suffix_2` - `street_prefix` - `street_name` - `street_type` - `street_suffix` - `rural_delivery_number` - `mailtown` - `postal_delivery_type` - `postal_delivery_location` - `postal_delivery_number_prefix` - `postal_delivery_number_value` - `postal_delivery_number_suffix` |
+| `structuredStreetAddress` | `GenericScalar` |  | At most one of this field and `street_address` can be supplied. ### `AU`: Australia The following keys may be present; all are optional. All keys have string values, and their meaning is the same as their aseXML counterparts. (Note that, unlike aseXML, all keys are provided at the top level, rather than being nested.) - `flat_or_unit_type` - `flat_or_unit_number` - `floor_or_level_type` - `floor_or_level_number` - `building_or_property_name` - `location_descriptor` - `lot_number` - `house_number_1` - `house_number_suffix_1` - `house_number_2` - `house_number_suffix_2` - `street_name` - `street_type` - `street_suffix` - `postal_delivery_type` - `postal_delivery_number_prefix` - `postal_delivery_number_value` - `postal_delivery_number_suffix` ### `IT`: Italy Unlike the countries above, these keys are not individually optional: if you supply a structured street address you must provide all three, otherwise use the single-line `street_address` field instead. - `street_type`: e.g. `Via`, `Corso`, `Piazza` - `street_name`: e.g. `Garibaldi` - `street_number`: e.g. `67` ### `JP`: Japan The following keys may be present; all are optional. If keys are empty, they may be omitted from the response entirely. - `chome` - `banchi` - `go` - `edaban` - `kana_building_name` - `kanji_building_name` - `building_number` - `room_number` - `address_code` - `physical_location_identifier` - `kana_company_name` - `kanji_company_name` ### `NZ`: New Zealand The following keys may be present; all are optional. If keys are empty, they may be omitted from the response entirely. - `flat_or_unit_type` - `flat_or_unit_number` - `floor_or_level_type` - `floor_or_level_number` - `property_name` - `building_name` - `house_number_1` - `house_number_suffix_1` - `house_number_2` - `house_number_suffix_2` - `street_prefix` - `street_name` - `street_type` - `street_suffix` - `rural_delivery_number` - `mailtown` - `postal_delivery_type` - `postal_delivery_location` - `postal_delivery_number_prefix` - `postal_delivery_number_value` - `postal_delivery_number_suffix` ### `US`: United States The following keys may be present; all are optional. If keys are empty, they may be omitted from the response entirely. - `primary_number` - `primary_name_prefix_dir` - `primary_name` - `primary_name_suffix` - `primary_name_suffix_dir` - `secondary_name` - `secondary_number` |
+| `subAdministrativeArea` | `String` |  | Second-level administrative subdivision, e.g. US county. Only populated for addresses in countries where this concept is relevant. For all other countries this field will be blank. |
 
 ## `RiskListItemInputType`
 
@@ -3322,6 +4613,7 @@ A postal address. This data model is based on the structure used by Google's [li
 |---|---|---|---|
 | `identifierTypeName` | `String!` |  | The type of the risk identifier to be added or removed from the risk list. |
 | `identifierValue` | `String!` |  | The value of the risk identifier to be added or removed from the risk list. |
+| `reason` | `String` |  | The reason the risk identifier is being added to the risk list. Ignored when removing items from the risk list. |
 | `validTo` | `DateTime` |  | The date and time until which the risk identifier is valid. If not provided, the risk identifier will be valid indefinitely. |
 
 ## `RunAgreementRolloverInput`
@@ -3329,6 +4621,33 @@ A postal address. This data model is based on the structure used by Google's [li
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `agreementRolloverNumber` | `String!` |  | Number of the agreement rollover that is going to be executed. |
+
+## `SEPADirectDebitDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountHolder` | `String!` |  | The name of the account holder. |
+| `bankCode` | `String!` |  | The bank code of the bank account. |
+| `branchCode` | `String!` |  | The branch code of the bank account. |
+| `countryCode` | `String!` |  | The country code of the bank account. |
+| `fingerprint` | `String` |  | The unique digital identifier of this bank account. |
+| `lastFourDigits` | `String!` |  | The last four digits of the IBAN. |
+
+## `SMSContentInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `body` | `String!` |  | The SMS message body. |
+| `fromNumber` | `String!` |  | The sender phone number. |
+| `toNumber` | `String!` |  | The recipient phone number. |
+
+## `SalesChannelByCodeInput`
+
+Input for retrieving a sales channel by its code.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `code` | `String!` |  | The code of the sales channel to retrieve. |
 
 ## `SalesDetailsInput`
 
@@ -3343,7 +4662,6 @@ Input type for specifying sales details.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `funnelCode` | `String!` |  | The code of the funnel to get the schema for. |
-| `includeDeprecatedFields` | `Boolean` | `false` | Whether to include deprecated fields in the schema. |
 
 ## `SalesFunnelsInput`
 
@@ -3363,7 +4681,51 @@ Information about the sale to associate with the account.
 | `organisationNumber` | `String` |  | Optional number of the affiliate organisation. |
 | `referralCode` | `String` |  | The referral code used by the customer when signing up. |
 | `salesChannel` | `String` |  | Sales channel. |
+| `salesRecordIdentifier` | `UUID` |  | Optional identifier of an existing sales record. When provided, the other sales information fields are ignored. |
 | `urn` | `String` |  | Unique reference number. |
+
+## `SalesInteractionAdditionalContactDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `email` | `String` |  | The email address of the contact. An email address or a phone number is required. |
+| `familyName` | `String!` |  | The family name of the contact. |
+| `givenName` | `String!` |  | The given name of the contact. |
+| `nationalId` | `String` |  | The national ID of the contact. Some clients require it. It must differ from the account holder's national ID. |
+| `phoneNumber` | `String` |  | The mobile phone number of the contact. An email address or a phone number is required. |
+| `role` | `SalesInteractionAdditionalContactRole!` |  | The role of the contact. It must be one of the lead contact roles available to this client. |
+
+## `SalesInteractionProductComponentInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `productCode` | `ID!` |  | Product code. |
+| `quotingParams` | `[SalesInteractionProductFieldValueInput!]!` |  | Product field answers for this product. Omit a checkbox that was left unticked, and omit a field whose only allowed value is already fixed. |
+
+## `SalesInteractionProductFieldValueInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `code` | `String!` |  | Quoting parameter code. |
+| `value` | `String!` |  | The field's value, as entered. |
+
+## `SalesInteractionQuotingParametersInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `productComponents` | `[SalesInteractionProductComponentInput!]!` |  | Product components and the quoting parameters used to price them. |
+| `quotePeriodEndDatetime` | `DateTime` |  | End of the quote period for every product in this offering. Defaults to one year after the start when omitted. |
+| `quotePeriodStartDatetime` | `DateTime` |  | Start of the quote period for every product in this offering. Defaults to the start of the current day when omitted. |
+| `terms` | `[QuotingTermInput!]` |  | The contract terms to apply to the quote. |
+
+## `SalesInteractionSupplyPointInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `externalIdentifier` | `String!` |  | The supply point ID. |
+| `industryData` | `[SupplyPointIndustryDataInput!]` |  | Submitted industry data for the supply point, which skips the industry fetch entirely. Each code must be a field configured for the supply point's market, and together they must cover every field the market requires. |
+| `marketName` | `String!` |  | The product's market name. |
+| `quotingRates` | `[QuotingRateScheduleInput!]` |  | The rates to quote for this supply point, grouped by the period they apply over. |
 
 ## `SalesRecordInput`
 
@@ -3372,6 +4734,29 @@ Information about the sale to associate with the account.
 | `affiliateOrganisationName` | `String` |  | The name of the affiliate organisation associated with the sales record. |
 | `opportunityNumber` | `String` |  | The opportunity code associated with the sales record. |
 | `salesChannel` | `String` |  | The sales channel associated with the sales record. |
+
+## `SaveCreditCheckOutcomeInput`
+
+The credit check outcome to validate and persist.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `entityReference` | `EntityReferenceInput!` |  | Reference identifying the Kraken entity an outcome belongs to. |
+| `financialParameters` | `FinancialParametersInput` |  | Optional financial parameters derived from the outcome. |
+| `metadata` | `CreditCheckMetadataInput!` |  | Metadata about the credit check: agency, type, timing, and identifiers. |
+| `outcome` | `CreditCheckOutcomeDataInput!` |  | Decision and risk classification returned by the agency. |
+| `rawPayload` | `CreditCheckRawPayloadInput` |  | Optional raw request and response payloads for audit purposes. |
+| `scores` | `CreditScoresInput` |  | Optional numeric scores returned by the agency. |
+
+## `SaveLeadLegalEntityInput`
+
+The legal entity to link to a business lead: either an existing one, or a new draft one to create. Exactly one of `existingLegalEntity` and `newLegalEntity` must be given.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `existingLegalEntity` | `LeadExistingLegalEntityInput` |  | An existing legal entity to link, updating it first if details are given. |
+| `leadNumber` | `String!` |  | The number of the lead to link the legal entity to. |
+| `newLegalEntity` | `DraftLegalEntityDetailsInput` |  | The details of a new draft legal entity to create and link. |
 
 ## `SchemeLabelInput`
 
@@ -3385,6 +4770,20 @@ Information about the sale to associate with the account.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `id` | `ID` |  | The ID of the internal company to retrieve. |
+
+## `SearchExternalReferralsInput`
+
+Filters for searching external referrals. Give at least one filter. Only referrals that match every given filter are returned. A list filter matches referrals with any of its values, and can hold at most 100 values.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumbers` | `[String!]` |  | The numbers of the accounts of the party held in Kraken. At most 100. |
+| `createdAfter` | `DateTime` |  | Only return referrals created after this time (exclusive). A time without a timezone is read as local time. |
+| `externalReferences` | `[String!]` |  | The identifiers of the party held in the external system. At most 100. |
+| `externalStatus` | `ReferralStatus` |  | The status of the referral for the external party. |
+| `referralSchemeCodes` | `[String!]` |  | The codes of the referral schemes. At most 100. |
+| `referralUuids` | `[UUID!]` |  | The UUIDs of the external referrals. At most 100. |
+| `status` | `ReferralStatus` |  | The status of the referral for the party held in Kraken. |
 
 ## `SearchLeadFilters`
 
@@ -3450,7 +4849,7 @@ Input type for security deposit details. This is used to set up a security depos
 |---|---|---|---|
 | `partial` | `Boolean` |  | Whether the `selectedQuotedProductIds` only contain a subset of all quoted supply points for the given `quoteCode`. Defaults to `false`, i.e. `selectedQuotedProductIds` must contain a quoted product ID for every quoted supply point in the quote. |
 | `quoteCode` | `String!` |  | Quote code. |
-| `selectedQuotedProductIds` | `[ID]!` |  | IDs of the quoted products to be selected. |
+| `selectedQuotedProductIds` | `[ID!]!` |  | IDs of the quoted products to be selected. |
 
 ## `SelectUserVehicleInput`
 
@@ -3486,10 +4885,42 @@ Options for selecting the user's vehicle or charge point.
 | `stepId` | `ID!` |  | The ID of the SmartFlex onboarding step to complete. |
 | `wizardId` | `ID!` |  | The ID of the SmartFlex onboarding wizard. |
 
+## `SendAgreementRescissionMessageInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `number` | `ID!` |  | The number of the agreement rescission for which the message will be sent. |
+
+## `SendInkOutboundMessageInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `newMessage` | `InkSendMessageInput!` |  | The message to send. |
+| `replyToMessageRelayId` | `ID` |  | The relay ID of the message we want to reply to. Required for WhatsApp messages. |
+| `shouldCloseConversation` | `Boolean` |  | Whether to close the conversation. |
+| `useFullReplyThread` | `Boolean` | `false` | Whether to attach the full reply thread to an email reply. |
+
+## `SendRetentionOfferGroupInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `agreementRolloverNumber` | `String!` |  | Number of the agreement rollover to send the retention offer group for. |
+
+## `SendTrustpilotReviewInvitationInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | The number of the account the review invitation relates to. |
+| `sendAt` | `DateTime` |  | The datetime at which Trustpilot should send the invitation. If omitted, the invite will be sent at 8am the following day. |
+| `templateId` | `String` |  | The id of the Trustpilot template to use for the invitation. If omitted, Trustpilot will fall back to a default template for the client's language (not the account user's preferred language. If the template id is wrong, Trustpilot will not send the email, and you won't be notified of an error. |
+| `userId` | `ID!` |  | The id of the account user to send the review invitation to. |
+
 ## `SendVerificationEmailInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `accountNumber` | `String` |  | The account number associated with the email address. |
+| `accountUserNumber` | `String` |  | The account user whose email address is being verified. |
 | `email` | `String!` |  | The email address to be verified. |
 
 ## `SetLoyaltyPointsUserInput`
@@ -3500,6 +4931,7 @@ The input type for setting the Loyalty Points user.
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number. |
 | `newLoyaltyPointsUserId` | `String!` |  | The account user receiving the points. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
 
 ## `SetOpportunityOutcomeInput`
 
@@ -3516,6 +4948,26 @@ The input type for setting the Loyalty Points user.
 | `fromDate` | `Date!` |  | The date from which this method is preferred. |
 | `ledgerNumbers` | `[String]!` |  | The ledgers for which this is the preference. |
 | `paymentMethod` | `String!` |  | The ID of the preferred payment method for automatic preferences. |
+
+## `SetQuoteConfigurationRatesRequestErrorsInput`
+
+Input for setting errors on a quote configuration rates request.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `errors` | `[RateRequestedErrorInput]!` |  | The list of rate request errors to store. Pass an empty list for a successful response. |
+| `ratesRequestIdentifier` | `UUID!` |  | The identifier of the rates request to update. |
+
+## `SetScheduleCollectionMethodInput`
+
+Input type for setting a payment schedule's collection method. Requires an `account_number`, `schedule_id`, `payment_method_id` and `from_date`.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | The account number the schedule belongs to. |
+| `fromDate` | `Date!` |  | The date from which the payment method should take effect. |
+| `paymentMethodId` | `ID!` |  | The ID of the payment method to use for collection. |
+| `scheduleId` | `ID!` |  | The ID of the schedule whose collection method will be updated. |
 
 ## `SetUpDirectDebitInstructionForBusinessInput`
 
@@ -3545,54 +4997,6 @@ The input type for setting the Loyalty Points user.
 | `owners` | `[OwnerInput]` |  | The owners of the financial account this instruction represents. |
 | `useForAutomatedPayments` | `Boolean` |  | Set newly created payment instruction as the active payment preference. |
 | `validFrom` | `DateTime!` |  | The date-time that the instruction is valid from. |
-
-## `ShareGoodsQuoteInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `email` | `String!` |  | The email to share the quote with. |
-| `quoteCode` | `String!` |  | The quote to share. |
-
-## `SimpleServicesAgreementTransferInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `accountNumber` | `String!` |  | The account number to transfer agreements from. |
-| `productCode` | `String!` |  | The product code for the agreement to be transferred. |
-
-## `SimpleServicesEnrollmentMarketInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `externalIdentifier` | `String` |  | The market supply point identification number. |
-| `marketDataSource` | `SimpleServicesMarketDataSourceInput` |  | The source of market data for the enrollment. |
-| `requestedSupplyStartDate` | `Date!` |  | The requested supply start date for the enrollment. |
-
-## `SimpleServicesMarketDataSourceInput`
-
-Source of market data for Simple Services enrollment. Exactly one of the following must be provided: - quoted_supply_point_data: Use a pre-created QuotedSupplyPoint - product_catalog_data: Use product catalog characteristics - agreement_transfer_data: Transfer existing agreements from another account
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `agreementTransferData` | `SimpleServicesAgreementTransferInput` |  | Data for enrollment via agreement transfer. Callers must include an associated account number and product code. If the account spans multiple properties, the group header property identifies the target property. |
-| `productCatalogData` | `SimpleServicesProductCatalogInput` |  | Data for enrollment using product catalog characteristics. |
-| `quotedSupplyPointData` | `SimpleServicesQuotedSupplyPointInput` |  | Data for enrollment using a pre-created QuotedSupplyPoint. |
-
-## `SimpleServicesProductCatalogInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `monthlyPaymentAmount` | `Int` |  | The monthly payment amount to set for a regular payment schedule. |
-| `product` | `String!` |  | The code of the product to be enrolled. |
-| `productCharacteristicsList` | `[CharacteristicValueInput]` |  | List of product characteristics for the selected product. |
-| `ratesAgreedAt` | `DateTime` |  | The datetime when the rates of the product were agreed. This is usually the datetime corresponding to when the quote/offer was generated. |
-| `supplyPointCharacteristicsList` | `[CharacteristicValueInput]` |  | List of supply point characteristics. |
-
-## `SimpleServicesQuotedSupplyPointInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `quotedSupplyPointId` | `ID!` |  | The id of the QuotedSupplyPoint created for the supply point. |
 
 ## `SmartControlInput`
 
@@ -3677,6 +5081,14 @@ Source of market data for Simple Services enrollment. Exactly one of the followi
 | `userNumber` | `String!` |  | The number of the user that needs verification. |
 | `verificationType` | `CustomerVerificationType!` |  | The type of verification to start. |
 
+## `StartGroupedCollectionProcessInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | Account number that the previous collection process must belong to. |
+| `configCode` | `String!` |  | Collection process config code. |
+| `previousCollectionProcessNumber` | `String!` |  | Number of an existing collection process to group with the newly created one. |
+
 ## `StartReAuthenticationInput`
 
 | Field | Type | Default | Description |
@@ -3700,6 +5112,14 @@ Source of market data for Simple Services enrollment. Exactly one of the followi
 | `fromDate` | `Date!` |  | The date from which automated payments should not be collected. |
 | `ledgerNumbers` | `[String]!` |  | The ledgers for which this is the preference. |
 
+## `StoreBankDetailsForLeadInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `bankDetails` | `BankDetailsInput!` |  | The bank account details to store. |
+| `leadNumber` | `String!` |  | The unique number of the lead to store bank details for. |
+| `paymentCommsDeliveryPreference` | `PaymentCommsDeliveryPreferenceChoices` |  | The preferred delivery method for payment communications. |
+
 ## `StoreDirectDebitPaymentMethodDetailsInput`
 
 | Field | Type | Default | Description |
@@ -3717,9 +5137,41 @@ The input for storing a new payment instruction created through the embedded pro
 | `accountNumber` | `String!` |  | The account number. |
 | `instructionType` | `PaymentType!` |  | The type of the new payment instruction. |
 | `ledgerNumber` | `String` |  | **WARNING: Will be mandatory in future versions** The number of the ledger to which the instructions will be linked. |
+| `setupChannel` | `SetupChannel` |  | The channel the payment method was set up through. |
 | `useForAutomatedPayments` | `Boolean` |  | Set newly created payment instruction as the active payment preference. |
 | `validFrom` | `DateTime` |  | The datetime from which the instruction is vaild. If not specified, defaults to the current datetime. |
 | `vendorReference` | `String!` |  | The vendor's reference for this payment method. |
+
+## `SubjectAdditionInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `NonEmptyString!` |  | The account number of the account to add as a subject. |
+| `effectiveFrom` | `Date!` |  | The date from which the account becomes a subject. A date on or before today is only accepted if the membership does not overlap a period when the contract had terms. |
+| `effectiveTo` | `Date` |  | The date on which the account's subject membership ends. Defaults to the contract's end date when omitted. |
+
+## `SubjectRemovalInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `NonEmptyString!` |  | The account number of the subject account to remove. |
+
+## `SubjectUpdateInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `NonEmptyString!` |  | The account number of the subject account to update. |
+| `effectiveFrom` | `Date!` |  | The start date of the account's subject membership. When it differs from the existing date and either is on or before today, the period between them must not overlap a period when the contract had terms. |
+| `effectiveTo` | `Date` |  | The new end date of the account's subject membership. Omit to keep the existing end date (or default to the contract's end date). When it differs from the existing end and either is on or before today, the period between them must not overlap a period when the contract had terms. |
+
+## `SubmitSupplyPointReadingsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `externalIdentifier` | `ID!` |  | The market-specific supply point identifier. |
+| `marketName` | `String!` |  | The market in which the supply point exists. |
+| `readingType` | `ReadingTypes!` |  | The type of readings being submitted. |
+| `readings` | `[SupplyPointReadingInput]!` |  | Readings to submit to Amphio. |
 
 ## `SuccessfulPaymentDetailsInput`
 
@@ -3727,11 +5179,26 @@ The input for storing a new payment instruction created through the embedded pro
 |---|---|---|---|
 | `actionIntent` | `PaymentActionIntentOneOfInput!` |  | The payment action intent details that identify the target for this payment. |
 | `amount` | `Int!` |  | The payment amount in the minor unit of currency. |
-| `customerReference` | `String!` |  | The description of the payment, as shown to the customer. |
+| `customerReference` | `String` |  | The description of the payment, as shown to the customer. |
 | `paymentDate` | `Date!` |  | The date when the payment was made. |
 | `paymentMethod` | `PaymentMethodInput!` |  | The details of the payment method used for this payment. |
 | `reference` | `String!` |  | The reference used to uniquely identify this payment. |
-| `succeededAt` | `DateTime!` |  | The datetime when the payment succeeded. |
+| `succeededAt` | `DateTime!` |  | The timezone aware datetime when the payment succeeded. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payment entered the reported state. |
+
+## `SuccessfulPayoutDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `actionIntent` | `PayoutActionIntentInput!` |  | The payout action intent details that identify the target for this payout. |
+| `amount` | `Int!` |  | The payout amount in the minor unit of currency. |
+| `customerReference` | `String!` |  | The description of the payout, as shown to the customer. |
+| `paymentDate` | `Date!` |  | The date when the payout was made. |
+| `paymentMethod` | `PaymentMethodInput!` |  | The details of the payment method used for this payout. |
+| `paymentUuid` | `String` |  | If this payout is a refund, the Kraken-assigned UUID of the payment being refunded. |
+| `reference` | `String!` |  | The reference used to uniquely identify this payout. |
+| `succeededAt` | `DateTime!` |  | The timezone aware datetime when the payout succeeded. |
+| `timestamp` | `DateTime!` |  | The timezone aware datetime when the payout entered the reported state. |
 
 ## `SupplyPoint`
 
@@ -3740,9 +5207,15 @@ The input for storing a new payment instruction created through the embedded pro
 | `annualConsumption` | `Float` |  | Last year energy consumption. |
 | `contractualMaxPower` | `[Decimal]` |  | List max power values per each period. |
 | `cups` | `String` |  | Supply point CUD code. |
-| `estimatedMonthlyFeeInCents` | `Int` |  | The estimated cost of energy/gas per month in eurocents. |
 | `productId` | `Int` |  | Chosen product id. |
 | `type` | `String` |  | Whether supply point is gas or electricity. |
+
+## `SupplyPointIdentifierInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `externalIdentifier` | `String!` |  | The external identifier of the supply point. |
+| `marketName` | `SupplyPointMarketName!` |  | The market the supply point belongs to. |
 
 ## `SupplyPointIdentifierToMarketNameMappingInput`
 
@@ -3751,12 +5224,48 @@ The input for storing a new payment instruction created through the embedded pro
 | `marketName` | `NonEmptyString!` |  | Name of the market (GBR_ELECTRICITY, AUS_ELECTRICITY, etc...). |
 | `supplyPointExternalIdentifier` | `NonEmptyString!` |  | Supply point identifier (NMI, MPAN, MPRN, etc...). |
 
+## `SupplyPointIndustryDataInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `code` | `String!` |  | Field code from the client supply-point field configuration. Nested fields use a dotted path, for example 'contracted_powers.period_1'. |
+| `value` | `String!` |  | Stored value for the field. Choice fields take the configured value, not the display label. Omitted fields keep the value fetched from industry. |
+
+## `SupplyPointIndustryDataItemInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `code` | `String!` |  | The field definition code, as returned by `supplyPointFieldDefinitions`. Dotted codes such as 'contracted_powers.period_1' are sent flat; the server nests them. |
+| `value` | `String` |  | The value for the field, in the same form `SupplyPointIndustryDataItemType.rawValue` returns: the stored value of a choice rather than its label, `true` / `false` for a boolean, and an ISO date. Omit or send null to store no value. |
+
 ## `SupplyPointInfoInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `externalIdentifier` | `String!` |  | The supply points external identifier. |
 | `marketName` | `String!` |  | The market of the supply point. |
+
+## `SupplyPointReadingInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `deviceId` | `String` |  | Optional device identifier. |
+| `direction` | `Direction!` |  | Direction of utility flow. |
+| `intervalEnd` | `DateTime!` |  | Exclusive end of the reading interval. |
+| `intervalStart` | `DateTime!` |  | Inclusive start of the reading interval. |
+| `quality` | `Quality!` | `ESTIMATE` | Quality of the reading. |
+| `registerId` | `String` |  | Optional register identifier. |
+| `source` | `ManualMeterReadingSource!` | `CLIENT` | How the reading was obtained. |
+| `units` | `Units!` |  | Units for the reading value. |
+| `value` | `Decimal!` |  | The reading value. |
+
+## `SupplyPointSecurityDepositInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `depositInput` | `SecurityDepositInput!` |  | The security deposit input for the supply point. |
+| `externalIdentifier` | `NonEmptyString!` |  | The external identifier number of the supply point. |
+| `marketName` | `NonEmptyString!` |  | The name of the market of the supply point. |
 
 ## `SupplyPointTaxAdjustmentInput`
 
@@ -3783,6 +5292,16 @@ Input type for switching an account to a variable payment schedule. Requires an 
 | `ledgerNumber` | `String!` |  | Number of the ledger associated with the current payment schedule. |
 | `note` | `String` |  | A note to be added to the payment schedule to explain the change. |
 | `targetChangeDate` | `Date` |  | The date from which the variable payment schedule should start. Defaults to today. |
+
+## `TargetInput`
+
+Input for specifying which target to query billing configurations for. Exactly one of account_number, portfolio_number, or ledger_id must be provided.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String` |  | Account number. |
+| `ledgerId` | `ID` |  | Supplementary ledger ID. |
+| `portfolioNumber` | `String` |  | Portfolio number. |
 
 ## `TaxAdjustmentConfigurationInput`
 
@@ -3814,8 +5333,9 @@ Input type for the TaxAdjustmentConfiguration term.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `contractNote` | `ContractNoteInput` |  | Optional note to capture at the point of termination. |
 | `identifier` | `NonEmptyString!` |  | The unique identifier of the contract to terminate. |
-| `validTo` | `DateTime!` |  | The day and time until the contract remains valid. Must not be beyond the current contract end date. |
+| `validToDate` | `IndustryMidnightAlignedDateField!` |  | The date until the contract remains valid. Must not be beyond the current contract end date. |
 | `waiveExitFee` | `Boolean` | `false` | Whether to waive any exit fees associated with the contract or not. |
 
 ## `TerminateCreditTransferPermissionInput`
@@ -3840,10 +5360,16 @@ Input type for the TerminationFeeTerm.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `amount` | `Decimal!` |  | The amount of the termination fee. |
-| `feeType` | `NonEmptyString!` |  | The type of termination fee. |
 | `isVariable` | `Boolean` |  | Whether the term is variable. |
-| `marketName` | `NonEmptyString!` |  | The market associated with the termination fee. |
+| `marketConfigs` | `[TerminationFeeMarketConfigInput]` |  | Per-market fee configurations. Required unless the deprecated 'amount', 'feeType' and 'marketName' fields are provided instead. |
+
+## `TerminationFeeMarketConfigInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `amount` | `Decimal!` |  | The fee amount (in lowest currency unit). |
+| `feeType` | `NonEmptyString!` |  | The type of termination fee. |
+| `marketName` | `NonEmptyString!` |  | The market associated with this fee configuration. |
 
 ## `TimeOfUseOverrideInput`
 
@@ -3860,8 +5386,9 @@ Input data to represent prices for particular moments and characteristics values
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `params` | `JSONString` |  | All params that can be associated to the value. |
-| `periodEnd` | `DateTime` |  | The value end of validity. |
+| `periodEnd` | `DateTime` |  | The value end of validity. Omit or set to null for an open-ended period. |
 | `periodStart` | `DateTime!` |  | The value start of validity. |
+| `recordedAt` | `DateTime` |  | When the time series entry was recorded, this value is only required if the parent time series' fixing strategy explicitly requires the input. In all other cases this field should be left null and let the backend set the value the timestamp of the mutation submissions. |
 | `value` | `Decimal!` |  | The time series value. |
 | `variant` | `VariantProfileInput` |  | All characteristics and schemes that can be associated to the value. |
 
@@ -3874,7 +5401,64 @@ Input type for defining a time series specification eligibility schedule. This i
 | `effectivePeriod` | `RateGroupEligibilityPeriodInput!` |  | The period during which this eligibility is effective. |
 | `isEligible` | `Boolean!` |  | Indicates if the time series specification is eligible. |
 | `productCode` | `String!` |  | The product code associated with the time series specification. |
+| `supplyPointIdentifier` | `String` |  | The external identifier of the supply point this schedule targets. When omitted, the schedule targets all agreements for the product. |
 | `timeSeriesSpecificationCode` | `String!` |  | The time series specification code. |
+
+## `TrancheTargetConfigurationInput`
+
+Input type for the TrancheTargetConfigurationType.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `isVariable` | `Boolean` |  | Whether the term is variable. |
+| `targetMarketConfiguration` | `[TrancheTargetMarketConfigurationInput]` |  | The target market configurations for this tranche. |
+
+## `TrancheTargetConfigurationTraitInput`
+
+Input type for the TrancheTargetConfiguration trait.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `targetMarketConfiguration` | `[TrancheTargetMarketConfigurationInput]` |  | The target market configurations for this tranche. |
+
+## `TrancheTargetFeeInput`
+
+Input type for creating a TrancheTargetFee contract term.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `isVariable` | `Boolean` |  | Whether the term is variable. |
+| `markets` | `[TrancheTargetFeeMarketInput]` |  | The per-market residual fees. |
+
+## `TrancheTargetFeeMarketInput`
+
+Input type for a single market's residual fee configuration.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `amount` | `Decimal` |  | The residual fee amount for this market. |
+| `feeType` | `FeeType!` | `RESIDUAL_FEE` | The type of fee applied to this market. Defaults to RESIDUAL_FEE. |
+| `marketIndexCode` | `String!` |  | The market index code associated with a fee type. |
+| `marketName` | `String` |  | The name of the market this residual fee configuration applies to. |
+| `unit` | `String` |  | The unit for the residual fee amount (e.g. '£/MWh'). |
+
+## `TrancheTargetFeeTraitInput`
+
+Input type for the TrancheTargetFee trait.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `markets` | `[TrancheTargetFeeMarketInput]` |  | The per-market residual fees. |
+
+## `TrancheTargetMarketConfigurationInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `calculationPeriodFrequency` | `CalculationPeriodFrequency` |  | The frequency at which the calculation period is assessed. |
+| `consumptionComparisonInterval` | `ConsumptionComparisonInterval` | `SINGLE` | The granularity at which metered consumption is compared against the base volume in the rate calculation. |
+| `marketName` | `String` |  | The name of the market this target configuration applies to. |
+| `useConsumptionForRate` | `Boolean` | `false` | Whether actual consumption should be used in the rate calculation. |
+| `useResidualVolumeForRate` | `Boolean` | `false` | Whether residual volume should be used in the rate calculation. |
 
 ## `TransferLeadOpportunitiesInput`
 
@@ -3901,6 +5485,7 @@ The input type for transferring Loyalty Points.
 | `accountNumber` | `String!` |  | The account number. |
 | `points` | `Int!` |  | The number of Loyalty Points to transfer. |
 | `receivingUserId` | `String!` |  | The account user receiving the points. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
 | `sendingUserId` | `String` |  | The account user sending the points. If not provided, the current viewer will be used. |
 
 ## `TriggerCollectionProcessMessageInput`
@@ -3908,8 +5493,30 @@ The input type for transferring Loyalty Points.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `collectionProcessNumber` | `String!` |  | The unique number of the collection process. |
+| `requiredChannel` | `CollectionProcessCommChannel` |  | When supplied, the channel that the comms step must be dispatched on. Persisted on the first call; a repeat call with a different value is logged but the persisted value wins. |
 | `runAssessments` | `Boolean!` |  | Whether to run withdrawal and pause assessments just before sending. |
 | `stepIdentifier` | `String!` |  | The identifier for the specific communication step. |
+
+## `TriggerStandalonePaymentRequestInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `additionalData` | `JSONString` |  | Additional data to be included in the standalone payment request. |
+| `adhocRecipient` | `AdHocRecipientInput` |  | AdHoc recipient detail to send standalone payment request to. |
+| `billingDueDateOverride` | `Date` |  | Optional override for the bill due date on the billing document linked to the requested payment. |
+| `expirationDate` | `Date` |  | Optional expiration date for the payment slip. If omitted, the request method's default expiration date is used. |
+| `idempotencyKey` | `String!` |  | Unique identifier for triggering standalone payment request. |
+| `recipientAccountUserNumber` | `String` |  | Kraken Account User number to send standalone payment request to. |
+| `requestMethodCode` | `String!` |  | Code for standalone payment request method to use. |
+| `requestedPaymentIdentifier` | `UUID!` |  | Requested payment unique identifier. |
+
+## `UnarchiveKnowledgeDatabaseArticleInput`
+
+Required information for unarchiving a Knowledge Database article.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `articleId` | `Int!` |  | The ID of the article to unarchive. |
 
 ## `UnenrollAccountFromLoyaltyProgramInput`
 
@@ -3918,6 +5525,21 @@ The input type used to unenroll an account from the loyalty program.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountNumber` | `String!` |  | The account number to enroll. |
+| `schemeCode` | `String` |  | The loyalty scheme to act on. Defaults to the only configured scheme. |
+
+## `UnlinkInternalCompanyFromLegalEntityInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `internalCompanyId` | `ID!` |  | The internal company identifier. |
+| `legalEntityId` | `ID!` |  | The legal entity identifier. |
+
+## `UnlinkPartnerFromLegalEntityInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `legalEntityId` | `ID!` |  | The legal entity identifier. |
+| `partnerBusinessId` | `ID!` |  | The partner identifier. |
 
 ## `UpdateAPIExceptionInput`
 
@@ -3965,6 +5587,16 @@ Input fields for updating billing email for an account.
 | `accountNumber` | `String!` |  | Account number for account. |
 | `billingEmail` | `String` |  | The billing_email which can be up to 512 characters. Use null to unset billing_email. |
 
+## `UpdateAccountBillingNameInput`
+
+Input fields for updating the billing name for an account.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | Account number for account. |
+| `billingName` | `String` |  | The billing name for the account. If omitted, null, or empty, the existing billing name is preserved; this mutation cannot clear the name. |
+| `billingSubName` | `String` |  | The billing sub name for the account, used when the name needs to be split across multiple lines. If omitted, null, or empty, the existing billing sub name is preserved; this mutation cannot clear the sub name. |
+
 ## `UpdateAccountPaymentInput`
 
 | Field | Type | Default | Description |
@@ -3985,6 +5617,7 @@ Required information for updating the status of an account referral
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `note` | `String` |  | Optional note to store against the referral record. |
 | `referralId` | `Int!` |  | The ID of the account referral to update. |
 | `status` | `ReferralStatus!` |  | The new status for the account referral. Status can only move forward: Pending -> Paid or Cancelled. |
 
@@ -4025,6 +5658,7 @@ Required information for updating the status of an account referral
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `contactEmail` | `ContactEmailInput` |  | Add, change or remove one of the account user's contact email addresses. |
 | `dateOfBirth` | `Date` |  |  |
 | `details` | `[DetailsInputType]` |  | User details. |
 | `email` | `String` |  |  |
@@ -4039,19 +5673,6 @@ Required information for updating the status of an account referral
 | `secondFamilyName` | `String` |  | Customer's second family name. |
 | `title` | `String` |  | The user's title. |
 | `userId` | `String` |  | The user for whom to perform the update. This is only needed when using an Organisation role. |
-
-## `UpdateAccountUserMutationInput`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `clientMutationId` | `String` |  |  |
-| `dateOfBirth` | `Date` |  |  |
-| `email` | `String` |  |  |
-| `familyName` | `String` |  |  |
-| `givenName` | `String` |  |  |
-| `landline` | `String` |  |  |
-| `mobile` | `String` |  |  |
-| `pronouns` | `String` |  |  |
 
 ## `UpdateAffiliateLinkInputType`
 
@@ -4108,10 +5729,8 @@ Required information for updating an agreement rescission.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `failureReason` | `String` |  | The reason for failure if the rescission failed. |
-| `id` | `ID!` |  | The ID of the agreement rescission to update. |
+| `number` | `ID!` |  | The number of the agreement rescission to update. |
 | `status` | `AgreementRescissionStatus` |  | The new status for the agreement rescission. |
-| `stepName` | `String` |  | The name of the current step in the rescission process. |
-| `stepSlug` | `String` |  | The slug of the current step in the rescission process. |
 
 ## `UpdateAgreementRolloverInput`
 
@@ -4136,19 +5755,68 @@ Input type for updating the schedule auto top up amount for for an account. Requ
 | `ledgerNumber` | `String` |  | Specifies the ledger number associated with the current schedule for updates. |
 | `paymentAmount` | `Int!` |  | The new auto-top-up amount for the payment schedule. |
 
+## `UpdateBespokeRateItemInput`
+
+Input for updating a bespoke rate item's price within a quote configuration.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `identifier` | `String!` |  | The unique identifier for the bespoke rate item to update. |
+| `pricePerUnit` | `Decimal!` |  | The new price per unit for the bespoke rate item. |
+
+## `UpdateBespokeRateScheduleInput`
+
+Input for updating a bespoke rate schedule within a quote configuration.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `identifier` | `String!` |  | The unique identifier for the bespoke rate schedule to update. |
+| `items` | `[UpdateBespokeRateItemInput]!` |  | The items to update within this schedule. |
+
 ## `UpdateBoostChargeInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `action` | `UpdateBoostChargeAction!` |  | The boost action. |
 | `deviceId` | `String!` |  | Device ID. |
+| `endTime` | `DateTime` |  | When the boost charge should end. Must include a timezone offset, be a whole minute, be at least a minute in the future and be within 14 days. Ignored unless the action is `BOOST`. If combined with `targetSocPercentage`, the boost charge is refused with the `BC_ONLY_ONE_OF_END_TIME_OR_TARGET_SOC` reason. |
+| `targetSocPercentage` | `Int` |  | The state of charge percentage (1-100) at which the boost charge should end. Ignored unless the action is `BOOST`, and cannot be combined with `endTime`. If it is not above the device's current state of charge, the boost charge is refused with the `BC_TARGET_SOC_NOT_ABOVE_CURRENT` reason. |
+
+## `UpdateBusinessInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `businessBillingAddress` | `RichAddressInput` |  | The billing address for the business. A country must be supplied, and the address must be valid for that country. If omitted, the existing billing address is left unchanged. |
+| `businessDetails` | `[BusinessDetailInput]` |  | Details for the business. |
+| `businessId` | `ID!` |  | The business ID. |
+| `businessLegalAddress` | `RichAddressInput` |  | The legal address for the business. A country must be supplied, and the address must be valid for that country. If omitted, the existing legal address is left unchanged. |
+| `businessName` | `String` |  | The business' name. |
+| `businessNumber` | `String` |  | The business' number. |
+| `businessType` | `BusinessTypeOptions` |  | The company type of a business account. |
+
+## `UpdateCampaignAccountExpiryDateInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `accountNumber` | `String!` |  | The account number. |
+| `campaignSlug` | `String!` |  | The slug of the campaign to update. |
+| `expiryDate` | `Date!` |  | The new expiry date for the active campaign account. |
+| `note` | `String` |  | An optional note explaining why the expiry date is being updated. If not provided, a default note will be generated. |
+
+## `UpdateCollectionProcessRecordLatestStepInputType`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `number` | `String!` |  | The Collection Process Record Number. |
+| `status` | `CollectionProcessStepStatus!` |  | The status of the step. |
+| `stepIdentifier` | `String!` |  | The step identifier. |
 
 ## `UpdateCollectionProcessRecordToActiveInputType`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `externalReference` | `String` |  | The reference code for the active flow. |
-| `externalSourceName` | `String` |  | External system name. |
+| `externalSourceName` | `String` |  | External system name. Defaults to KRAKEN_FLOW when omitted or null. |
 | `number` | `String!` |  | The Collection Process Record Number. |
 
 ## `UpdateCollectionProcessRecordToCompleteInputType`
@@ -4193,6 +5861,47 @@ Input fields for updating document accessibility preference for an account
 | `accountNumber` | `String!` |  | Account number for account. |
 | `documentAccessibilityPreference` | `DocumentAccessibilityChoices` |  | Document accessibility preference option. Use null to reset to standard format. |
 
+## `UpdateEnrollmentGroupHeaderInput`
+
+The address or property that a supply point of a JoinSupplier process was enrolled with. Give the same value that was given for the supply point group at enrollment.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `addressDetails` | `LifecycleAddressInput` |  | The address where the supply points to be supplied are located. |
+| `property` | `ID` |  | The ID of the property where the supply points are located. |
+
+## `UpdateEnrollmentInput`
+
+Input required to update the supply points of a JoinSupplier process.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `number` | `NonEmptyID!` |  | The unique number of the JoinSupplier process to update. |
+| `supplyPointContextPayload` | `[UpdateEnrollmentSupplyPointInput!]!` |  | The changes to make, one for each supply point to update. |
+
+## `UpdateEnrollmentSupplyPointInput`
+
+The change to make to one supply point of a JoinSupplier process. The supply point is identified by `marketName` together with `externalIdentifier`. When the supply point has no external identifier yet, give an empty `externalIdentifier` and identify it by `marketName` together with `groupHeader`.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `externalIdentifier` | `String!` |  | The market identifier of the supply point. Give an empty string if the supply point has no external identifier yet. |
+| `groupHeader` | `UpdateEnrollmentGroupHeaderInput` |  | The address or property the supply point was enrolled with. Needed only when `externalIdentifier` is empty. |
+| `marketName` | `String!` |  | The market of the supply point. |
+| `requestedSupplyStartDate` | `Date` |  | The new requested first day of supply. If not given, no change is made to the supply point. |
+
+## `UpdateExternalReferralInput`
+
+Required information for updating the statuses, params and note of an external referral
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `externalStatus` | `ReferralStatus` |  | The new status for the party held in the external system. Leave it out to keep the current status. Status can only move forward: Pending -> Paid or Cancelled. |
+| `note` | `String` |  | A note to store against the referral. Leave it out to keep the current note, or give an empty string to clear it. |
+| `params` | `ExternalReferralParamsInput` |  | Client-specific parameters to update. Each given parameter replaces its current value, and parameters that are left out or null keep their current values. |
+| `referralUuid` | `UUID!` |  | The UUID of the external referral to update. |
+| `status` | `ReferralStatus` |  | The new status for the party held in Kraken. Leave it out to keep the current status. Status can only move forward: Pending -> Paid or Cancelled. |
+
 ## `UpdateExtraDetailsInput`
 
 | Field | Type | Default | Description |
@@ -4207,23 +5916,51 @@ Input fields for updating document accessibility preference for an account
 | `deviceId` | `String!` |  | The ID of the device to update. |
 | `enabled` | `Boolean!` |  | Whether to enable charging duration capping. |
 
-## `UpdateLeadAssignmentInput`
+## `UpdateKnowledgeDatabaseArticleFromTextInput`
+
+Input fields for updating a text-based Knowledge Database article.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `assignedToTeamName` | `String` |  | The name of th team the lead is assigned to. |
-| `assignedToUsername` | `String` |  | The username of the user to assign the lead to. |
-| `leadNumber` | `String!` |  | The unique number of the lead to update. |
+| `articleId` | `Int!` |  | The ID of the article to update. |
+| `audience` | `ArticleAudience` |  | Whether the article is for internal or external consumption. Omit to leave the article's audience unchanged. |
+| `brandCodes` | `[String!]` |  | The codes of the brands to associate with the article, replacing any existing ones. Omit to leave the article's brands unchanged, or provide an empty list to clear them. |
+| `domainCodes` | `[String!]` |  | The codes of the domains to associate with the article, replacing any existing ones. Omit to leave the article's domains unchanged, or provide an empty list to clear them. |
+| `tags` | `[String!]` |  | Metadata tags to attach to the article, replacing any existing ones. Omit to leave the article's tags unchanged, or provide an empty list to clear them. |
+| `text` | `String` |  | The body text of the article. Omit to leave the article's body unchanged. |
+
+## `UpdateLeadContactDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `consents` | `[ConsentTypeInput]` |  | Consents to be associated with this contact. |
+| `contactAddress` | `RichAddressInput` |  | The address of the contact. |
+| `email` | `String` |  | The email address of the contact. |
+| `extraDetailItems` | `[ExtraDetailsItem]` |  | Extra details for the contact as key/value pairs. |
+| `familyName` | `String` |  | The family name of the contact. |
+| `givenName` | `String` |  | The given name of the contact. |
+| `landlineNumber` | `String` |  | The landline phone number of the contact. |
+| `nationalId` | `String` |  | The national ID. |
+| `number` | `String` |  | The unique number of an existing contact to update. Omitted, null, or empty creates a new contact instead. |
+| `phoneNumber` | `String` |  | The mobile phone number of the contact. |
+| `preferredLanguage` | `String` |  | The preferred language of the contact as an ISO code (e.g. 'es-es'). |
+| `roles` | `[LeadContactRoles]` | `null` | The roles of the contact. An empty list is invalid; a new contact requires at least one role. |
+
+## `UpdateLeadContactsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `leadContacts` | `[UpdateLeadContactDetailsInput]!` |  | The contact changes to apply, one item per contact. Each item is processed independently: provide number to update an existing contact, or omit it to create a contact. |
+| `leadNumber` | `String!` |  | The unique number of the lead whose contacts will be partially updated. |
 
 ## `UpdateLeadDetailsInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `accountNumber` | `String` |  | The account number for the lead. |
-| `billingAddress` | `RichAddressInput` |  | The billing address for the lead. |
+| `businessNumber` | `String` |  | The number of the business the lead belongs to. Pass an empty string to unlink it. |
 | `extraDetails` | `[ExtraDetailsItem]` |  | The funnel fields for the lead. |
 | `leadNumber` | `String!` |  | The unique number of the lead to update. |
-| `nationalId` | `String` |  | The national ID for the lead. |
 
 ## `UpdateLeadStageInput`
 
@@ -4238,10 +5975,47 @@ Input fields for updating document accessibility preference for an account
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `futureBillingAddress` | `RichAddressInput` | `null` | Future billing address. |
+| `idempotencyKey` | `String` |  | Optional idempotency key to prevent duplicate journey creation on retry. |
+| `isHouseMove` | `Boolean` | `false` | Whether this leave supplier is part of a house move. |
 | `marketData` | `LeaveSupplierMarketInputType` | `null` |  |
 | `number` | `NonEmptyID` |  | The number of the LeaveSupplier process to update. |
-| `requestedSupplyEndDate` | `Date!` |  | The requested last day of supply. |
 | `subtype` | `LeaveSupplierSubType` | `null` | The type of leave supplier process to initiate. |
+
+## `UpdateLeaveSupplierProcessInput`
+
+Input required to update the supply points of a LeaveSupplier process.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `number` | `NonEmptyID!` |  | The unique number of the LeaveSupplier process to update. |
+| `supplyPointContextPayload` | `[UpdateLeaveSupplierProcessSupplyPointInput]!` |  | The changes to make, one for each supply point to update. |
+
+## `UpdateLeaveSupplierProcessSupplyPointInput`
+
+The change to make to one supply point of a LeaveSupplier process. The supply point is identified by `marketName` together with `externalIdentifier`.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `externalIdentifier` | `NonEmptyID!` |  | The market identifier of the supply point. |
+| `marketName` | `String!` |  | The market of the supply point. |
+| `requestedSupplyEndDate` | `Date` |  | The new requested last day of supply. If not given, no change is made to the supply point. |
+
+## `UpdateLegalEntityInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `industryClassificationCodes` | `[String!]` |  | Full replacement of the industry classification codes for the legal entity. Mutually exclusive with industryClassificationCodesToAdd/ToRemove. |
+| `industryClassificationCodesToAdd` | `[String!]` |  | Industry classification codes to add to the legal entity, incrementally. Mutually exclusive with industryClassificationCodes. |
+| `industryClassificationCodesToRemove` | `[String!]` |  | Industry classification codes to remove from the legal entity, incrementally. Mutually exclusive with industryClassificationCodes. |
+| `legalAddress` | `RichAddressInput` |  | The new legal address of the legal entity. |
+| `legalEntityId` | `ID!` |  | The legal entity identifier. |
+| `legalEntityType` | `LegalEntityTypeOptions` |  | The new type of legal entity. |
+| `name` | `String` |  | The new name of the legal entity. |
+| `primaryRegistrationNumber` | `String` |  | The new registration number deemed as primary for the legal entity. |
+| `primaryTaxIdentifierNumber` | `String` |  | The new tax identifier number deemed as primary for the legal entity. |
+| `secondaryRegistrationNumber` | `String` |  | The new registration number deemed as secondary for the legal entity. |
+| `secondaryTaxIdentifierNumber` | `String` |  | The new tax identifier number deemed as secondary for the legal entity. |
+| `tradingName` | `String` |  | The new trading name of the legal entity. |
 
 ## `UpdateMessageTagsInput`
 
@@ -4266,12 +6040,28 @@ Input fields for updating document accessibility preference for an account
 | `offerGroupId` | `String!` |  | The identifier of the offer group for the opportunity. |
 | `opportunityNumber` | `String!` |  | The unique number of the opportunity. |
 
+## `UpdateOnSiteJobsVendorComplaintInputType`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `status` | `OnSiteJobsVendorComplaintStatus!` |  | The new status of the vendor complaint. |
+| `vendorComplaintId` | `UUID!` |  | The UUID of the vendor complaint to update. |
+
+## `UpdateOpportunityAddressInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `address` | `RichAddressInput` |  | Pass an address to set it, null to clear it, or omit it to leave it unchanged. Mutually exclusive with useSameAddressAsBilling. |
+| `opportunityNumber` | `String!` |  | The unique number of the opportunity to update. |
+| `useSameAddressAsBilling` | `Boolean` |  | Use the lead's billing address. If no billing address exists, the opportunity address is cleared. Mutually exclusive with address. |
+
 ## `UpdateOpportunityAssignmentInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `assignedToTeamName` | `String` |  | The name of th team the opportunity is assigned to. |
-| `assignedToUsername` | `String` |  | The username of the user to assign the opportunity to. |
+| `assignedToAffiliateNumber` | `String` |  | The number of the affiliate organisation the opportunity is assigned to. |
+| `assignedToTeamIdentifier` | `String` |  | The identifier of the team to assign the opportunity to. |
+| `assignedToUserIdentifier` | `String` |  | The identifier of the user to assign the opportunity to. |
 | `opportunityNumber` | `String!` |  | The unique number of the opportunity to update. |
 
 ## `UpdateOpportunityDetailsInput`
@@ -4279,18 +6069,52 @@ Input fields for updating document accessibility preference for an account
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `addSupplyPoints` | `[LeadSupplyPoint]` |  | New supply points on the opportunity. |
-| `address` | `RichAddressInput` |  | The new address for the opportunity. |
+| `address` | `RichAddressInput` |  | The new address for the opportunity. Pass null to clear it or omit it to leave it unchanged. |
 | `extraDetails` | `[ExtraDetailsItem]` |  | The funnel fields for the opportunity. |
 | `opportunityNumber` | `String!` |  | The unique number of the opportunity to update. |
 | `removeSupplyPoints` | `[LeadSupplyPoint]` |  | Remove supply points on the opportunity. |
+
+## `UpdateOpportunityProductSelectionInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `funnelCode` | `String!` |  | The funnel code for the opportunity's product selection. |
+| `opportunityNumber` | `String!` |  | The unique number of the opportunity to update. |
+| `productOfferingIdentifier` | `String` |  | The product offering to assign to the opportunity. Pass an identifier to set it, or null to clear it. |
+
+## `UpdateOpportunitySalesDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `assignedToAffiliateNumber` | `String` |  | The number of the affiliate organisation the opportunity is assigned to. |
+| `assignedToTeamIdentifier` | `String` |  | The identifier of the team to assign the opportunity to. |
+| `assignedToUserIdentifier` | `String` |  | The identifier of the user to assign the opportunity to. |
+| `creationSalesChannel` | `String` |  | The sales channel through which the opportunity was created. If omitted or null, this is set to None. |
+| `opportunityNumber` | `String!` |  | The unique number of the opportunity to update. |
 
 ## `UpdateOpportunityStageInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `contactUpdateConfirmed` | `Boolean` |  | Confirm the contact detail changes reported for this transition. |
 | `currentStage` | `NonEmptyString!` |  | The current stage of the opportunity. |
 | `opportunityNumber` | `String!` |  | The unique number of the opportunity to update. |
 | `stage` | `String!` |  | The stage that the opportunity should be updated to. |
+
+## `UpdateOpportunitySupplyPointInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `externalIdentifier` | `String!` |  | The identifier of the supply point. |
+| `industryData` | `[SupplyPointIndustryDataItemInput!]` |  | The enrollment values for the supply point, whether reported by industry validation or entered by the agent. Omit the values of fields that are not currently shown. |
+| `marketName` | `SupplyPointMarketNameEnum!` |  | The market of the supply point. |
+
+## `UpdateOpportunitySupplyPointsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `opportunityNumber` | `String!` |  | The number of the opportunity to attach the supply points to. |
+| `supplyPoints` | `[UpdateOpportunitySupplyPointInput!]!` |  | The full set of supply points for the opportunity. Any supply point currently attached and not listed here is removed. |
 
 ## `UpdatePasswordInput`
 
@@ -4299,6 +6123,13 @@ Input fields for updating document accessibility preference for an account
 | `newPassword` | `String!` |  | New password. |
 | `newPasswordConfirmed` | `String!` |  | Confirm new password. |
 | `oldPassword` | `String!` |  | Old password. |
+
+## `UpdatePortfolioOperationsTeamInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `operationsTeamId` | `ID!` |  | The ID of the operations team to assign to this portfolio. |
+| `portfolioNumber` | `String!` |  | The portfolio number to update. |
 
 ## `UpdateProductPricesInput`
 
@@ -4311,6 +6142,15 @@ Rate group prices for a product.
 | `prices` | `[RateGroupPricesInput!]!` |  | The rate group prices. |
 | `product` | `String!` |  | The product code. |
 
+## `UpdatePropertyAddressInput`
+
+Input type for updating the address of an existing property.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `address` | `RichAddressInput!` |  | The new address of the property using the rich address format. |
+| `propertyId` | `ID!` |  | The ID of the property whose address should be updated. |
+
 ## `UpdatePurchaseInput`
 
 | Field | Type | Default | Description |
@@ -4321,17 +6161,31 @@ Rate group prices for a product.
 | `purchaseId` | `ID!` |  | The purchase ID. |
 | `saleItems` | `[ProductToPurchaseInput]!` |  | Products being purchased. |
 
+## `UpdateQuoteConfigurationInput`
+
+Input for updating a quote configuration.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `expiresAt` | `DateTime` |  | Optional new expiry datetime for the quote configuration. |
+| `extraDetails` | `[ExtraDetailInput]` |  | Optional extra detail field updates. |
+| `forecastConsumptionEntries` | `[ForecastConsumptionEntryInput]` |  | Optional forecast consumption entries to partially update. |
+| `quoteConfigurationNumber` | `String!` |  | The unique number of the quote configuration to update. |
+| `quoteConfigurationRatesRequestIdentifier` | `UUID` |  | Optional identifier of a rates request to mark as responded. When provided, the quote configuration will be transitioned to IN_REVIEW. |
+| `terms` | `[BespokeRateTermInput]` |  | Optional updated bespoke rate terms. |
+
 ## `UpdateSiteworksRequestInputType`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `id` | `UUID!` |  | ID of the request. |
-| `status` | `RequestStatus!` |  | Request status. |
+| `status` | `RequestStatus!` |  | Status to update this request to. |
 
 ## `UpdateUserInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `contactEmail` | `ContactEmailInput` |  | Add, change or remove one of the account user's contact email addresses. |
 | `dateOfBirth` | `Date` |  |  |
 | `details` | `[DetailsInputType]` |  | User details. |
 | `email` | `String` |  |  |
@@ -4344,12 +6198,19 @@ Rate group prices for a product.
 | `title` | `String` |  | The user's title. |
 | `userId` | `String` |  | The user for whom to perform the update. This is only needed when using an Organisation role. |
 
+## `UserInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `key` | `String!` |  | The key of the user input, matching the key of the requested input. |
+| `value` | `String!` |  | The value provided by the user for this input. |
+
 ## `UserInputRequiredInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `stepId` | `ID!` |  | The ID of the SmartFlex onboarding step to complete. |
-| `userInputs` | `JSONString!` |  | A json object of user input key-value pairs where the key should match the key of the requested input. |
+| `userInput` | `[UserInput!]!` |  | A list of user input key-value pairs where each key should match the key of the requested input. |
 | `wizardId` | `ID!` |  | The ID of the SmartFlex onboarding wizard. |
 
 ## `UtilityFiltersInput`
@@ -4361,6 +6222,21 @@ Filter measurements by the given utility parameters.
 | `electricityFilters` | `ElectricityFiltersInput` | `null` | Filter measurements by electricity parameters. |
 | `gasFilters` | `GasFiltersInput` | `null` | Filter measurements by gas parameters. |
 
+## `ValidateAddressInput`
+
+Input for the validateAddress mutation.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `addressFieldDescriptorId` | `String!` |  | The descriptor identifier (ISO 3166-1 alpha-2 country code or custom key) that was used to render the address form. |
+| `fieldGroups` | `[AddressFieldGroupInput!]!` |  | The submitted field groups with their values. |
+
+## `ValidateAgreementRolloverInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `agreementRolloverNumber` | `String!` |  | Number of the agreement rollover that is going to be validated. |
+
 ## `ValidateEmailInput`
 
 Input required to validate email address via Kickbox
@@ -4370,18 +6246,20 @@ Input required to validate email address via Kickbox
 | `checkUniqueness` | `Boolean` | `false` | Check if an email is already in use. |
 | `email` | `String!` |  | The user's email address. |
 
-## `ValidateMfaDeviceInputType`
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `mfaMethod` | `MFAMethodChoices!` |  | MFA method. |
-| `token` | `String!` |  | Token sent to the user via the MFA method. |
-
 ## `ValidatePhoneNumberInput`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `phoneNumber` | `String!` |  | The user's phone number. |
+
+## `ValidateSupplyPointInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `leadNumber` | `String!` |  | The number of the lead the supply point is being enrolled for. |
+| `marketName` | `SupplyPointMarketNameEnum!` |  | The market of the supply point being validated. |
+| `opportunityNumber` | `String` |  | The number of the opportunity, when one exists. Omit to validate before the opportunity has been created. |
+| `supplyPointIdentifier` | `String!` |  | The identifier of the supply point to validate. |
 
 ## `VariantProfileInput`
 
@@ -4398,7 +6276,8 @@ Input type for varying contract terms.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `applicableAt` | `DateTime` |  | The date from which the varied terms will apply. |
+| `applicableAtDate` | `IndustryMidnightAlignedDateField` |  | The date from which the varied terms will apply. |
+| `contractNote` | `ContractNoteInput` |  | Optional note to capture at the point of variation. |
 | `identifier` | `NonEmptyString` |  | The unique identifier of the contract to vary. |
 | `terms` | `[OneOfTermInput!]!` |  | The terms to be varied in the contract. |
 
@@ -4426,6 +6305,13 @@ Input type for varying contract terms.
 |---|---|---|---|
 | `token` | `String!` |  | Token string that will be used to verify the email. |
 
+## `VerifyEmailWithTokenPairInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `token` | `String!` |  | The secret token from the verification email. |
+| `verificationId` | `UUID!` |  | The verification ID from the verification email. |
+
 ## `VerifyIdentityInput`
 
 | Field | Type | Default | Description |
@@ -4435,6 +6321,13 @@ Input type for varying contract terms.
 | `fullName` | `String!` |  | The user's full name. |
 | `postcode` | `String!` |  | The user's postcode (this could be the postcode of the energy supply property address or of the billing address on the account). |
 
+## `VerifyPayerBankAccountDetailsInput`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `bankDetails` | `BankDetailsInput!` |  | The payer's bank account details to verify. |
+| `paymentMethodType` | `String!` |  | The code of the payment method type used to perform the verification. |
+
 ## `WithdrawDunningInputType`
 
 | Field | Type | Default | Description |
@@ -4443,18 +6336,30 @@ Input type for varying contract terms.
 | `note` | `String` |  | An optional note for the withdraw. |
 | `pathName` | `String!` |  | The dunning process path name to withdraw. |
 
+## `_BooleanParam`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `value` | `Boolean!` |  | Quoting parameter value. |
+
 ## `_CreateOpportunityExtraDetailsItem`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `key` | `String` |  | The key of the extra detail item. |
-| `value` | `GenericScalar` |  | The value of the extra detail item. Can be a string or an integer. |
+| `key` | `String!` |  | The key of the extra detail item. |
+| `value` | `GenericScalar!` |  | The value of the extra detail item. Can be a string or an integer. |
 
 ## `_DateTimeParam`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `value` | `DateTime!` |  | Quoting parameter value. |
+
+## `_DecimalParam`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `value` | `Decimal!` |  | Quoting parameter value. |
 
 ## `_FloatParam`
 
@@ -4468,13 +6373,31 @@ Input type for varying contract terms.
 |---|---|---|---|
 | `value` | `Int!` |  | Quoting parameter value. |
 
+## `_ListParam`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `mappings` | `[JSONString]` |  | Quoting parameter value for a list of mappings. Each item is a JSON-encoded object whose values are strings, numbers or booleans that can be cast to the types declared for those keys, as for `values`. Exactly one of `values` and `mappings` must be provided. |
+| `values` | `[GenericScalar]` |  | Quoting parameter value for a list of scalars. Each item is a JSON string, number or boolean that can be cast to the list's item type: an integer, float, decimal, boolean, string, or ISO 8601 datetime string. Strings are cast (e.g. `"12"`, `"true"`) and so are raw numbers and booleans; lists, objects and null are rejected. Exactly one of `values` and `mappings` must be provided. |
+
+## `_MappingParam`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `value` | `JSONString!` |  | Quoting parameter value: a JSON-encoded object whose values are strings, numbers or booleans that can be cast to the types declared for those keys, as for list `values`. |
+
 ## `_QuotingParam`
 
 | Field | Type | Default | Description |
 |---|---|---|---|
+| `boolean` | `_BooleanParam` |  | Quoting parameter value of type Boolean. |
 | `datetime` | `_DateTimeParam` |  | Quoting parameter value of type DateTime. |
+| `decimal` | `_DecimalParam` |  | Quoting parameter value of type Decimal. |
 | `integer` | `_IntegerParam` |  | Quoting parameter value of type Integer. |
+| `list` | `_ListParam` |  | Quoting parameter value of type List of scalars or mappings. |
+| `mapping` | `_MappingParam` |  | Quoting parameter value of type Mapping (JSON object). |
 | `name` | `String!` |  | Quoting parameter name. |
+| `null` | `Boolean` |  | Set to true to deliberately leave the quoting parameter empty. Only allowed for nullable quoting parameters. |
 | `number` | `_FloatParam` |  | Quoting parameter value of type Float. |
 | `string` | `_StringParam` |  | Quoting parameter value of type String. |
 

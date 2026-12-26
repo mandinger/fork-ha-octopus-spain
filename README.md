@@ -80,7 +80,7 @@ Además del sensor agregado "Última Factura Octopus", el componente expone sens
 - sensor.factura_pdf: Estado del PDF (atributos url remota y copia local)
 - sensor.factura_id: Identificador de la factura
 
-Nota: Si tienes varias cuentas en Octopus, los nombres visibles de las entidades incluirán el identificador de la cuenta entre paréntesis, p. ej. "Factura (mi_cuenta): Total neto".
+Nota: las entidades de cada cuenta se agrupan en un dispositivo con el número de cuenta, la calle y el número. Los `entity_id` incluyen el número de cuenta, p. ej. `sensor.factura_a_12345678_total_neto`.
 
 Para ver una tarjeta de ejemplo con estos sensores, consulta el panel de muestra en [ha/dashboard.yml](ha/dashboard.yml).
 
@@ -139,6 +139,17 @@ Uso en interfaz:
 - Panel de Energía: puedes seleccionar esta estadística como fuente de consumo (al ser kWh con suma acumulada y marcada como externa).
 - Mas detalles pendientes de documentación.
 
+### Facturas, coste y contrato
+Coste acumulado desde la última factura, estimación de la próxima, consumo del mes en punta, llano y valle, historial de facturas, día del cargo y fecha de renovación del contrato. Incluye dos blueprints para avisarte de una factura nueva o de la renovación. Detalles en [docs/FEATURES.md](docs/FEATURES.md#facturas-coste-y-contrato).
+
+### Comparador de tarifas
+Compara tu tarifa con las que Octopus vende hoy, usando tu consumo real en punta, llano y valle: cuál es la más barata para ti y cuánto cambiaría la factura. Detalles en [docs/FEATURES.md](docs/FEATURES.md#comparador-de-tarifas).
+
+## Coche eléctrico (Intelligent Octopus Go)
+Si tienes un coche o cargador conectado a Octopus, verás un dispositivo con su estado, la carga en curso o la siguiente, la energía prevista separada por precio, el nivel de batería, la potencia y la última carga. También puedes cambiar el objetivo y la hora, pausar la carga inteligente o cargar en el momento.
+
+Los detalles, los precios y una automatización para cargar solo en horas solares están en [FEATURES.md](docs/FEATURES.md#coche-eléctrico-intelligent-octopus-go).
+
 ## Uso
 
 Podrás usar estas entidades para visualizar el estado así como crear automatizaciones para informate, por ejemplo, 
@@ -147,9 +158,11 @@ cuando se produzca un cambio en el atributo "Emitida" de última fáctura.
 
 Ejemplo de panel (dashboard):
 
-Puedes encontrar un panel de ejemplo listo para usar en [ha/dashboard.yml](ha/dashboard.yml). Copia su contenido en tu dashboard (modo YAML) o adáptalo a tus necesidades.
+Puedes encontrar un panel de ejemplo en [ha/dashboard.yml](ha/dashboard.yml), con cuatro pestañas: Resumen, Facturas, Contrato y Coche. Solo usa tarjetas incluidas en Home Assistant. Sustituye el número de cuenta y el nombre del coche como explica el propio archivo, y pégalo en tu panel (*Editar → Editor de configuración en bruto*).
 
-![card.png](img/dashboard.png)
+![Panel de ejemplo: resumen](img/dashboard.png)
+
+![Panel de ejemplo: coche](img/dashboard-coche.png)
 
 ## Licencia
 

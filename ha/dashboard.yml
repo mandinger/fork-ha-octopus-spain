@@ -1,210 +1,720 @@
-# Panel de ejemplo para Octopus Spain Fork.
+# Panel de ejemplo para Octopus Spain Fork. Solo usa tarjetas incluidas en Home Assistant.
 #
-# Nota sobre los entity_id: Home Assistant los genera a partir del nombre de la
-# entidad, que incluye tu número de cuenta entre paréntesis, p. ej.
-# "Tarifa (A-12345678)" -> sensor.tarifa_a_12345678. Sustituye el sufijo
-# `_a_12345678` de este ejemplo por el de tu cuenta (o elimínalo si tus
-# entidades antiguas no lo llevan). Comprueba los nombres reales en
-# Herramientas para desarrolladores -> Estados.
+# 1. Sustituye `a_12345678` por tu cuenta en minúsculas y con guion bajo: A-98765432 -> a_98765432.
+# 2. Si tienes un coche o cargador en Octopus, sustituye `mi_coche` por el nombre de tu
+#    dispositivo tal como aparece en sus entidades (sensor.<nombre>_estado). Si no, borra la
+#    pestaña "Coche"; el resto se oculta solo.
+# 3. Crea un panel en Ajustes -> Paneles, ábrelo y, en Editar -> Editor de configuración en bruto,
+#    pega este archivo.
+#
+# Los precios 0.068 y 0.13 €/kWh de la pestaña "Coche" son los de Intelligent Octopus Go a
+# diciembre de 2026. Cámbialos si tu contrato dice otra cosa.
 views:
-  - type: sections
-    title: Octopus
-    max_columns: 4
-    header:
-      card:
-        type: markdown
-        text_only: true
-        content: "# Hola {{ user }}"
-    sections:
-      - type: grid
-        column_span: 2
-        cards:
-          - type: heading
-            heading: Última factura
-            icon: mdi:receipt-text
-          - type: tile
-            entity: sensor.ultima_factura_octopus_a_12345678
-            vertical: false
-            features_position: bottom
-            grid_options:
-              columns: 12
-              rows: 1
-          - type: tile
-            entity: sensor.factura_a_12345678_importe_facturado
-            vertical: false
-            features_position: bottom
-            grid_options:
-              columns: 12
-              rows: 1
-          - type: tile
-            entity: sensor.factura_a_12345678_total_bruto
-            vertical: false
-            features_position: bottom
-            grid_options:
-              columns: 12
-              rows: 1
-          - type: tile
-            entity: sensor.factura_a_12345678_total_neto
-            vertical: false
-            features_position: bottom
-            grid_options:
-              columns: 12
-              rows: 1
-          - type: tile
-            entity: sensor.factura_a_12345678_impuestos
-            vertical: false
-            features_position: bottom
-            grid_options:
-              columns: 12
-              rows: 1
-          - type: tile
-            entity: sensor.factura_a_12345678_emitida
-            vertical: false
-            features_position: bottom
-            grid_options:
-              columns: 12
-              rows: 1
-          - type: tile
-            entity: sensor.factura_a_12345678_inicio_cargos
-            vertical: false
-            features_position: bottom
-            grid_options:
-              columns: 12
-              rows: 1
-          - type: tile
-            entity: sensor.factura_a_12345678_id
-            vertical: false
-            features_position: bottom
-            grid_options:
-              columns: 12
-              rows: 1
-          - type: markdown
-            grid_options:
-              columns: 12
-              rows: 1.1
-            content: >-
-              <h3>
+- title: Resumen
+  path: resumen
+  type: sections
+  max_columns: 3
+  dense_section_placement: true
+  header:
+    layout: responsive
+    badges_position: bottom
+    card:
+      type: markdown
+      text_only: true
+      content: |-
+        {% macro eur(x, n=2) %}{{ ('%.' ~ n ~ 'f') | format(x | float(0)) | replace('.', ',') }}&nbsp;€{% endmacro %}{% macro d(x) %}{{ as_datetime(x).strftime('%d/%m') if x else '—' }}{% endmacro %}
+        {% set c = 'sensor.coste_desde_la_ultima_factura_a_12345678' %}{% set n = 'sensor.proxima_factura_estimada_a_12345678' %}
+        # Hola, {{ user }}
+        {% if states(c) | is_number %}Llevas **{{ eur(states(c)) }}** desde la última factura, con datos hasta el {{ d(state_attr(c, 'last_day')) }}.{% if states(n) | is_number %} La próxima rondará los **{{ eur(states(n), 0) }}**.{% endif %}{% else %}Todavía no hay datos desde la última factura.{% endif %}
+  badges:
+  - type: entity
+    entity: sensor.precio_actual_a_12345678
+    name: Precio ahora
+    show_name: true
+    state_content:
+    - state
+    - period
+    color: amber
+  - type: entity
+    entity: sensor.tarifa_a_12345678
+    name: Tarifa
+    show_name: true
+    color: deep-purple
+  - type: entity
+    entity: sensor.consumo_ultimo_dia_a_12345678
+    name: Último día
+    show_name: true
+    state_content:
+    - state
+    - Fecha
+    color: blue
+  - type: entity
+    entity: sensor.cargo_de_la_ultima_factura_a_12345678
+    name: Cargo
+    show_name: true
+    color: teal
+  - type: entity
+    entity: sensor.mi_coche_estado
+    name: Coche
+    show_name: true
+    color: green
+    visibility:
+    - condition: state
+      entity: sensor.mi_coche_estado
+      state_not: unavailable
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Próxima factura
+      icon: mdi:receipt-text-clock
+    - type: tile
+      entity: sensor.coste_desde_la_ultima_factura_a_12345678
+      name: Hasta ahora
+      grid_options:
+        columns: 6
+      icon: mdi:cash-clock
+      color: blue
+    - type: tile
+      entity: sensor.proxima_factura_estimada_a_12345678
+      name: Estimación
+      grid_options:
+        columns: 6
+      icon: mdi:crystal-ball
+      color: deep-purple
+    - type: markdown
+      content: |-
+        {% macro eur(x, n=2) %}{{ ('%.' ~ n ~ 'f') | format(x | float(0)) | replace('.', ',') }}&nbsp;€{% endmacro %}{% macro d(x) %}{{ as_datetime(x).strftime('%d/%m') if x else '—' }}{% endmacro %}{% set c = 'sensor.coste_desde_la_ultima_factura_a_12345678' %}{% set days = state_attr(c, 'days') | int(0) %}{% if days %}{% set last = (state_attr('sensor.facturas_del_ultimo_ano_a_12345678', 'invoices') or [none])[0] %}<table width="100%">
+        <tr><th align="left">Desde el {{ d(state_attr(c, 'first_day')) }}</th><th align="right">Total</th><th align="right">Al día</th></tr>
+        <tr><td>Energía, {{ state_attr(c, 'kwh') | round(0) | int }} kWh</td><td align="right">{{ eur(state_attr(c, 'energy_cost')) }}</td><td align="right">{{ eur(state_attr(c, 'energy_cost') / days) }}</td></tr>
+        <tr><td>Potencia</td><td align="right">{{ eur(state_attr(c, 'power_cost')) }}</td><td align="right">{{ eur(state_attr(c, 'power_cost') / days) }}</td></tr>
+        <tr><td><b>{{ days }} días</b></td><td align="right"><b>{{ eur(states(c)) }}</b></td><td align="right"><b>{{ eur(states(c) | float(0) / days) }}</b></td></tr>
+        {% if last %}{% set ld = (as_datetime(last.to) - as_datetime(last.from)).days + 1 %}<tr><td>Factura anterior, {{ ld }} días</td><td align="right">{{ eur(last.amount) }}</td><td align="right">{{ eur(last.amount / ld) }}</td></tr>{% endif %}
+        </table>{% endif %}
+      grid_options:
+        columns: 12
+    column_span: 1
+    visibility:
+    - condition: state
+      entity: sensor.coste_desde_la_ultima_factura_a_12345678
+      state_not: unavailable
+  - type: grid
+    cards:
+    - type: heading
+      heading: Consumo del mes
+      icon: mdi:home-lightning-bolt
+    - type: tile
+      entity: sensor.consumo_punta_del_mes_a_12345678
+      name: Punta
+      grid_options:
+        columns: 4
+      vertical: true
+      icon: mdi:weather-sunny
+      color: red
+    - type: tile
+      entity: sensor.consumo_llano_del_mes_a_12345678
+      name: Llano
+      grid_options:
+        columns: 4
+      vertical: true
+      icon: mdi:weather-partly-cloudy
+      color: amber
+    - type: tile
+      entity: sensor.consumo_valle_del_mes_a_12345678
+      name: Valle
+      grid_options:
+        columns: 4
+      vertical: true
+      icon: mdi:weather-night
+      color: green
+    - type: markdown
+      content: |-
+        {% macro d(x) %}{{ as_datetime(x).strftime('%d/%m') if x else '—' }}{% endmacro %}{% set ns = namespace(now=0, before=0) %}{% set rows = [('Punta', 'sensor.consumo_punta_del_mes_a_12345678'), ('Llano', 'sensor.consumo_llano_del_mes_a_12345678'), ('Valle', 'sensor.consumo_valle_del_mes_a_12345678')] %}{% for n, e in rows %}{% set ns.now = ns.now + states(e) | float(0) %}{% set ns.before = ns.before + state_attr(e, 'previous_month') | float(0) %}{% endfor %}{% if ns.now %}<table width="100%">
+        <tr><th align="left">Hasta el {{ d(state_attr(rows[0][1], 'last_day')) }}</th><th align="right">Parte</th><th align="right">Mes pasado</th></tr>
+        {% for n, e in rows %}{% set p = 100 * states(e) | float(0) / ns.now %}<tr><td>{{ n }}</td><td align="right">{{ p | round(0) | int }}&nbsp;%</td><td align="right">{{ state_attr(e, 'previous_month') | float(0) | round(0) | int }}&nbsp;kWh</td></tr>
+        {% endfor %}<tr><td><b>Total</b></td><td align="right"><b>{{ ns.now | round(0) | int }}&nbsp;kWh</b></td><td align="right"><b>{{ ns.before | round(0) | int }}&nbsp;kWh</b></td></tr>
+        </table>{% else %}Octopus todavía no ha publicado los datos de este mes.{% endif %}
+      grid_options:
+        columns: 12
+    column_span: 1
+  - type: grid
+    cards:
+    - type: heading
+      heading: Tu tarifa frente a las de hoy
+      icon: mdi:scale-balance
+      badges:
+      - type: entity
+        entity: sensor.ahorro_con_otra_tarifa_a_12345678
+    - type: tile
+      entity: sensor.tarifa_mas_barata_a_12345678
+      name: La más barata para ti
+      grid_options:
+        columns: 12
+      icon: mdi:trophy
+      color: amber
+    - type: markdown
+      content: |-
+        {% macro eur(x, n=2) %}{{ ('%.' ~ n ~ 'f') | format(x | float(0)) | replace('.', ',') }}&nbsp;€{% endmacro %}{% macro d(x) %}{{ as_datetime(x).strftime('%d/%m') if x else '—' }}{% endmacro %}{% set t = state_attr('sensor.tarifa_mas_barata_a_12345678', 'tariffs') or [] %}{% set s = 'sensor.ahorro_con_otra_tarifa_a_12345678' %}{% if t %}{% set own = (t | selectattr('current') | first).name %}{% set v = states(s) | float(0) %}{% if v > 0 %}Con la mejor alternativa habrías ahorrado **{{ eur(v, 0) }}**.{% else %}Cambiar te habría costado al menos **{{ eur(v | abs, 0) }} más**.{% endif %}
 
-              <a target="_blank" href="{{
-              state_attr('sensor.factura_a_12345678_pdf', 'local_url')
-                          or state_attr('sensor.factura_a_12345678_pdf', 'url') }}">
-              <ha-icon icon="mdi:file-pdf-box"></ha-icon> Factura: PDF
+        <table width="100%">
+        {% for x in t %}<tr><td>{% if x.current %}<b>{{ x.name }} (la tuya)</b>{% else %}{{ x.name }}{{ ' (nueva)' if x.name == own }}{% endif %}</td><td align="right">{{ '<b>' if x.current }}{{ eur(x.cost, 0) }}{{ '</b>' if x.current }}</td><td align="right">{% if x.current %}—{% else %}{{ '+' if x.difference > 0 else '−' }}{{ eur(x.difference | abs, 0) }}{% endif %}</td></tr>
+        {% endfor %}</table>
 
-              {{ '(local)' if state_attr('sensor.factura_a_12345678_pdf',
-              'local_url') else '(remota)' }}
+        Tu consumo real del {{ d(state_attr(s, 'first_day')) }} al {{ d(state_attr(s, 'last_day')) }} ({{ state_attr(s, 'days') }} días) con cada tarifa, con impuestos.{% else %}Sin datos para comparar.{% endif %}
+      grid_options:
+        columns: 12
+    column_span: 1
+    visibility:
+    - condition: state
+      entity: sensor.tarifa_mas_barata_a_12345678
+      state_not: unavailable
+  - type: grid
+    cards:
+    - type: heading
+      heading: Consumo diario
+      icon: mdi:chart-bar
+    - type: statistics-graph
+      chart_type: bar
+      period: day
+      days_to_show: 30
+      stat_types:
+      - change
+      hide_legend: true
+      entities:
+      - entity: octopus_spain_fork:energy_consumption_a_12345678
+        name: Consumo
+      grid_options:
+        columns: full
+        rows: 5
+    column_span: 2
+  - type: grid
+    cards:
+    - type: heading
+      heading: Coche
+      icon: mdi:car-electric
+    - type: tile
+      entity: sensor.mi_coche_estado
+      name: Estado
+      grid_options:
+        columns: 6
+      icon: mdi:ev-station
+      color: green
+    - type: tile
+      entity: sensor.mi_coche_bateria
+      name: Batería
+      grid_options:
+        columns: 6
+      color: green
+    - type: tile
+      entity: sensor.mi_coche_inicio_de_carga
+      name: Próxima carga
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.mi_coche_inicio_de_carga
+        state_not:
+        - unknown
+        - unavailable
+      icon: mdi:clock-start
+      color: blue
+    - type: tile
+      entity: sensor.mi_coche_energia_prevista
+      name: Energía prevista
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: numeric_state
+        entity: sensor.mi_coche_energia_prevista
+        above: 0
+      icon: mdi:calendar-clock
+      color: blue
+    - type: tile
+      entity: automation.octopus_cargar_el_coche_solo_en_horas_solares
+      name: Solo horas solares
+      grid_options:
+        columns: 12
+      features:
+      - type: toggle
+      features_position: inline
+      hide_state: true
+      icon: mdi:solar-power
+      color: amber
+      visibility:
+      - condition: state
+        entity: automation.octopus_cargar_el_coche_solo_en_horas_solares
+        state_not: unavailable
+    column_span: 1
+    visibility:
+    - condition: state
+      entity: sensor.mi_coche_estado
+      state_not: unavailable
+  - type: grid
+    cards:
+    - type: heading
+      heading: Excedente solar
+      icon: mdi:solar-power
+    - type: statistics-graph
+      chart_type: bar
+      period: day
+      days_to_show: 30
+      stat_types:
+      - change
+      hide_legend: true
+      entities:
+      - entity: octopus_spain_fork:energy_export_a_12345678
+        name: Excedente
+      grid_options:
+        columns: full
+        rows: 5
+    column_span: 2
+    visibility:
+    - condition: state
+      entity: sensor.excedente_solar_a_12345678
+      state_not: unavailable
+- title: Facturas
+  path: facturas
+  type: sections
+  max_columns: 3
+  dense_section_placement: true
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Última factura
+      icon: mdi:receipt-text-check
+      badges:
+      - type: button
+        icon: mdi:download
+        text: Actualizar PDF
+        tap_action:
+          action: perform-action
+          perform_action: octopus_spain_fork.download_invoice
+    - type: markdown
+      content: |-
+        {% macro eur(x, n=2) %}{{ ('%.' ~ n ~ 'f') | format(x | float(0)) | replace('.', ',') }}&nbsp;€{% endmacro %}{% macro d(x) %}{{ as_datetime(x).strftime('%d/%m') if x else '—' }}{% endmacro %}
+        {% set c = 'sensor.cargo_de_la_ultima_factura_a_12345678' %}{% if state_attr(c, 'amount') is not none %}{% set paid = state_attr(c, 'paid') %}<ha-alert alert-type="{{ 'success' if paid else 'info' }}">{% if paid %}Pagada: {{ eur(state_attr(c, 'amount')) }}, cobrada el {{ d(states(c)) }}{% elif states(c) not in ['unknown', 'unavailable'] %}Pendiente: {{ eur(state_attr(c, 'amount')) }}, se cobra el {{ d(states(c)) }}{% else %}Pendiente: {{ eur(state_attr(c, 'amount')) }}{% endif %}</ha-alert>{% endif %}
+      grid_options:
+        columns: 12
+      text_only: true
+    - type: tile
+      entity: sensor.ultima_factura_octopus_a_12345678
+      name: Importe
+      grid_options:
+        columns: 6
+      icon: mdi:cash
+      color: blue
+    - type: tile
+      entity: sensor.factura_a_12345678_emitida
+      name: Emitida
+      grid_options:
+        columns: 6
+      icon: mdi:calendar-check
+    - type: tile
+      entity: sensor.factura_a_12345678_total_neto
+      name: Sin impuestos
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.factura_a_12345678_impuestos
+      name: Impuestos
+      grid_options:
+        columns: 6
+    - type: markdown
+      content: |-
+        {% set u = state_attr('sensor.factura_a_12345678_pdf', 'local_url') or state_attr('sensor.factura_a_12345678_pdf', 'url') %}
+        {% if u %}<a target="_blank" href="{{ u }}"><ha-icon icon="mdi:file-pdf-box"></ha-icon> Abrir la última factura (PDF)</a>{% endif %}
+      grid_options:
+        columns: 12
+    column_span: 1
+  - type: grid
+    cards:
+    - type: heading
+      heading: Último año
+      icon: mdi:file-document-multiple
+      badges:
+      - type: entity
+        entity: sensor.facturas_del_ultimo_ano_a_12345678
+    - type: markdown
+      content: |-
+        {% macro eur(x, n=2) %}{{ ('%.' ~ n ~ 'f') | format(x | float(0)) | replace('.', ',') }}&nbsp;€{% endmacro %}{% set M = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'] %}{% set list = state_attr('sensor.facturas_del_ultimo_ano_a_12345678', 'invoices') or [] %}{% if list %}<table width="100%">
+        <tr><th align="left">Periodo</th><th align="right">Importe</th><th align="right">Al día</th></tr>
+        {% for i in list %}{% set a = as_datetime(i.from) %}{% set b = as_datetime(i.to) %}<tr><td>{{ a.day }} {{ M[a.month - 1] }} – {{ b.day }} {{ M[b.month - 1] }}</td><td align="right"><b>{{ eur(i.amount) }}</b></td><td align="right">{{ eur(i.amount / ((b - a).days + 1)) }}</td></tr>
+        {% endfor %}</table>{% endif %}
+      grid_options:
+        columns: 12
+    column_span: 1
+  - type: grid
+    cards:
+    - type: heading
+      heading: Detalle
+      icon: mdi:text-box-search-outline
+    - type: entities
+      grid_options:
+        columns: 12
+      entities:
+      - entity: sensor.factura_a_12345678_importe_facturado
+        name: Importe facturado
+      - entity: sensor.factura_a_12345678_total_bruto
+        name: Total bruto
+      - entity: sensor.factura_a_12345678_inicio_cargos
+        name: Inicio de los cargos
+      - entity: sensor.factura_a_12345678_id
+        name: Número interno
+      - entity: sensor.factura_a_12345678_pdf
+        name: Copia del PDF
+      - entity: sensor.consumo_electrico_a_12345678
+        name: Contador importado
+    column_span: 1
+  - type: grid
+    cards:
+    - type: heading
+      heading: Consumo por mes
+      icon: mdi:chart-bar
+    - type: statistics-graph
+      chart_type: bar
+      period: month
+      days_to_show: 365
+      stat_types:
+      - change
+      hide_legend: true
+      entities:
+      - entity: octopus_spain_fork:energy_consumption_a_12345678
+        name: Consumo
+      grid_options:
+        columns: full
+        rows: 5
+    column_span: 3
+- title: Contrato
+  path: contrato
+  type: sections
+  max_columns: 3
+  dense_section_placement: true
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Contrato
+      icon: mdi:file-sign
+    - type: tile
+      entity: sensor.tarifa_a_12345678
+      name: Tarifa
+      grid_options:
+        columns: 6
+      icon: mdi:tag-text
+      color: deep-purple
+    - type: tile
+      entity: sensor.renovacion_del_contrato_a_12345678
+      name: Se renueva
+      grid_options:
+        columns: 6
+      icon: mdi:calendar-refresh
+      color: deep-purple
+    - type: markdown
+      content: '{% set r = ''sensor.renovacion_del_contrato_a_12345678'' %}{% set n = state_attr(r, ''days_left'') %}{% if n is not none %}<ha-alert alert-type="{{ ''warning'' if n <= 60 else ''info'' }}">Quedan **{{ n }} días**. Después pasarías a `{{ state_attr(r, ''next_tariff_code'') or ''la tarifa que toque'' }}`.</ha-alert>{% endif %}'
+      grid_options:
+        columns: 12
+      text_only: true
+    - type: tile
+      entity: sensor.potencia_contratada_a_12345678
+      name: Potencia contratada
+      grid_options:
+        columns: 12
+      icon: mdi:flash
+      color: amber
+    - type: tile
+      entity: sensor.cups_a_12345678
+      name: CUPS
+      grid_options:
+        columns: 12
+      icon: mdi:meter-electric
+    column_span: 1
+  - type: grid
+    cards:
+    - type: heading
+      heading: Precios con impuestos
+      icon: mdi:currency-eur
+    - type: tile
+      entity: sensor.precio_actual_a_12345678
+      name: Ahora
+      grid_options:
+        columns: 12
+      state_content:
+      - state
+      - period
+      icon: mdi:transmission-tower-import
+      color: blue
+    - type: tile
+      entity: sensor.precio_punta_a_12345678
+      name: Punta
+      grid_options:
+        columns: 4
+      vertical: true
+      icon: mdi:weather-sunny
+      color: red
+    - type: tile
+      entity: sensor.precio_llano_a_12345678
+      name: Llano
+      grid_options:
+        columns: 4
+      vertical: true
+      icon: mdi:weather-partly-cloudy
+      color: amber
+    - type: tile
+      entity: sensor.precio_valle_a_12345678
+      name: Valle
+      grid_options:
+        columns: 4
+      vertical: true
+      icon: mdi:weather-night
+      color: green
+    - type: tile
+      entity: sensor.precio_energia_a_12345678
+      name: Energía
+      grid_options:
+        columns: 6
+      icon: mdi:lightning-bolt
+    - type: tile
+      entity: sensor.precio_potencia_a_12345678
+      name: Potencia
+      grid_options:
+        columns: 6
+      icon: mdi:flash
+    - type: tile
+      entity: sensor.precio_excedentes_a_12345678
+      name: Excedentes
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: numeric_state
+        entity: sensor.precio_excedentes_a_12345678
+        above: 0
+      icon: mdi:solar-power
+    column_span: 1
+  - type: grid
+    cards:
+    - type: heading
+      heading: Saldos y ayuda
+      icon: mdi:wallet
+    - type: tile
+      entity: sensor.solar_wallet_a_12345678
+      name: Solar Wallet
+      grid_options:
+        columns: 6
+      icon: mdi:solar-power
+      color: amber
+    - type: tile
+      entity: sensor.octopus_credit_a_12345678
+      name: Crédito Octopus
+      grid_options:
+        columns: 6
+      icon: mdi:wallet
+      color: green
+    - type: tile
+      entity: sensor.credito_reembolsable_a_12345678
+      name: Reembolsable
+      grid_options:
+        columns: 12
+      icon: mdi:cash-refund
+    - type: tile
+      entity: sensor.proxima_facturacion_a_12345678
+      name: Próxima facturación
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.proxima_facturacion_a_12345678
+        state_not:
+        - unknown
+        - unavailable
+      icon: mdi:calendar-clock
+    - type: tile
+      entity: sensor.proximo_pago_a_12345678
+      name: Próximo pago
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.proximo_pago_a_12345678
+        state_not:
+        - unknown
+        - unavailable
+      icon: mdi:cash-clock
+    - type: tile
+      entity: sensor.telefono_de_averias_a_12345678
+      name: Averías de la red
+      grid_options:
+        columns: 12
+      icon: mdi:phone-alert
+      color: red
+    column_span: 1
+- title: Coche
+  path: coche
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Carga inteligente de Octopus
+      icon: mdi:octagram
+      badges:
+      - type: entity
+        entity: sensor.mi_coche_estado
+    - type: tile
+      entity: automation.octopus_cargar_el_coche_solo_en_horas_solares
+      name: Solo horas solares
+      grid_options:
+        columns: 12
+      features:
+      - type: toggle
+      features_position: inline
+      hide_state: true
+      icon: mdi:solar-power
+      color: amber
+      visibility:
+      - condition: state
+        entity: automation.octopus_cargar_el_coche_solo_en_horas_solares
+        state_not: unavailable
+    - type: markdown
+      content: 'La automatización mueve el objetivo: alto de 12:00 a 17:00 y el nivel de la batería el resto del día. Cámbialo allí, no aquí.'
+      grid_options:
+        columns: 12
+      text_only: true
+      visibility:
+      - condition: state
+        entity: automation.octopus_cargar_el_coche_solo_en_horas_solares
+        state: 'on'
+    - type: tile
+      entity: number.mi_coche_objetivo_de_carga
+      name: Objetivo de carga
+      grid_options:
+        columns: 12
+      features:
+      - type: numeric-input
+        style: buttons
+      features_position: inline
+      icon: mdi:battery-charging-high
+      color: green
+    - type: tile
+      entity: select.mi_coche_listo_a_las
+      name: Listo a las
+      grid_options:
+        columns: 12
+      features:
+      - type: select-options
+      features_position: inline
+      icon: mdi:clock-check-outline
+      color: blue
+    - type: tile
+      entity: switch.mi_coche_permitir_carga_inteligente
+      name: Carga inteligente
+      grid_options:
+        columns: 6
+      icon: mdi:ev-station
+      color: green
+    - type: tile
+      entity: switch.mi_coche_cargar_ahora_a_precio_normal
+      name: Cargar ahora
+      grid_options:
+        columns: 6
+      tap_action:
+        action: toggle
+        confirmation:
+          text: Cargar ahora cuesta el precio normal de tu tarifa, no el reducido. ¿Continuar?
+      icon_tap_action:
+        action: toggle
+        confirmation:
+          text: Cargar ahora cuesta el precio normal de tu tarifa, no el reducido. ¿Continuar?
+      icon: mdi:flash
+      color: red
+    column_span: 1
+    visibility:
+    - condition: state
+      entity: sensor.mi_coche_estado
+      state_not: unavailable
+  - type: grid
+    cards:
+    - type: heading
+      heading: Plan de carga
+      icon: mdi:calendar-clock
+    - type: tile
+      entity: sensor.mi_coche_inicio_de_carga
+      name: Empieza
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.mi_coche_inicio_de_carga
+        state_not:
+        - unknown
+        - unavailable
+      icon: mdi:clock-start
+      color: blue
+    - type: tile
+      entity: sensor.mi_coche_fin_de_carga
+      name: Termina
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.mi_coche_fin_de_carga
+        state_not:
+        - unknown
+        - unavailable
+      icon: mdi:clock-end
+      color: blue
+    - type: markdown
+      content: |-
+        {% set e = 'sensor.mi_coche_energia_prevista' %}{% set s = state_attr(e, 'solar_hours_kwh') | float(0) %}{% set o = state_attr(e, 'other_hours_kwh') | float(0) %}{% set b = state_attr(e, 'boost_kwh') | float(0) %}{% set home = states('sensor.precio_actual_a_12345678') | float(0) %}<table width="100%">
+        <tr><th align="left">Previsto</th><th align="right">€/kWh</th><th align="right">kWh</th><th align="right">Coste</th></tr>
+        {% for n, k, p in [('☀️ Horas solares', s, 0.068), ('🌙 Otras horas', o, 0.13), ('⚡ Cargar ahora', b, home)] if k %}<tr><td>{{ n }}</td><td align="right">{{ p }}</td><td align="right">{{ k | round(1) }}</td><td align="right">{{ '%.2f' | format(k * p) }}&nbsp;€</td></tr>
+        {% endfor %}<tr><td><b>Total</b></td><td></td><td align="right"><b>{{ (s + o + b) | round(1) }}</b></td><td align="right"><b>{{ '%.2f' | format(s * 0.068 + o * 0.13 + b * home) }}&nbsp;€</b></td></tr>
+        </table>
 
-              </a>
-
-              </h3>
-          - type: button
-            name: Descargar PDF
-            icon: mdi:download
-            grid_options:
-              columns: 12
-              rows: auto
-            tap_action:
-              action: perform-action
-              perform_action: octopus_spain_fork.download_invoice
-      - type: grid
-        column_span: 2
-        cards:
-          - type: heading
-            heading: Contrato y tarifa
-            icon: mdi:tag-text
-          - type: tile
-            entity: sensor.tarifa_a_12345678
-            name: Tarifa
-            vertical: false
-            features_position: bottom
-          - type: tile
-            entity: sensor.precio_actual_a_12345678
-            name: Precio actual
-            state_content:
-              - state
-              - period
-            color: primary
-          - type: tile
-            entity: sensor.precio_punta_a_12345678
-            name: Punta (P1)
-          - type: tile
-            entity: sensor.precio_llano_a_12345678
-            name: Llano (P2)
-          - type: tile
-            entity: sensor.precio_valle_a_12345678
-            name: Valle (P3)
-          - type: tile
-            entity: sensor.precio_energia_a_12345678
-            name: Precio energía
-          - type: tile
-            entity: sensor.precio_potencia_a_12345678
-            name: Precio potencia
-          - type: tile
-            entity: sensor.precio_excedentes_a_12345678
-            name: Excedentes
-          - type: tile
-            entity: sensor.potencia_contratada_a_12345678
-            name: Potencia contratada
-            grid_options:
-              columns: 9
-              rows: 1
-          - type: tile
-            entity: sensor.cups_a_12345678
-            name: CUPS
-            grid_options:
-              columns: 9
-              rows: 1
-      - type: grid
-        column_span: 2
-        cards:
-          - type: heading
-            heading: Facturación y saldos
-            icon: mdi:cash-multiple
-          - type: tile
-            entity: sensor.proxima_facturacion_a_12345678
-            name: Próxima facturación
-          - type: tile
-            entity: sensor.proximo_pago_a_12345678
-            name: Próximo pago
-          - type: tile
-            entity: sensor.solar_wallet_a_12345678
-            name: Solar Wallet
-            vertical: false
-            features_position: bottom
-          - type: tile
-            entity: sensor.octopus_credit_a_12345678
-            name: Crédito Octopus
-            vertical: false
-            features_position: bottom
-      - type: grid
-        column_span: 2
-        cards:
-          - type: heading
-            heading: Energía (este mes)
-            icon: mdi:lightning-bolt
-          - type: statistics-graph
-            title: Consumo eléctrico
-            chart_type: bar
-            period: day
-            days_to_show: 31
-            stat_types:
-              - change
-            entities:
-              - octopus_spain_fork:energy_consumption_a_12345678
-          - type: statistics-graph
-            title: Excedente solar
-            chart_type: bar
-            period: day
-            days_to_show: 31
-            stat_types:
-              - change
-            entities:
-              - octopus_spain_fork:energy_export_a_12345678
-          - type: tile
-            entity: sensor.consumo_ultimo_dia_a_12345678
-            name: Consumo último día
-            state_content:
-              - state
-              - Fecha
-            grid_options:
-              columns: 9
-              rows: 1
+        {% for x in state_attr(e, 'slots') or [] %}{{ as_datetime(x.start).strftime('%d/%m %H:%M') }}–{{ as_datetime(x.end).strftime('%H:%M') }}{{ ' · ' if not loop.last }}{% endfor %}
+      grid_options:
+        columns: 12
+      visibility:
+      - condition: numeric_state
+        entity: sensor.mi_coche_energia_prevista
+        above: 0
+    - type: markdown
+      content: Nada previsto. Octopus programa una carga cuando el coche está enchufado y por debajo de su objetivo.
+      grid_options:
+        columns: 12
+      text_only: true
+      visibility:
+      - condition: numeric_state
+        entity: sensor.mi_coche_energia_prevista
+        below: 0.01
+    - type: heading
+      heading: Última carga
+      icon: mdi:history
+      heading_style: subtitle
+    - type: tile
+      entity: sensor.mi_coche_ultima_carga
+      name: Energía cargada
+      grid_options:
+        columns: 6
+      icon: mdi:lightning-bolt
+      color: green
+    - type: tile
+      entity: sensor.mi_coche_potencia_de_carga
+      name: Potencia ahora
+      grid_options:
+        columns: 6
+      icon: mdi:flash
+      color: green
+    - type: markdown
+      content: |-
+        {% set e = 'sensor.mi_coche_ultima_carga' %}{% set a = state_attr(e, 'start') %}{% if a %}{% set a = as_datetime(a) %}{% set b = as_datetime(state_attr(e, 'end')) %}
+        {{ a.strftime('%d/%m, %H:%M') }}–{{ b.strftime('%H:%M') }}{{ ', carga inteligente' if state_attr(e, 'type') == 'smart' else ', a precio normal' }}{% if state_attr(e, 'battery_level') is not none %}, hasta el {{ state_attr(e, 'battery_level') | round(0) | int }} %{% endif %}{% endif %}
+      grid_options:
+        columns: 12
+      text_only: true
+    column_span: 1
+    visibility:
+    - condition: state
+      entity: sensor.mi_coche_estado
+      state_not: unavailable

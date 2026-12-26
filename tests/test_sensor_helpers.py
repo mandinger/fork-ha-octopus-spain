@@ -9,6 +9,8 @@ import pytest
 
 from custom_components.octopus_spain_fork.sensor import (
     OctopusConsumptionStatisticsImporter,
+    OctopusLastDayConsumption,
+    _account_device,
     _account_for_unique_id,
     _last_day_consumption,
     _tariff_period_prices,
@@ -205,3 +207,82 @@ def test_truncate_still_blocks_on_incomplete_current_month_day(madrid_tz, monkey
 
     assert truncated_from == aug_1.astimezone(MADRID).date()
     assert kept == {}
+
+
+# On a weekday Octopus sends a day's total as one row per tariff period.
+SPLIT_DAY = [{"value": value, "startAt": "2026-08-03T00:00:00+02:00"} for value in ("7.0", "4.0", "10.0")]
+
+
+async def test_daily_rows_of_the_three_periods_are_added_up_for_zero_hours(madrid_tz):
+    """21 hours of 1 kWh match 7 + 4 + 10, so the 3 missing hours really were 0."""
+    aug_3 = datetime(2026, 8, 3, tzinfo=MADRID).astimezone(timezone.utc)
+    importer = _importer(fill_missing_hours_as_zero=True)
+
+    async def daily(*_args):
+        return SPLIT_DAY
+
+    importer._fetch_daily = daily
+    measurements = _hours(aug_3, range(21))
+    filled = await importer._async_fill_confirmed_zero_hours(
+        prefix="test",
+        measurements_by_start=measurements,
+        import_start_utc=aug_3,
+        today_local=datetime(2026, 8, 4).date(),
+    )
+
+    assert filled == 3
+    assert sum(measurements.values()) == 21
+
+
+async def test_daily_rows_of_the_three_periods_cause_no_mismatch_warning(madrid_tz, caplog):
+    aug_3 = datetime(2026, 8, 3, tzinfo=MADRID).astimezone(timezone.utc)
+    importer = _importer()
+
+    async def daily(*_args):
+        return SPLIT_DAY
+
+    importer._fetch_daily = daily
+    await importer._async_compare_hourly_vs_daily(
+        prefix="test",
+        measurements_by_start=_hours(aug_3, range(21)),
+        import_end_utc=aug_3 + timedelta(days=1),
+    )
+
+    assert "mismatch" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("hourly", "last_day", "expected"),
+    [
+        ([], "2026-06-05", (7.5, "2026-06-05")),
+        # The hourly rows of the same day miss its first hours.
+        ([_row(5, 10, "2.0")], "2026-06-05", (7.5, "2026-06-05")),
+        ([_row(6, 10, "2.0")], "2026-06-05", (2.0, "2026-06-06")),
+        ([_row(6, 10, "2.0")], None, (2.0, "2026-06-06")),
+        ([], None, (None, None)),
+    ],
+)
+def test_last_day_prefers_the_daily_totals(hourly, last_day, expected):
+    usage = {"last_day": last_day, "latest": (1.5, 2.0, 4.0)} if last_day else None
+    data = {"A-1234": {"hourly_consumption": hourly, "month_usage": usage}}
+    sensor = OctopusLastDayConsumption("A-1234", SimpleNamespace(data=data))
+    sensor._update_value()
+    assert (sensor.native_value, sensor.extra_state_attributes.get("Fecha")) == expected
+
+
+@pytest.mark.parametrize(
+    ("address", "short"),
+    [
+        ("CL Mayor, 5, PS. Bajo PTA. 1, 28001, Madrid, Madrid", "CL Mayor, 5"),
+        ("Calle  Falsa 1,\n 28001 Madrid", "Calle Falsa 1"),
+        ("CL 8 de Marzo, 12, 28001", "CL 8 de Marzo, 12"),
+        ("Camino Real, s/n, Madrid", "Camino Real, s/n"),
+        ("Partida Sur, Polop", "Partida Sur"),
+    ],
+)
+def test_account_device_is_named_after_number_and_street(address, short):
+    assert _account_device("A-1234", {"address": address})["name"] == f"A-1234 · {short}"
+
+
+def test_account_device_without_an_address():
+    assert _account_device("A-1234", {"address": None})["name"] == _account_device("A-1234", None)["name"] == "A-1234"

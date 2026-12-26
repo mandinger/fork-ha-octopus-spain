@@ -1,10 +1,41 @@
+import asyncio
+import base64
 from datetime import datetime, timedelta, time, timezone
+import json
 import logging
 from typing import Any, Optional
 from urllib.parse import parse_qs, urlparse
 
+import aiohttp
 from python_graphql_client import GraphqlClient
 from homeassistant.util import dt as dt_util
+
+from .billing import DETAILS_QUERY, Details, parse_details
+from .charging import (
+    BOOST_MUTATION,
+    DEVICES_QUERY,
+    PLANNED_QUERY,
+    SESSIONS_QUERY,
+    SET_GOAL_MUTATION,
+    SMART_CONTROL_MUTATION,
+    ChargeGoal,
+    ChargeSession,
+    ChargeSlot,
+    ChargingDevice,
+    goal_input,
+    parse_devices,
+    parse_sessions,
+    parse_slots,
+)
+from .tariffs import (
+    CATALOGUE_QUERY,
+    USAGE_QUERY,
+    DailyUsage,
+    Tariff,
+    parse_catalogue,
+    parse_daily_usage,
+    product_params,
+)
 
 GRAPH_QL_ENDPOINT = "https://api.oees-kraken.energy/v1/graphql/"
 SOLAR_WALLET_LEDGER = "SOLAR_WALLET_LEDGER"
@@ -12,12 +43,64 @@ ELECTRICITY_LEDGER = "SPAIN_ELECTRICITY_LEDGER"
 # Page size for the paginated measurements query. Large windows paginate via
 # pageInfo.endCursor instead of silently truncating at the first page.
 MEASUREMENTS_PAGE = 1500
+# Tokens last about an hour. Renew them this long before they expire.
+TOKEN_RENEW_BEFORE = timedelta(minutes=5)
+READ_TIMEOUT_SECONDS = 30
+EXPIRED_TOKEN_CODES = {"KT-CT-1120", "KT-CT-1124"}
+NO_DEVICE_CODE = "KT-CT-4301"
 
 _LOGGER = logging.getLogger(__name__)
 
 
 class OctopusApiError(Exception):
     """Error returned by the Octopus GraphQL API (a response with no usable data)."""
+
+    def __init__(self, message: str = "", codes: set[str] | None = None) -> None:
+        super().__init__(message)
+        self.codes = codes or set()
+
+
+class OctopusLoginError(OctopusApiError):
+    """Octopus did not accept the login."""
+
+
+class OctopusRefusedError(OctopusApiError):
+    """Octopus refused a change. ``reasons`` holds its reason codes, if it gave any."""
+
+    def __init__(self, message: str, codes: set[str], reasons: list[str]) -> None:
+        super().__init__(message, codes)
+        self.reasons = reasons
+
+
+class OctopusUnconfirmedError(OctopusApiError):
+    """A change was sent but Octopus did not answer: it may or may not have worked."""
+
+
+def _refusal_reasons(response: Any) -> list[str]:
+    """Return the BC_... reasons that come with a refused boost charge."""
+    errors = (response.get("errors") if isinstance(response, dict) else None) or []
+    extensions = [error.get("extensions") or {} for error in errors if isinstance(error, dict)]
+    return [reason for item in extensions for reason in item.get("boostChargeRefusalReasons") or []]
+
+
+def _error_codes(response: Any) -> set[str]:
+    """Return the Kraken error codes (KT-CT-...) of a GraphQL response."""
+    errors = (response.get("errors") if isinstance(response, dict) else None) or []
+    codes = {(error.get("extensions") or {}).get("errorCode") for error in errors if isinstance(error, dict)}
+    return codes - {None}
+
+
+def _expires_soon(token: str) -> bool:
+    """Tell whether a Kraken token (a JWT) is about to expire.
+
+    A token that cannot be read is kept until Kraken rejects it.
+    """
+    try:
+        payload = token.split(".")[1]
+        expiry = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["exp"]
+        return expiry - datetime.now(timezone.utc).timestamp() <= TOKEN_RENEW_BEFORE.total_seconds()
+    except (IndexError, KeyError, TypeError, ValueError):
+        return False
 
 
 def _error_message(response: Any) -> str:
@@ -128,6 +211,127 @@ class OctopusSpain:
         self._password = password
         self._apikey = apikey
         self._token = None
+        self._login_lock = asyncio.Lock()
+
+    async def ensure_token(self, rejected: str | None = None) -> bool:
+        """Log in unless there is a token that stays valid for a few more minutes.
+
+        ``rejected`` is a token Kraken no longer accepts. One login runs at a time,
+        because Kraken allows few of them and blocks users who exceed the limit.
+        """
+        async with self._login_lock:
+            token = self._token
+            if token is not None and token != rejected and not _expires_soon(token):
+                return True
+            return await self.login()
+
+    async def _read(self, query: str, variables: dict, field: str) -> Any:
+        """Run a query and return one field of its data.
+
+        Raises OctopusApiError when the field is missing. An expired token is renewed
+        and the query sent once more, which is only safe because queries change nothing.
+        """
+        rejected = None
+        try:
+            async with asyncio.timeout(READ_TIMEOUT_SECONDS):
+                while True:
+                    if not await self.ensure_token(rejected):
+                        raise OctopusLoginError("Octopus did not accept the login")
+                    token = self._token
+                    client = GraphqlClient(endpoint=GRAPH_QL_ENDPOINT, headers={"authorization": token})
+                    response = await client.execute_async(query, variables)
+                    if rejected is not None or not _error_codes(response) & EXPIRED_TOKEN_CODES:
+                        break
+                    rejected = token
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            raise OctopusApiError(f"Octopus did not answer ({type(err).__name__})") from err
+
+        value = ((response if isinstance(response, dict) else {}).get("data") or {}).get(field)
+        if value is None:
+            raise OctopusApiError(_error_message(response), _error_codes(response))
+        return value
+
+    async def charging_devices(self, account: str) -> list[ChargingDevice]:
+        """Return the account's cars and chargers; an empty list when it has none."""
+        try:
+            return parse_devices(await self._read(DEVICES_QUERY, {"account": account}, "devices"))
+        except OctopusApiError as err:
+            if NO_DEVICE_CODE in err.codes:
+                return []
+            raise
+
+    async def planned_charges(self, device_id: str) -> tuple[ChargeSlot, ...]:
+        """Return a device's planned charges. Kraken allows 5 of these a minute."""
+        return parse_slots(await self._read(PLANNED_QUERY, {"device": device_id}, "flexPlannedDispatches"))
+
+    async def charging_sessions(self, account: str, device_id: str) -> list[ChargeSession]:
+        """Return a device's latest charging sessions."""
+        variables = {"account": account, "device": device_id}
+        return parse_sessions(await self._read(SESSIONS_QUERY, variables, "devices"))
+
+    async def tariff_catalogue(self) -> list[Tariff]:
+        """Return the home tariffs that Octopus sells today."""
+        return parse_catalogue(await self._read(CATALOGUE_QUERY, {}, "productsWithoutEstimates"))
+
+    async def billing_details(self, account: str) -> Details:
+        """Return the account's invoices, payments and grid company."""
+        return parse_details(await self._read(DETAILS_QUERY, {"account": account}, "account"))
+
+    async def daily_usage(self, account: str, start: datetime, end: datetime) -> DailyUsage:
+        """Return each day's usage in punta, llano and valle."""
+        variables = {"account": account, "start": start.isoformat(), "end": end.isoformat()}
+        return parse_daily_usage(await self._read(USAGE_QUERY, variables, "account"))
+
+    async def _write(self, mutation: str, change: dict, field: str) -> None:
+        """Send a change to Octopus, once.
+
+        It is never repeated, not even after a timeout or an expired token, because the
+        first one may have worked. Raises unless Octopus confirms the change.
+        """
+        try:
+            async with asyncio.timeout(READ_TIMEOUT_SECONDS):
+                if not await self.ensure_token():
+                    raise OctopusLoginError("Octopus did not accept the login")
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            raise OctopusApiError(f"Octopus did not answer ({type(err).__name__})") from err
+
+        client = GraphqlClient(endpoint=GRAPH_QL_ENDPOINT, headers={"authorization": self._token})
+        try:
+            async with asyncio.timeout(READ_TIMEOUT_SECONDS):
+                response = await client.execute_async(mutation, {"input": change})
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            raise OctopusUnconfirmedError(f"Octopus did not answer ({type(err).__name__})") from err
+
+        result = ((response if isinstance(response, dict) else {}).get("data") or {}).get(field)
+        if not result:
+            raise OctopusRefusedError(
+                _error_message(response), _error_codes(response), _refusal_reasons(response)
+            )
+
+    async def set_charge_goal(self, device_id: str, goal: ChargeGoal) -> None:
+        """Change the target and the ready-by time, for every day of the week."""
+        await self._write(SET_GOAL_MUTATION, goal_input(device_id, goal), "setDevicePreferences")
+
+    async def set_smart_control(self, device_id: str, enabled: bool) -> None:
+        """Pause or resume smart charging."""
+        change = {"deviceId": device_id, "action": "UNSUSPEND" if enabled else "SUSPEND"}
+        await self._write(SMART_CONTROL_MUTATION, change, "updateDeviceSmartControl")
+
+    async def start_boost(
+        self, device_id: str, *, end_time: datetime | None = None, target: int | None = None
+    ) -> None:
+        """Charge now, until a time, a battery level or the car's own limit."""
+        change: dict[str, Any] = {"deviceId": device_id, "action": "BOOST"}
+        if end_time is not None:
+            change["endTime"] = end_time.replace(second=0, microsecond=0).isoformat()
+        elif target is not None:
+            change["targetSocPercentage"] = target
+        await self._write(BOOST_MUTATION, change, "updateBoostCharge")
+
+    async def stop_boost(self, device_id: str) -> None:
+        """Stop charging now and go back to the smart schedule."""
+        change = {"deviceId": device_id, "action": "CANCEL"}
+        await self._write(BOOST_MUTATION, change, "updateBoostCharge")
 
     async def login(self):
         mutation = """
@@ -830,6 +1034,7 @@ class OctopusSpain:
             query getSupplyPoints($account: String!) {
               account(accountNumber: $account) {
                 properties {
+                  address
                   electricitySupplyPoints {
                     cups
                     status
@@ -842,6 +1047,7 @@ class OctopusSpain:
                         code
                         displayName
                         fullName
+                        params
                         prices {
                           variableTerm
                           variableTermWithTaxes
@@ -893,11 +1099,13 @@ class OctopusSpain:
 
         properties = account_data.get("properties") or []
         supply_point = None
+        address = None
         for prop in properties:
             points = (prop or {}).get("electricitySupplyPoints") or []
             points = [point for point in points if isinstance(point, dict)]
             if points:
                 supply_point = points[0]
+                address = prop.get("address")
                 if len(points) > 1 or len(properties) > 1:
                     _LOGGER.debug(
                         "Account %s has multiple properties/supply points; using the first one",
@@ -929,6 +1137,7 @@ class OctopusSpain:
                 return None
 
         return {
+            "address": address,
             "cups": supply_point.get("cups"),
             "status": supply_point.get("status"),
             "self_consumption": supply_point.get("selfConsumption"),
@@ -938,6 +1147,8 @@ class OctopusSpain:
             "product_code": product.get("code"),
             "product_display_name": product.get("displayName"),
             "product_full_name": product.get("fullName"),
+            "product_type": product_params(product.get("params")).get("product_type"),
+            "next_product_code": product_params(product.get("params")).get("rollover_product_code"),
             "prices": {
                 "variable_term": to_float_list(prices.get("variableTerm")),
                 "variable_term_with_taxes": to_float_list(prices.get("variableTermWithTaxes")),

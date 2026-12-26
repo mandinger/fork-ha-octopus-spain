@@ -1,4 +1,5 @@
 import logging
+import re
 from inspect import isawaitable
 from datetime import datetime, date, time, timedelta
 from decimal import Decimal, InvalidOperation
@@ -26,7 +27,8 @@ from homeassistant.helpers.event import (
     async_track_time_change,
 )
 from tariff_td import Tariff20TD
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -59,6 +61,8 @@ from .const import (
     STATISTICS_BACKFILL_DAYS,
 )
 from .coordinator import OctopusCoordinator
+from .intelligent import SENSORS as CAR_SENSORS, CarSensor, async_setup_car_entities
+from .lib.tariffs import contracted_power, current_tariff
 from .runtime import OctopusSpainConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
@@ -188,8 +192,6 @@ def _remove_deselected_account_entities(
     registry = er.async_get(hass)
     slug_by_account = {account: _account_slug(account) for account in all_accounts}
     for entity_entry in _config_entry_entities(registry, entry):
-        if entity_entry.domain != "sensor":
-            continue
         account = _account_for_unique_id(entity_entry.unique_id, slug_by_account)
         if account in deselected:
             registry.async_remove(entity_entry.entity_id)
@@ -199,6 +201,48 @@ def _remove_deselected_account_entities(
                 entity_entry.unique_id,
                 account,
             )
+    devices = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
+        if any(domain == DOMAIN and item in deselected for domain, item in device.identifiers):
+            devices.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
+
+
+def _street_and_number(address: str | None) -> str:
+    """Shorten "CL Mayor, 5, PS. 1, 28001, Madrid" to "CL Mayor, 5"."""
+    parts = [" ".join(part.split()) for part in (address or "").split(",")]
+    # The number may come after a comma. Five digits are a postcode.
+    if len(parts) > 1 and re.match(r"(\d{1,4}(?!\d)|s/?n\b)", parts[1], re.IGNORECASE):
+        return ", ".join(parts[:2])
+    return parts[0]
+
+
+def _account_device(account: str, contract: Mapping[str, Any] | None) -> DeviceInfo:
+    """Return the device that groups an account's entities, named after its number and street."""
+    address = _street_and_number((contract or {}).get("address"))
+    return DeviceInfo(
+        identifiers={(DOMAIN, account)},
+        name=f"{account} · {address}" if address else account,
+        manufacturer="Octopus Energy",
+        entry_type=DeviceEntryType.SERVICE,
+    )
+
+
+def _group_in_device(
+    sensors: list[SensorEntity], account: str, contract: Mapping[str, Any] | None
+) -> None:
+    """Put an account's sensors in its device.
+
+    Home Assistant shows the device's name before theirs, so theirs no longer need the
+    account. Entity ids are set to what they always were: otherwise new ones would
+    contain the device's name, and with it the address.
+    """
+    device = _account_device(account, contract)
+    for sensor in sensors:
+        name = sensor._attr_name
+        sensor.entity_id = f"sensor.{slugify(name)}"
+        sensor._attr_name = name.replace(f" ({account})", "")
+        sensor._attr_has_entity_name = True
+        sensor._attr_device_info = device
 
 
 def _coerce_date(raw: Any) -> date | None:
@@ -243,7 +287,6 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data.coordinator
-    await coordinator.async_config_entry_first_refresh()
 
     sensors = []
     accounts = list(coordinator.data)
@@ -252,7 +295,10 @@ async def async_setup_entry(
     # later via Options), keeping only the accounts that survived filtering.
     _remove_deselected_account_entities(hass, entry, coordinator.all_accounts, accounts)
     single_account = len(accounts) == 1
+    # The holiday calendar loads its modules on first use, which must not block the event loop.
+    await hass.async_add_executor_job(lambda: Tariff20TD(p1=0, p2=0, p3=0))
     for account in accounts:
+        first_of_account = len(sensors)
         # Wallets
         sensors.append(
             OctopusWallet(account, "solar_wallet", "Solar Wallet", coordinator, single_account)
@@ -375,7 +421,10 @@ async def async_setup_entry(
 
         # Billing cycle and payment forecast
         sensors.extend(_billing_sensors(account, coordinator))
+        sensors.extend(_insight_sensors(account, coordinator, account_data.get("contract")))
+        _group_in_device(sensors[first_of_account:], account, account_data.get("contract"))
     async_add_entities(sensors)
+    async_setup_car_entities(entry, async_add_entities, CAR_SENSORS, CarSensor)
 
 
 class OctopusWallet(CoordinatorEntity[OctopusCoordinator], SensorEntity):
@@ -1053,6 +1102,161 @@ def _contract_sensors(
     return sensors
 
 
+def _days_until(day: date | None) -> int | None:
+    return (day - dt_util.now().date()).days if day else None
+
+
+def _insight_sensors(
+    account: str, coordinator: OctopusCoordinator, contract: Mapping[str, Any] | None
+) -> list[OctopusAccountFieldSensor]:
+    """Build the sensors about invoices, and with a contract those about it and its usage."""
+
+    def sensor(source_key: str, key: str, name: str, icon: str, value_fn, **options) -> OctopusAccountFieldSensor:
+        return OctopusAccountFieldSensor(
+            account, coordinator, source_key=source_key, key=key, name=name, icon=icon, value_fn=value_fn, **options
+        )
+
+    sensors = [
+        sensor(
+            "invoice_history",
+            "invoices_last_year",
+            "Facturas del Último Año",
+            "mdi:file-document-multiple",
+            lambda h: h["total"],
+            unit=CURRENCY_EURO,
+            attrs_fn=lambda h: {"invoices": h["invoices"]},
+        ),
+        sensor(
+            "latest_charge",
+            "invoice_charge_date",
+            "Cargo de la Última Factura",
+            "mdi:bank-transfer-out",
+            lambda c: c["date"],
+            device_class=SensorDeviceClass.DATE,
+            attrs_fn=lambda c: {name: c[name] for name in ("amount", "issued", "paid")},
+        ),
+        sensor(
+            "refund",
+            "refundable_credit",
+            "Crédito Reembolsable",
+            "mdi:cash-refund",
+            lambda r: r["amount"],
+            unit=CURRENCY_EURO,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            attrs_fn=lambda r: {"can_request": r["can_request"], "reason": r["reason"]},
+        ),
+    ]
+    if not contract:
+        return sensors
+    sensors += [
+        sensor(
+            "network_operator",
+            "grid_fault_phone",
+            "Teléfono de Averías",
+            "mdi:phone-alert",
+            lambda o: o["phone"],
+            entity_category=EntityCategory.DIAGNOSTIC,
+            attrs_fn=lambda o: {"company": o["name"]},
+        ),
+        sensor(
+            "contract",
+            "contract_renewal",
+            "Renovación del Contrato",
+            "mdi:calendar-refresh",
+            lambda c: _coerce_date(c.get("valid_to")),
+            device_class=SensorDeviceClass.DATE,
+            attrs_fn=lambda c: {
+                "days_left": _days_until(_coerce_date(c.get("valid_to"))),
+                "next_tariff_code": c.get("next_product_code"),
+            },
+        ),
+    ]
+    for index, period in enumerate(("Punta", "Llano", "Valle")):
+        sensors.append(
+            sensor(
+                "month_usage",
+                f"{period.lower()}_month_usage",
+                f"Consumo {period} del Mes",
+                "mdi:home-lightning-bolt",
+                lambda u, i=index: u["month"][i],
+                unit=UnitOfEnergy.KILO_WATT_HOUR,
+                device_class=SensorDeviceClass.ENERGY,
+                attrs_fn=lambda u, i=index: {
+                    "previous_month": u["previous_month"][i],
+                    "last_day": u["last_day"],
+                    "last_day_kwh": u["latest"][i],
+                },
+            )
+        )
+    if current_tariff(contract) is None or contracted_power(contract) is None:
+        return sensors
+    return [
+        *sensors,
+        sensor(
+            "running_bill",
+            "cost_since_invoice",
+            "Coste desde la Última Factura",
+            "mdi:cash-clock",
+            lambda b: b["cost"],
+            unit=CURRENCY_EURO,
+            attrs_fn=lambda b: {
+                name: b[name] for name in ("first_day", "last_day", "days", "kwh", "energy_cost", "power_cost")
+            },
+        ),
+        sensor(
+            "running_bill",
+            "next_invoice_estimate",
+            "Próxima Factura Estimada",
+            "mdi:crystal-ball",
+            lambda b: b["estimate"],
+            unit=CURRENCY_EURO,
+            attrs_fn=lambda b: {"first_day": b["first_day"], "last_day": b["estimate_last_day"]},
+        ),
+        *_tariff_comparison_sensors(account, coordinator, contract),
+    ]
+
+
+def _tariff_comparison_sensors(
+    account: str, coordinator: OctopusCoordinator, contract: Mapping[str, Any] | None
+) -> list[OctopusAccountFieldSensor]:
+    """Build the tariff comparison sensors, if this contract can be compared."""
+    if current_tariff(contract) is None or contracted_power(contract or {}) is None:
+        return []
+    return [
+        OctopusAccountFieldSensor(
+            account,
+            coordinator,
+            source_key="tariff_comparison",
+            key="cheapest_tariff",
+            name="Tarifa Más Barata",
+            icon="mdi:tag-search",
+            # The current tariff can share its name with today's version at another price.
+            value_fn=lambda c: (
+                f"Actual ({c['cheapest']['name']})" if c["cheapest"]["current"] else c["cheapest"]["name"]
+            ),
+            attrs_fn=lambda c: {
+                "code": c["cheapest"]["code"],
+                "is_current": c["cheapest"]["current"],
+                "tariffs": c["tariffs"],
+            },
+        ),
+        OctopusAccountFieldSensor(
+            account,
+            coordinator,
+            source_key="tariff_comparison",
+            key="tariff_saving",
+            name="Ahorro con Otra Tarifa",
+            icon="mdi:piggy-bank",
+            unit=CURRENCY_EURO,
+            state_class=SensorStateClass.MEASUREMENT,
+            value_fn=lambda c: c["saving"],
+            attrs_fn=lambda c: {
+                name: c[name] for name in ("first_day", "last_day", "days", "punta_kwh", "llano_kwh", "valle_kwh")
+            },
+        ),
+    ]
+
+
 def _billing_sensors(
     account: str, coordinator: OctopusCoordinator
 ) -> list[OctopusAccountFieldSensor]:
@@ -1168,7 +1372,7 @@ class OctopusCurrentPrice(CoordinatorEntity[OctopusCoordinator], SensorEntity):
 
 
 class OctopusLastDayConsumption(CoordinatorEntity[OctopusCoordinator], SensorEntity):
-    """Consumption (kWh) of the last day available in the seeded hourly data."""
+    """Consumption (kWh) of the last day with data."""
 
     def __init__(self, account: str, coordinator: OctopusCoordinator) -> None:
         super().__init__(coordinator=coordinator)
@@ -1196,8 +1400,14 @@ class OctopusLastDayConsumption(CoordinatorEntity[OctopusCoordinator], SensorEnt
         self.async_write_ha_state()
 
     def _update_value(self) -> None:
-        rows = (self.coordinator.data.get(self._account) or {}).get("hourly_consumption")
-        result = _last_day_consumption(rows)
+        account_data = self.coordinator.data.get(self._account) or {}
+        result = _last_day_consumption(account_data.get("hourly_consumption"))
+        # The hourly rows cover two days in UTC: they can miss the day's first hours, or
+        # be empty when Octopus publishes late. Prefer the daily totals if they are as recent.
+        if usage := account_data.get("month_usage"):
+            day = date.fromisoformat(usage["last_day"])
+            if result is None or day >= result[1]:
+                result = round(sum(usage["latest"]), 3), day
         if result is None:
             self._state = None
             self._attrs = {}
@@ -1536,7 +1746,8 @@ class OctopusConsumptionStatisticsImporter:
             )
             if parsed_daily is None:
                 continue
-            daily_by_day[day] = parsed_daily
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + parsed_daily
 
         if not daily_by_day:
             _LOGGER.debug("%s: monthly reconcile has no comparable daily totals", prefix)
@@ -1837,7 +2048,8 @@ class OctopusConsumptionStatisticsImporter:
             )
             if parsed_daily is None:
                 continue
-            daily_by_day[day] = parsed_daily
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + parsed_daily
 
         if not daily_by_day:
             _LOGGER.debug("%s: daily diagnostic returned 0 comparable rows", prefix)
@@ -2218,7 +2430,8 @@ class OctopusConsumptionStatisticsImporter:
             )
             if daily_value is None:
                 continue
-            daily_by_day[day] = daily_value
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + daily_value
 
         if not daily_by_day:
             return 0

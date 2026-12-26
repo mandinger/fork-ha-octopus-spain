@@ -52,12 +52,33 @@ jobs:
           cd custom_components/octopus_spain_fork
           zip -r ../../octopus_spain_fork.zip .
 
+      # The first section of CHANGELOG.md becomes the release notes, unless its version was
+      # already released: then nobody wrote notes for this one. GitHub's automatic list of
+      # pull requests is always added below.
+      - name: Read release notes from the changelog
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > release_notes.md
+          if [ ! -f CHANGELOG.md ]; then
+            echo "No CHANGELOG.md"
+            exit 0
+          fi
+          VERSION=$(tr -d '\r' < CHANGELOG.md | awk '/^## /{print $2; exit}')
+          if [ -n "$VERSION" ] && [ -z "$(git tag -l "$VERSION")" ]; then
+            tr -d '\r' < CHANGELOG.md | awk '/^## /{n++; next} n==1' > release_notes.md
+            echo "Using the notes of ${VERSION}: $(wc -l < release_notes.md) lines"
+          else
+            echo "The changelog has no notes for a new version"
+          fi
+
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
           name: Release ${{ steps.tag.outputs.tag }}
           target_commitish: ${{ github.event.pull_request.merge_commit_sha }}
+          body_path: release_notes.md
           generate_release_notes: true
           files: octopus_spain_fork.zip
         env:
