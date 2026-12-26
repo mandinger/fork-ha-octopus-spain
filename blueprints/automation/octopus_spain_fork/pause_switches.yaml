@@ -1,0 +1,167 @@
+blueprint:
+  name: "Octopus: apagar enchufes mientras carga el coche"
+  description: >-
+    Apaga los enchufes e interruptores que elijas cuando el coche empieza a cargar en casa,
+    para no superar la potencia contratada, y los vuelve a encender cuando termina.
+
+
+    - Solo apaga los que estaban encendidos, y solo vuelve a encender esos.
+
+    - Si enciendes uno a mano mientras el coche carga, se queda encendido.
+
+    - Recuerda cuáles eran aunque Home Assistant se reinicie.
+
+
+    No mide el consumo de la casa: actúa siempre que el coche carga. No elijas nada que
+    deba estar siempre encendido, como un servidor, el router o un frigorífico.
+
+
+    Antes de crearla, añade un ayudante de tipo "Texto" en Ajustes → Dispositivos y
+    servicios → Ayudantes. Usa uno distinto para cada automatización.
+  domain: automation
+  source_url: https://github.com/mandinger/fork-ha-octopus-spain/blob/main/blueprints/automation/octopus_spain_fork/pause_switches.yaml
+  homeassistant:
+    min_version: "2026.3.1"
+  input:
+    status_entity:
+      name: Estado del coche
+      description: El sensor "Estado" del coche. Sirve para no actuar si carga fuera de casa.
+      selector:
+        entity:
+          filter:
+            - integration: octopus_spain_fork
+              domain: sensor
+              device_class: enum
+    power_entity:
+      name: Potencia de carga
+      description: >-
+        El sensor "Potencia de carga" de Octopus puede tardar unos minutos en notar que el
+        coche carga. Si tienes uno más rápido, del propio coche o del cargador, elige ese.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: power
+    switches:
+      name: Enchufes que apagar
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: switch
+    memory:
+      name: Ayudante de texto
+      description: >-
+        Guarda qué enchufes hay que volver a encender. No lo cambies a mano. Con la longitud
+        normal, de 100 caracteres, caben 14 enchufes.
+      selector:
+        entity:
+          filter:
+            - domain: input_text
+    wait:
+      name: Espera antes de volver a encender
+      description: Evita encender y apagar los enchufes si la carga se corta un momento.
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 30
+          unit_of_measurement: min
+
+mode: queued
+max: 5
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input power_entity
+  - trigger: state
+    entity_id: !input power_entity
+    for:
+      minutes: !input wait
+  - trigger: state
+    entity_id: !input status_entity
+  # Catches up after a restart, and with a switch that was offline.
+  - trigger: time_pattern
+    minutes: "/5"
+
+variables:
+  status_entity: !input status_entity
+  power_entity: !input power_entity
+  switches: !input switches
+  memory_entity: !input memory
+  wait: !input wait
+  status: "{{ states(status_entity) }}"
+  unit: "{{ state_attr(power_entity, 'unit_of_measurement') }}"
+  # In kW, or -1 when it is not known. An idle car can still report a few watts.
+  power: "{{ states(power_entity) | float(-1) / (1000 if unit == 'W' else 1) }}"
+  # The car's own sensor also sees charges away from home, where Octopus says "unplugged".
+  charging: "{{ power > 0.2 and status not in ['unplugged', 'unknown', 'unavailable'] }}"
+  stopped: >-
+    {{ status == 'unplugged' or (0 <= power <= 0.2
+       and now() - states[power_entity].last_changed >= timedelta(minutes=wait)) }}
+  # "charging,<switch>,..." during a charge and "pending,<switch>,..." while some switch is
+  # still to be turned on. Each switch is a short hash, because a helper holds little text.
+  memory: "{{ states(memory_entity) }}"
+  phase: "{{ memory.split(',')[0] }}"
+  remembered: >-
+    {% set found = namespace(items=[]) %}
+    {% for item in switches if (item | md5)[:6] in memory.split(',')[1:] %}
+      {% set found.items = found.items + [item] %}
+    {% endfor %}
+    {{ found.items }}
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ memory != 'unavailable' and ((charging and phase != 'charging')
+         or (stopped and phase in ['charging', 'pending'])) }}
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ charging }}"
+    then:
+      - variables:
+          to_turn_off: "{{ switches | select('is_state', 'on') | list }}"
+      # Written first: if anything fails later, they can still be turned back on.
+      - action: input_text.set_value
+        target:
+          entity_id: !input memory
+        data:
+          value: >-
+            {% set text = namespace(value='charging') %}
+            {% for item in (remembered + to_turn_off) | unique %}
+              {% set text.value = text.value ~ ',' ~ (item | md5)[:6] %}
+            {% endfor %}
+            {{ text.value }}
+      - if:
+          - condition: template
+            value_template: "{{ to_turn_off | count > 0 }}"
+        then:
+          - action: switch.turn_off
+            target:
+              entity_id: "{{ to_turn_off }}"
+    else:
+      - if:
+          - condition: template
+            value_template: "{{ remembered | count > 0 }}"
+        then:
+          - action: switch.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ remembered }}"
+          - wait_template: "{{ remembered | reject('is_state', 'on') | list | count == 0 }}"
+            timeout:
+              seconds: 10
+      # One that is offline stays pending until it comes back.
+      - action: input_text.set_value
+        target:
+          entity_id: !input memory
+        data:
+          value: >-
+            {% set text = namespace(value='') %}
+            {% for item in remembered | reject('is_state', 'on') %}
+              {% set text.value = text.value ~ ',' ~ (item | md5)[:6] %}
+            {% endfor %}
+            {{ 'pending' ~ text.value if text.value else '' }}
