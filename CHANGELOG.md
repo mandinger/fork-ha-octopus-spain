@@ -1,5 +1,25 @@
 # Cambios
 
+## v20261226.5
+
+La automatización que apaga aparatos mientras carga el coche ya no corta el lavavajillas a mitad de un programa.
+
+### 🍽️ Aparatos que no cortar a medias
+
+En el nuevo ajuste **Aparatos que no cortar a medias**, elige el enchufe del lavavajillas o la lavadora y su sensor de potencia.
+
+- Si está funcionando cuando el coche empieza a cargar, se queda encendido durante toda la carga. Su consumo se suma al del coche.
+- Si no, se apaga y se vuelve a encender como los demás.
+- Un programa se da por terminado tras **30 minutos** sin consumo, porque un lavavajillas puede pasar más de 20 así mientras seca. Puedes cambiarlo.
+
+Los aparatos que ya tenías elegidos funcionan como antes. La [guía](https://github.com/mandinger/fork-ha-octopus-spain/blob/main/README.md#apagar-aparatos-mientras-carga-el-coche) explica cada paso.
+
+### Al actualizar
+
+HACS no actualiza los blueprints. Si ya usas esta automatización, ve a *Configuración → Automatizaciones y escenas → Planos* y, en el menú de los tres puntos del plano, impórtalo de nuevo. Conserva tus ajustes. Después, abre la automatización y añade el lavavajillas en el nuevo ajuste.
+
+Los sensores y controles no cambian respecto a v20261226.4.
+
 ## v20261226.4
 
 La automatización "solo horas solares" puede preparar la carga unos minutos antes, para aprovechar las horas solares desde el principio.
