@@ -103,6 +103,18 @@ async def test_acts_the_second_the_solar_hours_end(run, hass, freezer):
     assert values == [98]
 
 
+@pytest.mark.parametrize(("lead", "raised_at"), [(None, 55), (20, 40), (0, 60)])
+async def test_raises_the_target_some_minutes_before(run, hass, freezer, lead, raised_at):
+    """It happens on the minute, not at the next check every ten minutes."""
+    inputs = {} if lead is None else {"lead": lead}
+    values = await run("11:21", "ready", "60.7", "60", **inputs)
+    for minute in range(32, 61):
+        freezer.move_to(datetime(2026, 1, 15, 11 + minute // 60, minute % 60, tzinfo=MADRID))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        assert values == ([100] if minute >= raised_at else []), minute
+
+
 async def test_own_values(run):
     inputs = {"solar_target": 80, "minimum": 30, "start": "13:00:00", "end": "16:00:00"}
     assert await run("12:15", "ready", "20", "80", **inputs) == [30]

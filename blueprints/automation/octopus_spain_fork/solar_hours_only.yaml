@@ -72,6 +72,18 @@ blueprint:
       default: "12:00:00"
       selector:
         time:
+    lead:
+      name: Minutos de antelación
+      description: >-
+        Octopus tarda uno o dos minutos en planificar la carga. Si el objetivo sube un poco
+        antes, el coche puede empezar a cargar en cuanto empiecen las horas solares. Con
+        demasiada antelación, puede cargar antes de esa hora, a un precio más alto.
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: min
     end:
       name: Fin de las horas solares
       default: "17:00:00"
@@ -82,9 +94,16 @@ mode: queued
 max: 5
 max_exceeded: silent
 
+trigger_variables:
+  start: !input start
+  lead: !input lead
+
 triggers:
   - trigger: time
     at: !input start
+  # Checked at the start of every minute.
+  - trigger: template
+    value_template: "{{ now() >= today_at(start) - timedelta(minutes=lead) }}"
   - trigger: time
     at: !input end
   - trigger: state
@@ -105,9 +124,10 @@ variables:
   minimum: !input minimum
   start: !input start
   end: !input end
+  lead: !input lead
   status: "{{ states(status_entity) }}"
   plugged_in: "{{ status in ['ready', 'scheduled', 'smart_charging'] }}"
-  solar_hours: "{{ start <= now().strftime('%H:%M:%S') < end }}"
+  solar_hours: "{{ today_at(start) - timedelta(minutes=lead) <= now() < today_at(end) }}"
   current: "{{ states(target_entity) | float(-1) }}"
   # The most it may charge outside the solar hours.
   limit: "{{ [states(battery_entity) | float(0) | round(0, 'floor'), minimum] | max }}"
