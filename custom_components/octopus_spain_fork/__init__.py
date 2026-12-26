@@ -136,8 +136,9 @@ async def _async_update_options(
     hass: HomeAssistant, config_entry: OctopusSpainConfigEntry
 ) -> None:
     """Handle options update."""
-    # update entry replacing data with new options
-    hass.config_entries.async_update_entry(
-        config_entry, data={**config_entry.data, **config_entry.options}
-    )
+    data = {**config_entry.data, **config_entry.options}
+    if data != config_entry.data:
+        # This calls the listener again, which then reloads. Doing both would reload twice.
+        hass.config_entries.async_update_entry(config_entry, data=data)
+        return
     await hass.config_entries.async_reload(config_entry.entry_id)

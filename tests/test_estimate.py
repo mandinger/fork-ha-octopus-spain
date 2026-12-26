@@ -73,6 +73,13 @@ async def test_estimate_with_the_amps_of_the_car(hass, configured):
     assert (slow.state, slow.attributes["car_kw"], slow.attributes["octopus_kw"]) == ("on", 2.3, 7.4)
 
 
+async def test_saving_the_options_reloads_once(hass, configured, octopus):  # noqa: F811
+    before = octopus.calls["devices"]
+    await _choose(hass, configured, {**CHOICES, "max_amps": 10})
+    assert _values(hass)["ev_recommended_amps"] == "10"
+    assert octopus.calls["devices"] == before + 1
+
+
 async def test_changing_the_amps_updates_it_at_once(hass, configured):
     hass.states.async_set(AMPS, "32", {"device_class": "current"})
     await hass.async_block_till_done()
