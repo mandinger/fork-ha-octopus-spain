@@ -5,7 +5,7 @@ What this fork can take over from the UK `HomeAssistant-OctopusEnergy` integrati
 the EV part was rewritten on 2026-12-25 against the current API.
 
 **Status:** the sensors of Phase 1 and the controls of Phase 2 are built. The sensors were checked against a
-real account. Changing the target was confirmed on it on 2026-12-26; the other controls have not been tried live yet. The energy statistics are not built. Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
+real account. Every control was tried on it on 2026-12-26 (see "Live results of the controls"). The energy statistics are not built. Phase 0 is mostly done. A real enrolled account was read on 2026-12-25 and confirmed the
 data and every planned control, during a boost, during a smart charge and unplugged. Still to see: the
 half-hour energy of a smart charge. During those reads the owner made every change in the Octopus app.
 
@@ -83,6 +83,15 @@ during a smart charge, and on a second account without a car.
 | No car? | `devices` is an empty list, `completedDispatches` answers `KT-CT-4301` | Create no entities |
 
 Test fixtures copy these shapes with invented values, because this repository is public.
+
+### Live results of the controls
+
+One car connected directly, on 2026-12-26 at night, with the battery at its target:
+
+- **Target, ready-by time, pause and resume:** Octopus recorded each one within half a minute and left the other settings alone.
+- **Boost:** the car started 15 seconds later, after the solar hours automation raised the target (which is also the car's limit).
+- **Stopping a boost:** Octopus closed the session at once, but the car kept charging for three more minutes. The target sent one second after the stop was accepted and then lost: Octopus went back to the old one within about a minute, and planned a smart charge up to it. Sending it again worked. The blueprint now reacts to that.
+- Still unknown: whether a paused car with room in the battery starts charging by itself.
 
 ### Can charging stay inside the solar hours?
 

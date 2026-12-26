@@ -189,6 +189,7 @@ Están en la sección *Configuración* del dispositivo. Por eso no les afectan l
 - ⚠️ **El objetivo también es el límite del propio coche.** Con un objetivo del 60 %, el coche tampoco pasará del 60 % en un cargador de carretera.
 - Cada cambio se envía una sola vez. Si Octopus lo rechaza, verás el motivo. Si no responde, mira el estado al cabo de un minuto antes de repetirlo.
 - El nuevo plan tarda uno o dos minutos en aparecer.
+- Al apagar "Cargar ahora", el coche puede seguir cargando unos minutos. Si cambias el objetivo justo después, comprueba que se mantiene: Octopus puede volver al anterior.
 
 ### Acciones
 

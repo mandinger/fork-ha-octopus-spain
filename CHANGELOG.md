@@ -13,7 +13,7 @@ Si tienes un coche o cargador conectado a Octopus, aparece solo, como un disposi
 - **Acciones** para tus automatizaciones: `set_charge_preferences` y `start_boost_charge`.
 - **Blueprint "solo horas solares":** mueve el objetivo para que el coche cargue de 12:00 a 17:00, con un mínimo de batería que tú eliges.
 
-Los controles se han probado sobre todo con un simulador, y solo el cambio de objetivo en una cuenta real, con un coche y sin cargador inteligente. Si algo no funciona con el tuyo, [abre una incidencia](https://github.com/mandinger/fork-ha-octopus-spain/issues).
+Los controles se han probado en una cuenta real con un solo coche y sin cargador inteligente. Al parar "Cargar ahora", el coche puede tardar unos minutos en dejar de cargar. Si algo no funciona con el tuyo, [abre una incidencia](https://github.com/mandinger/fork-ha-octopus-spain/issues).
 
 ### 💶 Facturas y tarifa
 

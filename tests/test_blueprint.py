@@ -104,3 +104,15 @@ async def test_acts_the_second_the_solar_hours_end(run, hass, freezer):
 async def test_own_values(run):
     inputs = {"solar_target": 80, "minimum": 30, "start": "13:00:00", "end": "16:00:00"}
     assert await run("12:15", "ready", "20", "80", **inputs) == [30]
+
+
+async def test_a_lost_change_is_sent_again_at_once(run, hass):
+    """Seen live: a target sent one second after "Charge now" stopped did not stay."""
+    values = await run("01:05", "boosting", "59.4", "80", solar_target=80)
+    assert values == []
+    hass.states.async_set(STATUS, "ready")
+    await hass.async_block_till_done()
+    assert values == [59]
+    hass.states.async_set(TARGET, "80")
+    await hass.async_block_till_done()
+    assert values == [59, 59]

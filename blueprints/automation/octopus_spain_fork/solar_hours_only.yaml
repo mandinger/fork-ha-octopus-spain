@@ -89,6 +89,10 @@ triggers:
     at: !input end
   - trigger: state
     entity_id: !input status_entity
+  # Octopus can lose a target sent right after "Charge now" stops: it accepts it and a
+  # minute later goes back to the old one.
+  - trigger: state
+    entity_id: !input target_entity
   # Catches up after a restart or a change that Octopus did not accept.
   - trigger: time_pattern
     minutes: "/10"
