@@ -1,0 +1,207 @@
+blueprint:
+  name: "Octopus: apagar enchufes y aires acondicionados mientras carga el coche"
+  description: >-
+    Apaga los enchufes, interruptores y aires acondicionados que elijas cuando el coche
+    empieza a cargar en casa, para no superar la potencia contratada, y los vuelve a
+    encender cuando termina.
+
+
+    - Solo apaga los que estaban encendidos, y solo vuelve a encender esos.
+    Los aires acondicionados vuelven al modo que tenían (calor, frío...).
+
+    - Si enciendes uno a mano mientras el coche carga, se queda encendido.
+
+    - Recuerda cuáles eran aunque Home Assistant se reinicie.
+
+
+    No mide el consumo de la casa: actúa siempre que el coche carga. No elijas nada que
+    deba estar siempre encendido, como un servidor, el router o un frigorífico.
+
+
+    Antes de crearla, añade un ayudante de tipo "Texto" en Configuración → Dispositivos y
+    servicios → Ayudantes. Usa uno distinto para cada automatización.
+  domain: automation
+  source_url: https://github.com/mandinger/fork-ha-octopus-spain/blob/main/blueprints/automation/octopus_spain_fork/pause_switches.yaml
+  homeassistant:
+    min_version: "2026.3.1"
+  input:
+    status_entity:
+      name: Estado del coche
+      description: El sensor "Estado" del coche. Sirve para no actuar si carga fuera de casa.
+      selector:
+        entity:
+          filter:
+            - integration: octopus_spain_fork
+              domain: sensor
+              device_class: enum
+    power_entity:
+      name: Potencia de carga
+      description: >-
+        El sensor "Potencia de carga" de Octopus puede tardar unos minutos en notar que el
+        coche carga. Si tienes uno más rápido, del propio coche o del cargador, elige ese.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: power
+    devices:
+      name: Aparatos que apagar
+      description: Enchufes, interruptores y aires acondicionados.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain:
+                - switch
+                - climate
+    memory:
+      name: Ayudante de texto
+      description: >-
+        Guarda qué aparatos hay que volver a encender. No lo cambies a mano. Con la longitud
+        normal, de 100 caracteres, caben 5 aires acondicionados o 13 enchufes. Si tienes
+        más, ponle una longitud máxima de 255.
+      selector:
+        entity:
+          filter:
+            - domain: input_text
+    wait:
+      name: Espera antes de volver a encender
+      description: Evita encender y apagar los aparatos si la carga se corta un momento.
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 30
+          unit_of_measurement: min
+
+mode: queued
+max: 5
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input power_entity
+  - trigger: state
+    entity_id: !input power_entity
+    for:
+      minutes: !input wait
+  - trigger: state
+    entity_id: !input status_entity
+  # Catches up after a restart, and with a device that was offline.
+  - trigger: time_pattern
+    minutes: "/5"
+
+variables:
+  status_entity: !input status_entity
+  power_entity: !input power_entity
+  devices: !input devices
+  memory_entity: !input memory
+  wait: !input wait
+  status: "{{ states(status_entity) }}"
+  unit: "{{ state_attr(power_entity, 'unit_of_measurement') }}"
+  # In kW, or -1 when it is not known. An idle car can still report a few watts.
+  power: "{{ states(power_entity) | float(-1) / (1000 if unit == 'W' else 1) }}"
+  # The car's own sensor also sees charges away from home, where Octopus says "unplugged".
+  charging: "{{ power > 0.2 and status not in ['unplugged', 'unknown', 'unavailable'] }}"
+  stopped: >-
+    {{ status == 'unplugged' or (0 <= power <= 0.2
+       and now() - states[power_entity].last_changed >= timedelta(minutes=wait)) }}
+  # "charging,<device>,..." during a charge and "pending,<device>,..." while some device is
+  # still to be turned on. Each one is a short hash, because a helper holds little text, and
+  # an air conditioner adds its mode: "1a2b3c=heat".
+  memory: "{{ states(memory_entity) }}"
+  phase: "{{ memory.split(',')[0] }}"
+  not_running: ["off", "unknown", "unavailable"]
+  # Each remembered device and the state to go back to.
+  remembered: >-
+    {% set found = namespace(states={}) %}
+    {% for item in devices %}
+      {% for part in memory.split(',')[1:] if part[:6] == (item | md5)[:6] %}
+        {% set found.states = dict(found.states, **{item: part[7:] or 'on'}) %}
+      {% endfor %}
+    {% endfor %}
+    {{ found.states }}
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ memory != 'unavailable' and ((charging and phase != 'charging')
+         or (stopped and phase in ['charging', 'pending'])) }}
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ charging }}"
+    then:
+      - variables:
+          running: "{{ devices | reject('is_state', not_running) | list }}"
+          switches: "{{ running | select('match', 'switch[.]') | list }}"
+          climates: "{{ running | select('match', 'climate[.]') | list }}"
+      # Written first: if anything fails later, they can still be turned back on.
+      - action: input_text.set_value
+        target:
+          entity_id: !input memory
+        data:
+          value: >-
+            {% set text = namespace(value='charging') %}
+            {% for item in devices if item in running or item in remembered %}
+              {% set mode = states(item) if item in running else remembered[item] %}
+              {% set text.value = text.value ~ ',' ~ (item | md5)[:6] ~ ('' if mode == 'on' else '=' ~ mode) %}
+            {% endfor %}
+            {{ text.value }}
+      - if:
+          - condition: template
+            value_template: "{{ switches | count > 0 }}"
+        then:
+          - action: switch.turn_off
+            continue_on_error: true
+            target:
+              entity_id: "{{ switches }}"
+      - if:
+          - condition: template
+            value_template: "{{ climates | count > 0 }}"
+        then:
+          - action: climate.set_hvac_mode
+            continue_on_error: true
+            target:
+              entity_id: "{{ climates }}"
+            data:
+              hvac_mode: "off"
+    else:
+      # One that somebody has already turned on stays as they left it.
+      - variables:
+          waiting: "{{ remembered | select('is_state', not_running) | list }}"
+          switches: "{{ waiting | select('match', 'switch[.]') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ switches | count > 0 }}"
+        then:
+          - action: switch.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ switches }}"
+      - repeat:
+          for_each: "{{ waiting | select('match', 'climate[.]') | list }}"
+          sequence:
+            - action: climate.set_hvac_mode
+              continue_on_error: true
+              target:
+                entity_id: "{{ repeat.item }}"
+              data:
+                hvac_mode: "{{ remembered[repeat.item] }}"
+      # An air conditioner can take half a minute to show its new state.
+      - wait_template: "{{ waiting | select('is_state', not_running) | list | count == 0 }}"
+        timeout:
+          seconds: 40
+      # One that is offline stays pending until it comes back.
+      - action: input_text.set_value
+        target:
+          entity_id: !input memory
+        data:
+          value: >-
+            {% set text = namespace(value='') %}
+            {% for item in waiting | select('is_state', not_running) %}
+              {% set mode = remembered[item] %}
+              {% set text.value = text.value ~ ',' ~ (item | md5)[:6] ~ ('' if mode == 'on' else '=' ~ mode) %}
+            {% endfor %}
+            {{ 'pending' ~ text.value if text.value else '' }}

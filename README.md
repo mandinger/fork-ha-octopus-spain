@@ -18,7 +18,25 @@ por los excedentes solares para reducir a 0€ la factura así como acumular par
 Este componente conecta con tu cuenta de _Octopus Energy_ para obtener el estado actual de tu **Solar Wallet** 
 así como los datos básicos de última factura.
 
+Además:
+
+- **Consumo por horas** para el Panel de Energía de Home Assistant.
+- **Facturas:** la última, el historial, lo que llevas gastado desde la última y una estimación de la próxima.
+- **Comparador de tarifas** con tu consumo real.
+- **Coche eléctrico (Intelligent Octopus Go):** ver el plan de carga y controlarlo.
+
 Este componente ha sido revisado por los ingenerios de _Octopus Energy_ y ha recibido su visto bueno.
+
+## Guía rápida
+
+1. [Instala el componente](#instalación)
+2. [Conéctalo con tu cuenta](#configuración)
+3. [Añade el consumo al Panel de Energía](#panel-de-energía)
+4. [Crea tu panel](#panel-de-ejemplo)
+5. [Controla la carga del coche](#coche-eléctrico-intelligent-octopus-go)
+6. [Añade automatizaciones](#automatizaciones-listas-para-usar)
+
+Los menús que se citan son los de Home Assistant en español.
 
 ## Instalación
 
@@ -34,10 +52,14 @@ HACS -> Integraciones -> Tres puntitos -> Repositorios Personalizados
 ```
 Copias la URL del repositorio ( https://github.com/mandinger/fork-ha-octopus-spain ), como categoría seleccionas _Integración_ y pulsas en _Añadir_.
 
+En los dos casos, pulsa después en _Descargar_ y **reinicia Home Assistant**.
+
 
 ## Configuración
 
-Una vez instalado, ve a _Dispositivos y Servicios -> Añadir Integración_ y busca _Octopus_.
+Una vez instalado, ve a _Configuración → Dispositivos y servicios → Añadir integración_ y busca _Octopus_.
+
+<img src="img/guia-configurar.png" alt="Primera pantalla de la configuración" width="480">
 
 Durante la configuración podrás elegir el tipo de autenticación:
 - Credenciales (email y contraseña)
@@ -145,24 +167,91 @@ Coste acumulado desde la última factura, estimación de la próxima, consumo de
 ### Comparador de tarifas
 Compara tu tarifa con las que Octopus vende hoy, usando tu consumo real en punta, llano y valle: cuál es la más barata para ti y cuánto cambiaría la factura. Detalles en [docs/FEATURES.md](docs/FEATURES.md#comparador-de-tarifas).
 
-## Coche eléctrico (Intelligent Octopus Go)
-Si tienes un coche o cargador conectado a Octopus, verás un dispositivo con su estado, la carga en curso o la siguiente, la energía prevista separada por precio, el nivel de batería, la potencia y la última carga. También puedes cambiar el objetivo y la hora, pausar la carga inteligente o cargar en el momento.
+## Panel de Energía
 
-Los detalles, los precios y una automatización para cargar solo en horas solares están en [FEATURES.md](docs/FEATURES.md#coche-eléctrico-intelligent-octopus-go).
+1. Ve a _Configuración → Paneles de control → Energía_.
+2. En _Red eléctrica_, pulsa en _Añadir conexión a la red_ y elige **"Consumo Electrico"** como energía consumida.
+3. Si tienes placas y Solar Wallet, elige también **"Excedente Solar"** como energía devuelta a la red.
 
-## Uso
+Octopus publica el consumo con uno a tres días de retraso, así que los últimos días aparecerán vacíos. La primera vez se importa hasta un año de histórico.
 
-Podrás usar estas entidades para visualizar el estado así como crear automatizaciones para informate, por ejemplo, 
-cuando se produzca un cambio en el atributo "Emitida" de última fáctura.
+## Panel de ejemplo
 
-
-Ejemplo de panel (dashboard):
-
-Puedes encontrar un panel de ejemplo en [ha/dashboard.yml](ha/dashboard.yml), con cuatro pestañas: Resumen, Facturas, Contrato y Coche. Solo usa tarjetas incluidas en Home Assistant. Sustituye el número de cuenta y el nombre del coche como explica el propio archivo, y pégalo en tu panel (*Editar → Editor de configuración en bruto*).
+[ha/dashboard.yml](ha/dashboard.yml) tiene cuatro pestañas: Resumen, Facturas, Contrato y Coche. Solo usa tarjetas incluidas en Home Assistant.
 
 ![Panel de ejemplo: resumen](img/dashboard.png)
 
+1. Copia el contenido de [ha/dashboard.yml](ha/dashboard.yml) en un editor de texto.
+2. Sustituye `a_12345678` por tu número de cuenta en minúsculas y con guion bajo: `A-98765432` pasa a ser `a_98765432`.
+3. Sustituye `mi_coche` por el nombre de tu coche tal como aparece en sus entidades (`sensor.<nombre>_estado`). Si no tienes coche, borra la pestaña "Coche".
+4. Crea un panel vacío en _Configuración → Paneles de control_ y ábrelo.
+5. Pulsa en _Editar_ y, en el menú de los tres puntos, en _Editor de configuración en bruto_. Pega el texto y guarda.
+
+## Coche eléctrico (Intelligent Octopus Go)
+
+Si tienes un coche o cargador conectado a Octopus, aparece solo como un dispositivo propio. Lo encontrarás en _Configuración → Dispositivos y servicios → Octopus Spain (Mandinger Fork)_.
+
+<img src="img/guia-coche.png" alt="El dispositivo del coche" width="640">
+
+| Quiero… | Usa |
+|---|---|
+| Cambiar hasta qué nivel carga | **Objetivo de carga** |
+| Tenerlo cargado a una hora | **Listo a las** (de 04:00 a 11:00) |
+| Que Octopus no lo cargue por ahora | Apaga **Permitir carga inteligente** |
+| Cargar ya, al precio normal de tu tarifa | Enciende **Cargar ahora a precio normal** |
+
+⚠️ El objetivo también es el límite del propio coche: con un 60 %, tampoco pasará del 60 % en un cargador de carretera.
+
+La pestaña "Coche" del panel de ejemplo muestra el plan de carga y su coste:
+
 ![Panel de ejemplo: coche](img/dashboard-coche.png)
+
+Los estados, los precios y las acciones para tus automatizaciones están en [FEATURES.md](docs/FEATURES.md#coche-eléctrico-intelligent-octopus-go).
+
+## Automatizaciones listas para usar
+
+El componente incluye cuatro planos (_blueprints_). HACS no los instala: hay que importarlos una vez.
+
+| Plano | Qué hace | |
+|---|---|---|
+| Cargar solo en horas solares | Mueve el objetivo para que el coche cargue de 12:00 a 17:00, el precio más bajo | [![Importar](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmandinger%2Ffork-ha-octopus-spain%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Foctopus_spain_fork%2Fsolar_hours_only.yaml) |
+| Apagar aparatos mientras carga el coche | Apaga los enchufes y aires acondicionados que elijas, y los vuelve a encender al terminar | [![Importar](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmandinger%2Ffork-ha-octopus-spain%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Foctopus_spain_fork%2Fpause_switches.yaml) |
+| Factura nueva | Te avisa cuando hay una factura nueva | [![Importar](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmandinger%2Ffork-ha-octopus-spain%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Foctopus_spain_fork%2Fnew_invoice.yaml) |
+| Renovación del contrato | Te avisa antes de que se renueve | [![Importar](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmandinger%2Ffork-ha-octopus-spain%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Foctopus_spain_fork%2Fcontract_renewal.yaml) |
+
+### Importar un plano
+
+Pulsa en el botón de la tabla. Si no te funciona, ve a _Configuración → Automatizaciones y escenas → Planos → Importar plano_ y pega la dirección del archivo, que está en [esta carpeta](blueprints/automation/octopus_spain_fork).
+
+<img src="img/guia-importar-plano.png" alt="Importar un plano" width="480">
+
+Después, pulsa en el plano de la lista para crear la automatización.
+
+### Cargar solo en horas solares
+
+1. Elige el **Estado**, la **Batería** y el **Objetivo de carga** de tu coche.
+2. En **Objetivo en horas solares**, pon hasta qué nivel quieres cargar.
+3. En **Mínimo para la mañana siguiente**, pon la batería que necesitas siempre. Si el coche se enchufa con menos, cargará hasta ahí a cualquier hora.
+4. Guarda y deja el coche enchufado.
+
+Desde entonces, cambia el objetivo en la automatización y no en la app de Octopus.
+
+<img src="img/guia-horas-solares.png" alt="Automatización de horas solares" width="480">
+
+### Apagar aparatos mientras carga el coche
+
+Ayuda a no superar la potencia contratada, por ejemplo apagando el termo eléctrico.
+
+1. Crea un ayudante de tipo **Texto** en _Configuración → Dispositivos y servicios → Ayudantes_. La automatización guarda ahí qué tiene que volver a encender.
+2. Elige el **Estado** de tu coche y un sensor de **Potencia de carga**. Si tu coche o cargador tiene uno propio en Home Assistant, elige ese: suele notar la carga antes que el de Octopus.
+3. En **Aparatos que apagar**, añade los enchufes y aires acondicionados.
+4. Elige el ayudante de texto y guarda.
+
+Solo apaga lo que estaba encendido, y solo vuelve a encender eso. Los aires vuelven al modo que tenían.
+
+⚠️ No mide el consumo de la casa: actúa siempre que el coche carga, y la carga puede durar horas. No elijas nada que deba estar siempre encendido, como un servidor, el router o un frigorífico.
+
+<img src="img/guia-apagar-aparatos.png" alt="Automatización que apaga aparatos" width="480">
 
 ## Licencia
 
