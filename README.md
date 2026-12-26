@@ -25,6 +25,8 @@ Además:
 - **Comparador de tarifas** con tu consumo real.
 - **Coche eléctrico (Intelligent Octopus Go):** ver el plan de carga y controlarlo.
 
+Este componente ha sido revisado por los ingenerios de _Octopus Energy_ y ha recibido su visto bueno.
+
 ## Guía rápida
 
 1. [Instala el componente](#instalación)
@@ -35,8 +37,6 @@ Además:
 6. [Añade automatizaciones](#automatizaciones-listas-para-usar)
 
 Los menús que se citan son los de Home Assistant en español.
-
-Este componente ha sido revisado por los ingenerios de _Octopus Energy_ y ha recibido su visto bueno.
 
 ## Instalación
 
