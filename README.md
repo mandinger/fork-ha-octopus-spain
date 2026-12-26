@@ -267,7 +267,8 @@ Después, pulsa en el plano de la lista para crear la automatización.
 1. Elige el **Estado**, la **Batería** y el **Objetivo de carga** de tu coche.
 2. En **Objetivo en horas solares**, pon hasta qué nivel quieres cargar.
 3. En **Mínimo para la mañana siguiente**, pon la batería que necesitas siempre. Si el coche se enchufa con menos, cargará hasta ahí a cualquier hora.
-4. Guarda y deja el coche enchufado.
+4. En **Minutos de antelación**, decide cuánto antes de las 12:00 se sube el objetivo. Octopus tarda uno o dos minutos en planificar, así que con 5 el coche puede empezar a cargar en punto. Con muchos más, puede empezar antes, a un precio más alto.
+5. Guarda y deja el coche enchufado.
 
 Desde entonces, cambia el objetivo en la automatización y no en la app de Octopus.
 

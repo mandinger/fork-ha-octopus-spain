@@ -236,7 +236,7 @@ El blueprint [solar_hours_only.yaml](../blueprints/automation/octopus_spain_fork
 
 | El coche está | Objetivo |
 |---|---|
-| Enchufado, de 12:00 a 17:00 | El que elijas (100 % por defecto) |
+| Enchufado, de 12:00 a 17:00 (y los 5 minutos anteriores, por defecto) | El que elijas (100 % por defecto) |
 | Enchufado a otras horas | El nivel actual de la batería, o un mínimo si tiene menos (50 % por defecto) |
 | Desenchufado, o con "Cargar ahora" | El de las horas solares, para no dejar limitado el coche |
 
