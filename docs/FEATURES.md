@@ -224,12 +224,12 @@ El blueprint [solar_hours_only.yaml](../blueprints/automation/octopus_spain_fork
 
 Para usarlo, copia el archivo en `config/blueprints/automation/octopus_spain_fork/` y créalo en *Ajustes → Automatizaciones → Blueprints*. Mientras esté activo, cambia el objetivo en la automatización y no en la app de Octopus.
 
-### Apagar enchufes mientras carga el coche
+### Apagar enchufes y aires acondicionados mientras carga el coche
 
 El blueprint [pause_switches.yaml](../blueprints/automation/octopus_spain_fork/pause_switches.yaml) ayuda a no superar la potencia contratada:
 
-- Cuando el coche empieza a cargar en casa, apaga los enchufes que elijas que estén encendidos.
-- Cuando termina, vuelve a encender solo esos, tras una espera de 2 minutos que puedes cambiar.
+- Cuando el coche empieza a cargar en casa, apaga los enchufes, interruptores y aires acondicionados que elijas, si están encendidos.
+- Cuando termina, vuelve a encender solo esos, tras una espera de 2 minutos que puedes cambiar. Los aires vuelven al modo que tenían (calor, frío...).
 - Si enciendes uno a mano durante la carga, se queda encendido.
 - Recuerda cuáles eran aunque Home Assistant se reinicie. Para eso necesita un ayudante de tipo "Texto", que creas en *Ajustes → Dispositivos y servicios → Ayudantes*.
 

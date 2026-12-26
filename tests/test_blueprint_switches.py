@@ -1,4 +1,4 @@
-"""Tests for the "pause switches while charging" automation, run by Home Assistant itself."""
+"""Tests for the "pause devices while charging" automation, run by Home Assistant itself."""
 
 import asyncio
 from datetime import datetime
@@ -13,6 +13,7 @@ BLUEPRINT = "octopus_spain_fork/pause_switches.yaml"
 SOURCE = Path(__file__).parents[1] / "blueprints" / "automation" / BLUEPRINT
 STATUS, POWER, MEMORY = "sensor.car_status", "sensor.car_power", "input_text.memory"
 HEATER, WASHER, LAMP = "switch.heater", "switch.washer", "switch.lamp"
+LIVING, BEDROOM = "climate.living", "climate.bedroom"
 
 
 class House:
@@ -21,6 +22,7 @@ class House:
     def __init__(self, hass, freezer) -> None:
         self.hass, self.freezer = hass, freezer
         self.calls: list[tuple[str, list[str]]] = []
+        self.modes: list[tuple[str, str]] = []
 
     async def switch(self, call) -> None:
         """Act like real switches: one that is offline ignores the order."""
@@ -29,6 +31,13 @@ class House:
         for entity in call.data["entity_id"]:
             if self.state(entity) != "unavailable":
                 self.hass.states.async_set(entity, state)
+
+    async def set_mode(self, call) -> None:
+        """Act like a real air conditioner: one that is offline ignores the order."""
+        for entity in call.data["entity_id"]:
+            self.modes.append((entity, call.data["hvac_mode"]))
+            if self.state(entity) != "unavailable":
+                self.hass.states.async_set(entity, call.data["hvac_mode"])
 
     def state(self, entity: str) -> str:
         return self.hass.states.get(entity).state
@@ -56,15 +65,17 @@ async def house(hass, tmp_path, freezer):
     home = House(hass, freezer)
     for service in ("turn_on", "turn_off"):
         hass.services.async_register("switch", service, home.switch)
+    hass.services.async_register("climate", "set_hvac_mode", home.set_mode)
     await home.set(STATUS, "ready")
     await home.set(POWER, "0")
-    for entity, state in ((HEATER, "on"), (WASHER, "on"), (LAMP, "off")):
+    start = ((HEATER, "on"), (WASHER, "on"), (LAMP, "off"), (LIVING, "off"), (BEDROOM, "off"))
+    for entity, state in start:
         await home.set(entity, state)
     assert await async_setup_component(hass, "input_text", {"input_text": {"memory": {}}})
     inputs = {
         "status_entity": STATUS,
         "power_entity": POWER,
-        "switches": [HEATER, WASHER, LAMP],
+        "devices": [HEATER, WASHER, LAMP, LIVING, BEDROOM],
         "memory": MEMORY,
     }
     config = {"use_blueprint": {"path": BLUEPRINT, "input": inputs}}
@@ -156,13 +167,13 @@ async def test_a_sensor_in_watts(house, power, expected):
 async def test_one_that_is_offline_comes_back_later(house, hass, freezer):
     await house.set(POWER, "2")
     await house.set(HEATER, "unavailable")
-    # Real time does not move, so step over the 10 seconds that it waits for the switch.
+    # Real time does not move, so step over the 40 seconds that it waits for the switch.
     hass.states.async_set(STATUS, "unplugged")
-    for _ in range(3):
-        for _ in range(50):
-            await asyncio.sleep(0)
-        freezer.tick(11)
-        async_fire_time_changed(hass)
+    for _ in range(1000):
+        await asyncio.sleep(0)
+    assert house.state(MEMORY).startswith("charging,")
+    freezer.tick(41)
+    async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert house.state(WASHER) == "on"
     assert house.state(MEMORY).startswith("pending,")
@@ -170,3 +181,41 @@ async def test_one_that_is_offline_comes_back_later(house, hass, freezer):
     await house.wait(6)
     assert house.state(HEATER) == "on"
     assert house.state(MEMORY) == ""
+
+
+async def test_air_conditioners_go_back_to_their_mode(house):
+    await house.set(LIVING, "heat")
+    await house.set(POWER, "2")
+    assert house.modes == [(LIVING, "off")]
+    await house.set(POWER, "0")
+    await house.wait(3)
+    assert house.modes[1:] == [(LIVING, "heat")]
+    assert house.state(BEDROOM) == "off"
+    assert house.state(MEMORY) == ""
+
+
+async def test_an_air_conditioner_changed_by_hand_keeps_its_mode(house):
+    await house.set(LIVING, "heat")
+    await house.set(BEDROOM, "cool")
+    await house.set(POWER, "2")
+    await house.set(LIVING, "dry")
+    await house.set(POWER, "0")
+    await house.wait(3)
+    assert house.modes[2:] == [(BEDROOM, "cool")]
+    assert house.state(LIVING) == "dry"
+
+
+async def test_charging_again_while_one_is_pending(house):
+    """The mode of the one that is offline survives a second charge."""
+    await house.set(LIVING, "heat")
+    await house.set(POWER, "2")
+    await house.set(LIVING, "unavailable")
+    # Too soon for the wait to end: go straight to the state it would leave.
+    memory = house.state(MEMORY).split(",")
+    await house.set(MEMORY, "pending," + next(item for item in memory if item.endswith("=heat")))
+    await house.set(BEDROOM, "cool")
+    await house.set(POWER, "2.1")
+    assert house.modes[1:] == [(BEDROOM, "off")]
+    await house.set(LIVING, "off")
+    await house.set(STATUS, "unplugged")
+    assert sorted(house.modes[2:]) == [(BEDROOM, "cool"), (LIVING, "heat")]
