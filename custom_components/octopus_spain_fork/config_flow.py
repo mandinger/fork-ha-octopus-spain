@@ -10,6 +10,12 @@ from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.selector import (
+    EntitySelector,
+    EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -23,6 +29,13 @@ from .const import (
     CONF_ACCOUNTS,
     CONF_APIKEY,
     CONF_AUTH_TYPE,
+    CONF_CAR,
+    CONF_CAR_AMPS_ENTITY,
+    CONF_CAR_ID,
+    CONF_CAR_MAX_AMPS,
+    CONF_CAR_PHASES,
+    CONF_CAR_TARGET,
+    CONF_CAR_VOLTAGE,
     CONF_EMAIL,
     CONF_PASSWORD,
     DOMAIN,
@@ -114,6 +127,37 @@ def _accounts_schema(
         default = list(options)
     return vol.Schema(
         {vol.Required(CONF_ACCOUNTS, default=default): cv.multi_select(options)}
+    )
+
+
+def _number_selector(lowest: float, highest: float, unit: str) -> NumberSelector:
+    return NumberSelector(
+        NumberSelectorConfig(
+            min=lowest, max=highest, step=1, unit_of_measurement=unit, mode=NumberSelectorMode.BOX
+        )
+    )
+
+
+def _car_schema(cars: dict[str, str], current: dict[str, Any]) -> vol.Schema:
+    """Build the form of the charge estimate. Leaving the amps sensor empty turns it off."""
+    chosen = current.get(CONF_CAR_ID)
+    options = [SelectOptionDict(value=device_id, label=name) for device_id, name in cars.items()]
+    return vol.Schema(
+        {
+            vol.Required(CONF_CAR_ID, default=chosen if chosen in cars else next(iter(cars))): SelectSelector(
+                SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+            ),
+            vol.Optional(
+                CONF_CAR_AMPS_ENTITY,
+                description={"suggested_value": current.get(CONF_CAR_AMPS_ENTITY)},
+            ): EntitySelector(EntitySelectorConfig(domain=["sensor", "number"], device_class="current")),
+            vol.Required(CONF_CAR_MAX_AMPS, default=current.get(CONF_CAR_MAX_AMPS, 16)): _number_selector(5, 32, "A"),
+            vol.Required(CONF_CAR_TARGET, default=current.get(CONF_CAR_TARGET, 80)): _number_selector(10, 100, "%"),
+            vol.Required(CONF_CAR_VOLTAGE, default=current.get(CONF_CAR_VOLTAGE, 230)): _number_selector(200, 250, "V"),
+            vol.Required(CONF_CAR_PHASES, default=current.get(CONF_CAR_PHASES, "1")): SelectSelector(
+                SelectSelectorConfig(options=["1", "3"], mode=SelectSelectorMode.DROPDOWN)
+            ),
+        }
     )
 
 
@@ -282,11 +326,32 @@ class OptionFlowHandler(config_entries.OptionsFlow):
         self._account_choices: list[dict[str, Any]] = []
         self._auth_data: dict[str, Any] = {}
 
+    def _cars(self) -> dict[str, str]:
+        """Return the names of the cars Octopus knows, by id. None if it is not loaded."""
+        runtime = getattr(self.config_entry, "runtime_data", None)
+        if runtime is None:
+            return {}
+        return {device_id: car.device.name for device_id, car in runtime.intelligent.data.items()}
+
     async def async_step_init(self, user_input=None):
+        """Ask what to change, or go straight to the login when there is no car."""
+        if self._cars():
+            return self.async_show_menu(step_id="init", menu_options=["car", "login"])
+        return await self.async_step_login()
+
+    async def async_step_car(self, user_input=None):
+        """Choose where the car's amps come from."""
+        options = self.config_entry.options
+        saved = {**self.config_entry.data, **options}.get(CONF_CAR) or {}
+        if user_input is None:
+            return self.async_show_form(step_id="car", data_schema=_car_schema(self._cars(), saved))
+        return self.async_create_entry(title="", data={**options, CONF_CAR: user_input})
+
+    async def async_step_login(self, user_input=None):
         auth_default = self._cached_data.get(CONF_AUTH_TYPE)
         schema = _auth_type_schema(auth_default)
         if user_input is None:
-            return self.async_show_form(step_id="init", data_schema=schema)
+            return self.async_show_form(step_id="login", data_schema=schema)
 
         auth_type = user_input[CONF_AUTH_TYPE]
         self._cached_data[CONF_AUTH_TYPE] = auth_type
@@ -342,7 +407,7 @@ class OptionFlowHandler(config_entries.OptionsFlow):
         if len(self._account_choices) <= 1:
             selected = [choice["number"] for choice in self._account_choices]
             return self.async_create_entry(
-                title="", data={**self._auth_data, CONF_ACCOUNTS: selected}
+                title="", data={**self.config_entry.options, **self._auth_data, CONF_ACCOUNTS: selected}
             )
         return await self.async_step_accounts()
 
@@ -359,6 +424,6 @@ class OptionFlowHandler(config_entries.OptionsFlow):
                 errors={"base": "no_accounts_selected"},
             )
         return self.async_create_entry(
-            title="", data={**self._auth_data, CONF_ACCOUNTS: selected}
+            title="", data={**self.config_entry.options, **self._auth_data, CONF_ACCOUNTS: selected}
         )
 

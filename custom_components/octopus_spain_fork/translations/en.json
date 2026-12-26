@@ -55,6 +55,30 @@
     },
     "step": {
       "init": {
+        "title": "Octopus Energy Spain",
+        "menu_options": {
+          "car": "Car charge estimate",
+          "login": "Octopus account"
+        }
+      },
+      "car": {
+        "title": "Car charge estimate",
+        "description": "Octopus plans with the power you gave when you connected the car, even if you change the amps later. With these details, the integration works out the real charge in the solar hours (12:00 to 17:00). To turn it off, leave the amps sensor empty.",
+        "data": {
+          "car_id": "Car",
+          "amps_entity": "Amps sensor",
+          "max_amps": "Maximum amps",
+          "target": "Battery level you want to reach",
+          "voltage": "Voltage",
+          "phases": "Phases"
+        },
+        "data_description": {
+          "amps_entity": "The amps set in the car or charger, from its own integration.",
+          "max_amps": "The recommendation will not go above this. Consider your contracted power.",
+          "voltage": "The one the car shows while charging. Usually between 215 and 235."
+        }
+      },
+      "login": {
         "title": "Octopus Energy Spain.",
         "data": {
           "auth_type": "Authentication method"
@@ -163,11 +187,23 @@
       },
       "ev_last_charge": {
         "name": "Last charge"
+      },
+      "ev_estimated_end": {
+        "name": "Estimated charge end"
+      },
+      "ev_solar_battery": {
+        "name": "Battery after the solar hours"
+      },
+      "ev_recommended_amps": {
+        "name": "Recommended amps"
       }
     },
     "binary_sensor": {
       "ev_smart_charging": {
         "name": "Smart charging"
+      },
+      "ev_slow_charge": {
+        "name": "Charging slower than planned"
       }
     },
     "number": {

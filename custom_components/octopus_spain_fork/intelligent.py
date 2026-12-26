@@ -316,6 +316,7 @@ def async_setup_car_entities(
     async_add_entities: AddEntitiesCallback,
     descriptions: Iterable[CarDescription],
     entity_class: Callable[..., Entity],
+    wanted: Callable[[str, CarData], bool] = lambda _device_id, _car: True,
 ) -> None:
     """Add the entities of every car, now and whenever a car or reading appears."""
     coordinator = entry.runtime_data.intelligent
@@ -327,7 +328,7 @@ def async_setup_car_entities(
         for device_id, car in coordinator.data.items():
             for description in descriptions:
                 key = (device_id, description.key)
-                if key not in added and description.exists_fn(car):
+                if key not in added and description.exists_fn(car) and wanted(device_id, car):
                     added.add(key)
                     new.append(entity_class(coordinator, device_id, description))
         if new:

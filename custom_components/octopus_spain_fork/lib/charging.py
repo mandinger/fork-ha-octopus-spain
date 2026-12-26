@@ -6,7 +6,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta, timezone
+from math import ceil
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -27,8 +28,8 @@ query getChargingDevices($account: String!) {
     preferences { targetType unit mode schedules { dayOfWeek time min max } }
     preferenceSetting { scheduleSettings { timeFrom timeTo timeStep min max step } }
     capabilities { __typename capabilitySupport { supportType } }
-    ... on SmartFlexVehicle { make model }
-    ... on SmartFlexChargePoint { make model }
+    ... on SmartFlexVehicle { make model vehicleBatterySize chargePointPowerOutput }
+    ... on SmartFlexChargePoint { make model vehicleBatterySize chargePointPowerOutput }
   }
 }
 """ % (_STATUS_FIELDS, _STATUS_FIELDS)
@@ -107,6 +108,11 @@ SOLAR_TIMEZONE = ZoneInfo("Europe/Madrid")
 SOLAR_START_HOUR = 12
 SOLAR_END_HOUR = 17
 
+# Part of the energy that reaches the battery. Octopus's own plans use about the same.
+CHARGING_EFFICIENCY = 0.9
+# Cars do not charge with less.
+LOWEST_AMPS = 5
+
 # Slots or sessions this close together are one charge.
 _SAME_CHARGE_GAP = timedelta(minutes=5)
 # Octopus closes a session and opens another when it changes the plan. Not a problem.
@@ -184,6 +190,9 @@ class ChargingDevice:
     goal: ChargeGoal | None
     limits: GoalLimits | None
     capabilities: frozenset[str]
+    # Given when the car was connected. Octopus plans with them, whatever the real power is.
+    battery_kwh: float | None = None
+    charger_kw: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -338,6 +347,8 @@ def parse_devices(raw: Iterable[dict] | None) -> list[ChargingDevice]:
                 goal=_goal(item.get("preferences")),
                 limits=_limits(item.get("preferenceSetting")),
                 capabilities=_capabilities(item.get("capabilities")),
+                battery_kwh=_number(item.get("vehicleBatterySize")) or None,
+                charger_kw=_number(item.get("chargePointPowerOutput")) or None,
             )
         )
     return devices
@@ -443,3 +454,55 @@ def charger_status(
     ):
         return STATUS_SMART_CHARGING
     return status
+
+
+@dataclass(frozen=True, slots=True)
+class SolarCharge:
+    """What a car can charge in the current or next solar hours.
+
+    ``end`` is when it reaches the target, even after the solar hours. It is None if the
+    car is already there or the power is unknown. ``amps`` is the lowest current that
+    reaches the target in time, 0 if there is nothing to charge.
+    """
+
+    start: datetime
+    end: datetime | None
+    level: float | None
+    amps: int
+    enough: bool
+
+
+def _solar_hours(now: datetime) -> tuple[datetime, datetime]:
+    """Return what is left of today's solar hours, or else tomorrow's."""
+    day = now.astimezone(SOLAR_TIMEZONE).replace(hour=0, minute=0, second=0, microsecond=0)
+    opens, closes = day.replace(hour=SOLAR_START_HOUR), day.replace(hour=SOLAR_END_HOUR)
+    if now >= closes:
+        opens, closes = opens + timedelta(days=1), closes + timedelta(days=1)
+    return max(opens, now).astimezone(timezone.utc), closes.astimezone(timezone.utc)
+
+
+def solar_charge(
+    *,
+    level: float,
+    target: float,
+    battery_kwh: float,
+    power_kw: float | None,
+    kw_per_amp: float,
+    max_amps: int,
+    now: datetime,
+) -> SolarCharge:
+    """Work out a charge that runs without breaks from the start of the solar hours."""
+    start, closes = _solar_hours(now)
+    if level >= target:
+        return SolarCharge(start, None, level, 0, True)
+    hours = (closes - start) / timedelta(hours=1)
+    needed = (target - level) / 100 * battery_kwh / CHARGING_EFFICIENCY
+    # The small margin keeps a rounding error from asking for one amp more.
+    exact = needed / hours / kw_per_amp - 1e-9
+    amps = min(max(ceil(exact), LOWEST_AMPS), max_amps)
+    enough = exact <= max_amps
+    if not power_kw:
+        return SolarCharge(start, None, None if power_kw is None else level, amps, enough)
+    end = start + timedelta(hours=needed / power_kw)
+    reached = level + power_kw * hours * CHARGING_EFFICIENCY / battery_kwh * 100
+    return SolarCharge(start, end, round(min(target, reached), 1), amps, enough)

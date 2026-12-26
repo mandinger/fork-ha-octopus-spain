@@ -55,6 +55,30 @@
     },
     "step": {
       "init": {
+        "title": "Octopus Energy Spain",
+        "menu_options": {
+          "car": "Estimación de la carga del coche",
+          "login": "Cuenta de Octopus"
+        }
+      },
+      "car": {
+        "title": "Estimación de la carga del coche",
+        "description": "Octopus planifica con la potencia que indicaste al conectar el coche, aunque luego cambies los amperios. Con estos datos, la integración calcula la carga real en las horas solares (de 12:00 a 17:00). Para desactivarla, deja vacío el sensor de amperios.",
+        "data": {
+          "car_id": "Coche",
+          "amps_entity": "Sensor de amperios",
+          "max_amps": "Amperios máximos",
+          "target": "Nivel de batería que quieres alcanzar",
+          "voltage": "Voltaje",
+          "phases": "Fases"
+        },
+        "data_description": {
+          "amps_entity": "Los amperios elegidos en el coche o en el cargador, según su propia integración.",
+          "max_amps": "La recomendación no pasará de aquí. Ten en cuenta tu potencia contratada.",
+          "voltage": "El que muestra el coche mientras carga. Suele estar entre 215 y 235."
+        }
+      },
+      "login": {
         "title": "Octopus Energy Spain.",
         "data": {
           "auth_type": "Método de autenticación"
@@ -163,11 +187,23 @@
       },
       "ev_last_charge": {
         "name": "Última carga"
+      },
+      "ev_estimated_end": {
+        "name": "Fin de carga estimado"
+      },
+      "ev_solar_battery": {
+        "name": "Batería al acabar las horas solares"
+      },
+      "ev_recommended_amps": {
+        "name": "Amperios recomendados"
       }
     },
     "binary_sensor": {
       "ev_smart_charging": {
         "name": "Carga inteligente"
+      },
+      "ev_slow_charge": {
+        "name": "Carga más lenta de lo planificado"
       }
     },
     "number": {
