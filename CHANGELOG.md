@@ -1,5 +1,22 @@
 # Cambios
 
+## v20261226.4
+
+La automatización "solo horas solares" puede preparar la carga unos minutos antes, para aprovechar las horas solares desde el principio.
+
+### ☀️ Minutos de antelación
+
+Octopus tarda uno o dos minutos en planificar la carga. Con el nuevo ajuste **Minutos de antelación**, el objetivo sube antes de la hora de inicio y el coche puede empezar a cargar en cuanto empieza la ventana.
+
+- El valor por defecto es **5 minutos**, y se puede poner de 0 a 60. Con 0 funciona como antes.
+- Con más antelación de la necesaria, el coche puede empezar a cargar antes de la hora, a un precio más alto. La [guía](https://github.com/mandinger/fork-ha-octopus-spain/blob/main/README.md#cuántos-minutos-de-antelación) explica qué valor elegir.
+
+### Al actualizar
+
+HACS no actualiza los blueprints. Si ya usas esta automatización, ve a *Configuración → Automatizaciones y escenas → Planos* y, en el menú de los tres puntos del plano, impórtalo de nuevo. Conserva tus ajustes y empieza a usar los 5 minutos.
+
+Los sensores y controles no cambian respecto a v20261226.3.
+
 ## v20261226.3
 
 Calcula cuánto cargará tu coche con los amperios que has elegido, y cuántos necesitas para aprovechar las horas solares.

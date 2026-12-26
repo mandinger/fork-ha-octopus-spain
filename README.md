@@ -267,12 +267,27 @@ Después, pulsa en el plano de la lista para crear la automatización.
 1. Elige el **Estado**, la **Batería** y el **Objetivo de carga** de tu coche.
 2. En **Objetivo en horas solares**, pon hasta qué nivel quieres cargar.
 3. En **Mínimo para la mañana siguiente**, pon la batería que necesitas siempre. Si el coche se enchufa con menos, cargará hasta ahí a cualquier hora.
-4. En **Minutos de antelación**, decide cuánto antes de las 12:00 se sube el objetivo. Octopus tarda uno o dos minutos en planificar, así que con 5 el coche puede empezar a cargar en punto. Con muchos más, puede empezar antes, a un precio más alto.
+4. En **Minutos de antelación**, deja **5** para empezar. [Abajo](#cuántos-minutos-de-antelación) se explica cuándo cambiarlo.
 5. Guarda y deja el coche enchufado.
 
 Desde entonces, cambia el objetivo en la automatización y no en la app de Octopus.
 
 <img src="img/guia-horas-solares.png" alt="Automatización de horas solares" width="480">
+
+#### Cuántos minutos de antelación
+
+Octopus tarda uno o dos minutos en planificar la carga después de un cambio de objetivo. Si el objetivo sube un poco antes de la hora de inicio, no pierdes ese tiempo.
+
+| Valor | Cuándo usarlo |
+|---|---|
+| **5** | Para empezar. Deja tiempo a Octopus para planificar |
+| 10 | Si con 5 el coche sigue empezando tarde |
+| 0 a 2 | Si el coche empieza a cargar antes de la hora y quieres evitarlo |
+| Más de 15 | No lo recomendamos: el coche puede cargar un buen rato antes de la hora |
+
+Para ajustarlo, mira durante un par de días a qué hora empieza el coche, en el historial de **Potencia de carga**. Ten en cuenta que ese sensor puede tardar unos minutos en notar la carga.
+
+Octopus elige las horas, así que la carga puede empezar antes o después de lo previsto. Si empieza antes de las 12:00, esos minutos se pagan a 0,13 €/kWh en vez de 0,068. Con un cargador de 7 kW, 5 minutos son unos 4 céntimos más.
 
 ### Apagar aparatos mientras carga el coche
 

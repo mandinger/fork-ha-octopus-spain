@@ -240,6 +240,8 @@ El blueprint [solar_hours_only.yaml](../blueprints/automation/octopus_spain_fork
 | Enchufado a otras horas | El nivel actual de la batería, o un mínimo si tiene menos (50 % por defecto) |
 | Desenchufado, o con "Cargar ahora" | El de las horas solares, para no dejar limitado el coche |
 
+Qué valor poner en "Minutos de antelación", en la [guía del README](../README.md#cuántos-minutos-de-antelación).
+
 Cómo instalarlo, en la [guía del README](../README.md#automatizaciones-listas-para-usar). Mientras esté activo, cambia el objetivo en la automatización y no en la app de Octopus.
 
 ### Apagar enchufes y aires acondicionados mientras carga el coche
