@@ -4,7 +4,7 @@
 # 2. Si tienes un coche o cargador en Octopus, sustituye `mi_coche` por el nombre de tu
 #    dispositivo tal como aparece en sus entidades (sensor.<nombre>_estado). Si no, borra la
 #    pestaña "Coche"; el resto se oculta solo.
-# 3. Crea un panel en Ajustes -> Paneles, ábrelo y, en Editar -> Editor de configuración en bruto,
+# 3. Crea un panel en Configuración -> Paneles de control, ábrelo y, en Editar -> Editor de configuración en bruto,
 #    pega este archivo.
 #
 # Los precios 0.068 y 0.13 €/kWh de la pestaña "Coche" son los de Intelligent Octopus Go a

@@ -1,5 +1,31 @@
 # Cambios
 
+## v20261226.2
+
+Una automatización nueva para no superar la potencia contratada y una guía de uso con capturas.
+
+### 🔌 Apagar aparatos mientras carga el coche
+
+Un blueprint (_plano_ en Home Assistant en español) apaga los enchufes, interruptores y aires acondicionados que elijas cuando el coche empieza a cargar en casa.
+
+- Solo apaga lo que estaba encendido y, al terminar la carga, solo vuelve a encender eso.
+- Los aires acondicionados vuelven al modo que tenían (calor, frío...).
+- Recuerda qué tiene que encender aunque Home Assistant se reinicie o un enchufe se quede sin conexión.
+
+No mide el consumo de la casa: actúa siempre que el coche carga. No elijas nada que deba estar siempre encendido, como un servidor, el router o un frigorífico.
+
+[![Importar](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmandinger%2Ffork-ha-octopus-spain%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Foctopus_spain_fork%2Fpause_switches.yaml)
+
+### 📖 Guía de uso
+
+El [README](https://github.com/mandinger/fork-ha-octopus-spain/blob/main/README.md#guía-rápida) explica paso a paso, con capturas, cómo instalar el componente, crear el panel, controlar la carga del coche e importar cada automatización con un botón.
+
+### Al actualizar
+
+Los sensores y controles no cambian respecto a v20261226.1. Para usar la automatización nueva, impórtala con el botón de arriba: HACS no instala los blueprints.
+
+Si vienes de una versión anterior, mira también [las notas de v20261226.1](https://github.com/mandinger/fork-ha-octopus-spain/releases/tag/v20261226.1).
+
 ## v20261226.1
 
 La versión más grande hasta ahora: tu coche eléctrico, un comparador de tarifas y una estimación de la próxima factura.
@@ -39,7 +65,7 @@ El comparador, el coste y la estimación necesitan un contrato 2.0TD de precio f
 ### ⚠️ Al actualizar
 
 - Las entidades de cada cuenta se agrupan ahora en un dispositivo con el número de cuenta, la calle y el número. **Los `entity_id` no cambian**, así que tus paneles y automatizaciones siguen funcionando, pero los nombres que ves empiezan por el del dispositivo. Puedes renombrarlo.
-- HACS no instala los blueprints. En *Ajustes → Automatizaciones → Blueprints → Importar blueprint*, pega la dirección del que quieras:
+- HACS no instala los blueprints. En *Configuración → Automatizaciones y escenas → Planos → Importar plano*, pega la dirección del que quieras:
   - Solo horas solares: `https://github.com/mandinger/fork-ha-octopus-spain/blob/main/blueprints/automation/octopus_spain_fork/solar_hours_only.yaml`
   - Factura nueva: `https://github.com/mandinger/fork-ha-octopus-spain/blob/main/blueprints/automation/octopus_spain_fork/new_invoice.yaml`
   - Renovación del contrato: `https://github.com/mandinger/fork-ha-octopus-spain/blob/main/blueprints/automation/octopus_spain_fork/contract_renewal.yaml`

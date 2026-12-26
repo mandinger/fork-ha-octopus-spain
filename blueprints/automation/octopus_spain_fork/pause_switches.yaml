@@ -18,7 +18,7 @@ blueprint:
     deba estar siempre encendido, como un servidor, el router o un frigorífico.
 
 
-    Antes de crearla, añade un ayudante de tipo "Texto" en Ajustes → Dispositivos y
+    Antes de crearla, añade un ayudante de tipo "Texto" en Configuración → Dispositivos y
     servicios → Ayudantes. Usa uno distinto para cada automatización.
   domain: automation
   source_url: https://github.com/mandinger/fork-ha-octopus-spain/blob/main/blueprints/automation/octopus_spain_fork/pause_switches.yaml
