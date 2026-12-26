@@ -9,6 +9,10 @@ import re
 import pytest
 
 from custom_components.octopus_spain_fork.coordinator import _REFUSALS
+from custom_components.octopus_spain_fork.estimate import (
+    ESTIMATE_BINARY_SENSORS,
+    ESTIMATE_SENSORS,
+)
 from custom_components.octopus_spain_fork.intelligent import BINARY_SENSORS, SENSORS
 from custom_components.octopus_spain_fork.lib import charging
 from custom_components.octopus_spain_fork.lib.charging import ChargeSlot
@@ -241,10 +245,10 @@ def test_every_entity_and_status_has_a_name(name):
     path = Path(__file__).parents[1] / "custom_components" / "octopus_spain_fork" / name
     names = json.loads(path.read_text(encoding="utf-8"))["entity"]
     entities = {
-        "binary_sensor": BINARY_SENSORS,
+        "binary_sensor": BINARY_SENSORS + ESTIMATE_BINARY_SENSORS,
         "number": NUMBERS,
         "select": SELECTS,
-        "sensor": SENSORS,
+        "sensor": SENSORS + ESTIMATE_SENSORS,
         "switch": SWITCHES,
     }
     assert {kind: set(texts) for kind, texts in names.items()} == {
@@ -262,3 +266,56 @@ def test_every_error_and_action_has_a_text(name):
     assert set(texts["exceptions"]) == used
     services = set(re.findall(r"^(\w+):", (folder / "services.yaml").read_text(encoding="utf-8"), re.MULTILINE))
     assert set(texts["services"]) == services
+
+
+def _charge(clock: str, **changes):
+    """Charge a 60 kWh car from 59% to 80% on 220 V, asking at a Madrid time."""
+    now = datetime.fromisoformat(f"2026-01-15T{clock}+01:00")
+    values = {"level": 59, "target": 80, "battery_kwh": 60, "power_kw": 1.98, "kw_per_amp": 0.22, "max_amps": 16}
+    return charging.solar_charge(**{**values, **changes}, now=now)
+
+
+def test_solar_charge_with_too_few_amps():
+    charge = _charge("09:00")
+    # It needs 14 kWh and 9 A give 9.9 in five hours, of which 90% reaches the battery.
+    assert charge.start == datetime(2026, 1, 15, 11, tzinfo=timezone.utc)
+    assert charge.end - charge.start == timedelta(hours=14 / 1.98)
+    assert (charge.level, charge.amps, charge.enough) == (73.8, 13, True)
+
+
+def test_the_recommended_amps_are_the_lowest_that_arrive_in_time():
+    closes = datetime(2026, 1, 15, 16, tzinfo=timezone.utc)
+    assert _charge("09:00", power_kw=13 * 0.22).end <= closes < _charge("09:00", power_kw=12 * 0.22).end
+    assert _charge("09:00", power_kw=13 * 0.22).level == 80
+
+
+@pytest.mark.parametrize(
+    ("clock", "changes", "amps", "enough"),
+    [
+        ("09:00", {"level": 78}, 5, True),
+        ("14:30", {}, 16, False),
+        ("09:00", {"max_amps": 10}, 10, False),
+        ("09:00", {"level": 80}, 0, True),
+        ("09:00", {"level": 90}, 0, True),
+        ("17:00", {}, 13, True),
+    ],
+)
+def test_recommended_amps(clock, changes, amps, enough):
+    charge = _charge(clock, **changes)
+    assert (charge.amps, charge.enough) == (amps, enough)
+
+
+def test_solar_charge_counts_from_now_and_then_from_tomorrow():
+    assert _charge("14:30").start == datetime(2026, 1, 15, 13, 30, tzinfo=timezone.utc)
+    assert _charge("17:00").start == datetime(2026, 1, 16, 11, tzinfo=timezone.utc)
+
+
+def test_solar_charge_without_power():
+    unknown, off = _charge("09:00", power_kw=None), _charge("09:00", power_kw=0)
+    assert (unknown.end, unknown.level, unknown.amps) == (None, None, 13)
+    assert (off.end, off.level) == (None, 59)
+
+
+def test_parse_devices_reads_what_octopus_plans_with():
+    assert (_car().battery_kwh, _car().charger_kw) == (50, 7.4)
+    assert (_with(vehicleBatterySize=None).battery_kwh, _with(chargePointPowerOutput="0").charger_kw) == (None, None)

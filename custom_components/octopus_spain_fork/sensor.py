@@ -61,6 +61,7 @@ from .const import (
     STATISTICS_BACKFILL_DAYS,
 )
 from .coordinator import OctopusCoordinator
+from .estimate import ESTIMATE_SENSORS, EstimateSensor, async_setup_estimate
 from .intelligent import SENSORS as CAR_SENSORS, CarSensor, async_setup_car_entities
 from .lib.tariffs import contracted_power, current_tariff
 from .runtime import OctopusSpainConfigEntry
@@ -425,6 +426,7 @@ async def async_setup_entry(
         _group_in_device(sensors[first_of_account:], account, account_data.get("contract"))
     async_add_entities(sensors)
     async_setup_car_entities(entry, async_add_entities, CAR_SENSORS, CarSensor)
+    async_setup_estimate(hass, entry, async_add_entities, ESTIMATE_SENSORS, EstimateSensor, "sensor")
 
 
 class OctopusWallet(CoordinatorEntity[OctopusCoordinator], SensorEntity):

@@ -10,6 +10,14 @@ CONF_AUTH_TYPE: Final = "auth_type"
 # List of Octopus account numbers the user chose to load entities for. When
 # missing or empty, every discovered account is loaded (backward compatible).
 CONF_ACCOUNTS: Final = "accounts"
+# The car whose charge is estimated with its real amps, and how to work out its power.
+CONF_CAR: Final = "car"
+CONF_CAR_ID: Final = "car_id"
+CONF_CAR_AMPS_ENTITY: Final = "amps_entity"
+CONF_CAR_VOLTAGE: Final = "voltage"
+CONF_CAR_PHASES: Final = "phases"
+CONF_CAR_MAX_AMPS: Final = "max_amps"
+CONF_CAR_TARGET: Final = "target"
 UPDATE_INTERVAL = 2
 # Smart charging (Intelligent Octopus Go) is refreshed on its own schedule.
 # Accounts without a car are only checked now and then, in case one is added.

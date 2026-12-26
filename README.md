@@ -34,7 +34,8 @@ Este componente ha sido revisado por los ingenerios de _Octopus Energy_ y ha rec
 3. [Añade el consumo al Panel de Energía](#panel-de-energía)
 4. [Crea tu panel](#panel-de-ejemplo)
 5. [Controla la carga del coche](#coche-eléctrico-intelligent-octopus-go)
-6. [Añade automatizaciones](#automatizaciones-listas-para-usar)
+6. [Calcula la carga con tus amperios](#calcular-la-carga-con-tus-amperios)
+7. [Añade automatizaciones](#automatizaciones-listas-para-usar)
 
 Los menús que se citan son los de Home Assistant en español.
 
@@ -72,7 +73,7 @@ La opción recomendada es usar **API Key**:
 - Al generar una nueva API key, se invalidarán las API keys anteriores de ese usuario.
 - La API key generada solo se muestra una vez para que puedas copiarla.
 
-Podrás cambiar el método más tarde desde las Opciones de la integración. Para más información sobre tu cuenta, consulta [Octopus Energy](https://octopusenergy.es/).
+Podrás cambiar el método más tarde: en la página de la integración, pulsa en la rueda dentada y, si tienes coche, elige _Cuenta de Octopus_. Para más información sobre tu cuenta, consulta [Octopus Energy](https://octopusenergy.es/).
 
 
 
@@ -202,9 +203,43 @@ Si tienes un coche o cargador conectado a Octopus, aparece solo como un disposit
 
 ⚠️ El objetivo también es el límite del propio coche: con un 60 %, tampoco pasará del 60 % en un cargador de carretera.
 
-La pestaña "Coche" del panel de ejemplo muestra el plan de carga y su coste:
+La pestaña "Coche" del panel de ejemplo muestra el plan de carga y su coste. La parte "Con tus amperios" solo aparece si activas [ese cálculo](#calcular-la-carga-con-tus-amperios):
 
 ![Panel de ejemplo: coche](img/dashboard-coche.png)
+
+### Calcular la carga con tus amperios
+
+Octopus planifica con la potencia del cargador que indicaste al conectar el coche, y no se puede cambiar desde Home Assistant. Si ajustas los amperios en la app del coche y carga más despacio, el plan de Octopus se queda corto.
+
+Con un sensor de los amperios de tu coche o cargador, la integración calcula la carga real en las horas solares (de 12:00 a 17:00) y añade al coche:
+
+| Entidad | Qué indica |
+|---|---|
+| **Amperios recomendados** | Los mínimos para llegar a tu nivel antes de las 17:00 |
+| **Batería al acabar las horas solares** | Hasta dónde llegará con los amperios de ahora |
+| **Fin de carga estimado** | Cuándo alcanzará el nivel que quieres |
+| **Carga más lenta de lo planificado** | Avisa si el coche carga con menos potencia de la que espera Octopus |
+
+Para activarlo:
+
+1. Ve a _Configuración → Dispositivos y servicios → Octopus Spain (Mandinger Fork)_ y pulsa en la rueda dentada.
+2. Elige _Estimación de la carga del coche_.
+3. Rellena el formulario y pulsa en _Enviar_. No hace falta reiniciar.
+
+<img src="img/guia-estimacion.png" alt="Opciones de la estimación de la carga" width="420">
+
+| Campo | Qué poner |
+|---|---|
+| Coche | El coche conectado a Octopus |
+| Sensor de amperios | Los amperios **elegidos** en el coche o cargador, de su propia integración. Con TeslaMate, _Charge Current Request_ |
+| Amperios máximos | La recomendación no pasará de aquí. Cada 10 A son unos 2,3 kW: deja margen para el resto de la casa |
+| Nivel de batería que quieres alcanzar | El mismo que en la automatización de horas solares, si la usas |
+| Voltaje | El que muestra el coche mientras carga. Si no lo sabes, deja 230 |
+| Fases | 1 en la mayoría de las casas |
+
+Solo informa: los amperios se cambian en la app del coche o del cargador. Para desactivarlo, deja vacío el sensor de amperios.
+
+### Más detalles
 
 Los estados, los precios y las acciones para tus automatizaciones están en [FEATURES.md](docs/FEATURES.md#coche-eléctrico-intelligent-octopus-go).
 

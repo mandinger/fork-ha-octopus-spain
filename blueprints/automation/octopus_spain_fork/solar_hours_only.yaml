@@ -121,6 +121,9 @@ variables:
     {% endif %}
 
 conditions:
+  # While the integration loads, the target can be back before the battery level.
+  - condition: template
+    value_template: "{{ states(battery_entity) != 'unavailable' }}"
   - condition: template
     value_template: "{{ current >= 0 and wanted | float != current }}"
 

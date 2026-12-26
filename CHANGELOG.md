@@ -1,5 +1,32 @@
 # Cambios
 
+## v20261226.3
+
+Calcula cuánto cargará tu coche con los amperios que has elegido, y cuántos necesitas para aprovechar las horas solares.
+
+### ⚡ Carga con tus amperios
+
+Octopus planifica con la potencia del cargador que indicaste al conectar el coche, aunque luego la cambies. Si tu coche o cargador tiene en Home Assistant un sensor con los amperios elegidos, ahora puedes ver:
+
+- **Amperios recomendados** para llegar al nivel que quieres antes de las 17:00.
+- **Batería al acabar las horas solares** y **fin de carga estimado** con los amperios de ahora.
+- Un **aviso** si el coche carga más despacio de lo que Octopus espera, porque su plan puede quedarse corto.
+
+Se activa en las opciones de la integración, en _Estimación de la carga del coche_. La [guía](https://github.com/mandinger/fork-ha-octopus-spain/blob/main/README.md#calcular-la-carga-con-tus-amperios) explica cada campo. Solo informa: no cambia nada en el coche ni en Octopus.
+
+### 🔧 Correcciones
+
+- La automatización "solo horas solares" podía cambiar el objetivo a tu mínimo mientras la integración se cargaba. **Si la usas, importa de nuevo su blueprint** con el botón de la [guía](https://github.com/mandinger/fork-ha-octopus-spain/blob/main/README.md#automatizaciones-listas-para-usar).
+- Guardar las opciones ya no recarga la integración dos veces.
+
+### 📊 Panel de ejemplo
+
+La pestaña "Coche" de [ha/dashboard.yml](https://github.com/mandinger/fork-ha-octopus-spain/blob/main/ha/dashboard.yml) incluye estos datos. Si ya usas el panel, copia de nuevo esa pestaña.
+
+### Al actualizar
+
+Si tienes coche, las opciones de la integración muestran ahora un menú. El método de autenticación está en _Cuenta de Octopus_.
+
 ## v20261226.2
 
 Una automatización nueva para no superar la potencia contratada y una guía de uso con capturas.

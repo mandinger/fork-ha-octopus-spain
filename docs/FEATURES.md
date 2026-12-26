@@ -212,6 +212,24 @@ data:
   percentage: 90
 ```
 
+### Estimación con los amperios reales
+
+Octopus planifica con la potencia del cargador que indicaste al conectar el coche, y su API no permite cambiarla. Si luego cambias los amperios en el coche, su plan ya no se ajusta a la realidad. Sobre todo se nota si cargas **más despacio**: el plan se queda corto y el coche no llega al objetivo.
+
+Si tienes en Home Assistant un sensor con los amperios elegidos en el coche o en el cargador, la integración puede hacer el cálculo con la potencia real. Se activa en *Configuración → Dispositivos y servicios → Octopus Spain (Mandinger Fork) → rueda dentada → Estimación de la carga del coche*. Cada campo se explica en la [guía del README](../README.md#calcular-la-carga-con-tus-amperios).
+
+| Entidad | Estado | Atributos |
+|---|---|---|
+| Fin de carga estimado | Cuándo llegaría al nivel que quieres, aunque sea después de las 17:00 | `start` |
+| Batería al acabar las horas solares | Nivel a las 17:00 | |
+| Amperios recomendados | Los mínimos para llegar a tiempo, sin pasar de tu máximo. 0 si ya ha llegado | `reaches_target`: si bastan |
+| Carga más lenta de lo planificado | Problema si el coche está enchufado y su potencia es menor que la de Octopus | `car_kw`, `octopus_kw` |
+
+- El cálculo es para las horas solares en curso o, después de las 17:00, para las del día siguiente. Supone que el coche carga sin pausas desde las 12:00, o desde ahora si ya han empezado.
+- Cuenta con que un 10 % de la energía se pierde al cargar.
+- Solo informa: los amperios se cambian en la app del coche. Antes de subirlos, comprueba que la casa no superará la potencia contratada.
+- Funciona con un coche por integración, y Octopus tiene que conocer el nivel y la capacidad de la batería.
+
 ### Cargar solo en horas solares
 
 El blueprint [solar_hours_only.yaml](../blueprints/automation/octopus_spain_fork/solar_hours_only.yaml) mueve el objetivo por ti:

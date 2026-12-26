@@ -76,6 +76,8 @@ async def run(hass, tmp_path, freezer):
         ("17:00", "connection_lost", "90", "100", []),
         ("17:00", "unavailable", "unavailable", "100", []),
         ("17:00", "ready", "90", "unavailable", []),
+        # The integration is still loading: the target is back but the level is not.
+        ("11:56", "ready", "unavailable", "59", []),
         # Without a battery level, the minimum is the safe choice.
         ("20:00", "ready", "unknown", "100", [50]),
     ],
