@@ -772,13 +772,12 @@ class OctopusSpain:
         # Ensure we're authenticated (mirror logic from hourly_consumption)
         if force_login:
             self._token = None
-        if self._token is None:
-            if not await self.login():
-                _LOGGER.error(
-                    "Unable to fetch billing info for account %s due to login failure",
-                    account,
-                )
-                return _empty_account_payload()
+        if not await self.ensure_token():
+            _LOGGER.error(
+                "Unable to fetch billing info for account %s due to login failure",
+                account,
+            )
+            return _empty_account_payload()
 
         query = """
             query ($account: String!) {
