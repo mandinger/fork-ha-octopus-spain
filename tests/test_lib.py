@@ -275,6 +275,40 @@ async def test_ensure_token_logs_in_once_for_simultaneous_calls(monkeypatch):
     assert len(logins) == 1
 
 
+def _record_tokens(monkeypatch, answer: dict) -> list[str]:
+    """Give every request the same answer and return the tokens that were sent."""
+    sent: list[str] = []
+
+    def client(*_args, headers, **_kwargs):
+        sent.append(headers["authorization"])
+        return _FakeClient(answer)
+
+    monkeypatch.setattr(mod, "GraphqlClient", client)
+    return sent
+
+
+@pytest.mark.parametrize(("minutes_left", "logins_needed"), [(-5, 1), (30, 0)])
+async def test_account_never_sends_an_expired_token(monkeypatch, minutes_left, logins_needed):
+    """The invoice refresh can run long after the last login (issue #40)."""
+    sent = _record_tokens(monkeypatch, {"data": {"account": {"ledgers": []}}})
+    api = _api()
+    api._token = _jwt(timedelta(minutes=minutes_left))  # pylint: disable=protected-access
+    logins = _count_logins(monkeypatch, api)
+    await api.account("A-1")
+    assert len(logins) == logins_needed
+    assert set(sent) == {api._token}  # pylint: disable=protected-access
+
+
+async def test_account_asks_nothing_when_the_token_cannot_be_renewed(monkeypatch):
+    sent = _record_tokens(monkeypatch, {"data": {"account": {"ledgers": []}}})
+    api = _api()
+    api._token = _jwt(timedelta(minutes=-5))  # pylint: disable=protected-access
+    _count_logins(monkeypatch, api, result=False)
+    payload = await api.account("A-1")
+    assert payload["last_invoice"]["id"] is None
+    assert not sent
+
+
 async def test_charging_devices_with_and_without_a_car(monkeypatch):
     _patch(monkeypatch, _FakeClient(_fixture("car_boosting.json")["devices"]))
     assert [car.state for car in await _api().charging_devices("A-1")] == ["BOOSTING"]

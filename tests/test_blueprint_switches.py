@@ -14,6 +14,7 @@ SOURCE = Path(__file__).parents[1] / "blueprints" / "automation" / BLUEPRINT
 STATUS, POWER, MEMORY = "sensor.car_status", "sensor.car_power", "input_text.memory"
 HEATER, WASHER, LAMP = "switch.heater", "switch.washer", "switch.lamp"
 LIVING, BEDROOM = "climate.living", "climate.bedroom"
+DISHWASHER, DISHWASHER_POWER = "switch.dishwasher", "sensor.dishwasher_power"
 
 
 class House:
@@ -43,7 +44,7 @@ class House:
         return self.hass.states.get(entity).state
 
     async def set(self, entity: str, state: str, unit: str = "kW") -> None:
-        attributes = {"unit_of_measurement": unit} if entity == POWER else {}
+        attributes = {"unit_of_measurement": unit} if entity.startswith("sensor.") else {}
         self.hass.states.async_set(entity, state, attributes)
         await self.hass.async_block_till_done()
 
@@ -55,7 +56,13 @@ class House:
 
 
 @pytest.fixture
-async def house(hass, tmp_path, freezer):
+def protected() -> list[dict[str, str]]:
+    """No appliance is protected, as in an automation made before that setting existed."""
+    return []
+
+
+@pytest.fixture
+async def house(hass, tmp_path, freezer, protected):
     """Start the automation with the car plugged in and idle, the heater and washer on."""
     hass.config.config_dir = str(tmp_path)
     copy = tmp_path / "blueprints" / "automation" / BLUEPRINT
@@ -78,6 +85,10 @@ async def house(hass, tmp_path, freezer):
         "devices": [HEATER, WASHER, LAMP, LIVING, BEDROOM],
         "memory": MEMORY,
     }
+    if protected:
+        await home.set(DISHWASHER, "on")
+        await home.set(DISHWASHER_POWER, "0.6", "W")
+        inputs["protected"] = protected
     config = {"use_blueprint": {"path": BLUEPRINT, "input": inputs}}
     assert await async_setup_component(hass, "automation", {"automation": config})
     await hass.async_block_till_done()
@@ -219,3 +230,56 @@ async def test_charging_again_while_one_is_pending(house):
     await house.set(LIVING, "off")
     await house.set(STATUS, "unplugged")
     assert sorted(house.modes[2:]) == [(BEDROOM, "cool"), (LIVING, "heat")]
+
+
+with_dishwasher = pytest.mark.parametrize("protected", [[{"device": DISHWASHER, "power": DISHWASHER_POWER}]])
+
+
+@with_dishwasher
+@pytest.mark.parametrize(("power", "unit"), [("1829", "W"), ("42", "W"), ("0.04", "kW"), ("unavailable", "W")])
+async def test_an_appliance_in_use_is_not_turned_off(house, power, unit):
+    """Only the others go off, and it is not touched when the charge ends either."""
+    await house.wait(60)
+    await house.set(DISHWASHER_POWER, power, unit)
+    await house.wait(60)
+    await house.set(POWER, "2")
+    assert house.calls == [("off", [HEATER, WASHER])]
+    await house.set(STATUS, "unplugged")
+    assert house.calls[1:] == [("on", [HEATER, WASHER])]
+
+
+@with_dishwasher
+async def test_an_idle_appliance_goes_off_and_comes_back(house):
+    await house.wait(31)
+    await house.set(POWER, "2")
+    assert house.calls == [("off", [DISHWASHER, HEATER, WASHER])]
+    await house.set(STATUS, "unplugged")
+    assert house.calls[1:] == [("on", [DISHWASHER, HEATER, WASHER])]
+
+
+@with_dishwasher
+@pytest.mark.parametrize(("quiet", "expected"), [(22, "on"), (31, "off")])
+async def test_a_pause_in_the_program_is_not_the_end(house, quiet, expected):
+    """A real dishwasher draws nothing for up to 22 minutes while it dries."""
+    await house.set(DISHWASHER_POWER, "1829", "W")
+    await house.wait(10)
+    await house.set(DISHWASHER_POWER, "0.6", "W")
+    await house.wait(quiet)
+    await house.set(POWER, "2")
+    assert house.state(DISHWASHER) == expected
+
+
+@with_dishwasher
+async def test_an_appliance_that_finishes_during_the_charge_stays_on(house):
+    await house.set(DISHWASHER_POWER, "1829", "W")
+    await house.set(POWER, "2")
+    await house.set(DISHWASHER_POWER, "0.6", "W")
+    await house.wait(60)
+    assert house.calls == [("off", [HEATER, WASHER])]
+
+
+@pytest.mark.parametrize("protected", [[{"device": HEATER, "power": DISHWASHER_POWER}]])
+async def test_an_appliance_in_both_lists_is_protected(house):
+    await house.set(DISHWASHER_POWER, "1829", "W")
+    await house.set(POWER, "2")
+    assert house.calls == [("off", [WASHER])]

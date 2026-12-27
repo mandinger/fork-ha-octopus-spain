@@ -251,7 +251,10 @@ El blueprint [pause_switches.yaml](../blueprints/automation/octopus_spain_fork/p
 - Cuando el coche empieza a cargar en casa, apaga los enchufes, interruptores y aires acondicionados que elijas, si están encendidos.
 - Cuando termina, vuelve a encender solo esos, tras una espera de 2 minutos que puedes cambiar. Los aires vuelven al modo que tenían (calor, frío...).
 - Si enciendes uno a mano durante la carga, se queda encendido.
+- No corta a medias los aparatos con programas, como un lavavajillas, si indicas su sensor de potencia en **Aparatos que no cortar a medias**. Si están funcionando cuando empieza la carga, siguen encendidos hasta que termina.
 - Recuerda cuáles eran aunque Home Assistant se reinicie. Para eso necesita un ayudante de tipo "Texto", que creas en *Configuración → Dispositivos y servicios → Ayudantes*.
+
+Un aparato está funcionando si consume 5 W o más, o si su sensor de potencia ha cambiado en los últimos 30 minutos, que puedes ajustar. Así no se confunde una pausa del programa con el final. En la duda, se queda encendido: también si el sensor no responde, o si su lectura cambia a menudo en reposo.
 
 No mide el consumo de la casa: actúa siempre que el coche carga. El sensor "Potencia de carga" de Octopus puede tardar unos minutos en notar la carga. Si tu coche o cargador tiene uno más rápido en Home Assistant, elige ese.
 

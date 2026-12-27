@@ -295,10 +295,15 @@ Ayuda a no superar la potencia contratada, por ejemplo apagando el termo eléctr
 
 1. Crea un ayudante de tipo **Texto** en _Configuración → Dispositivos y servicios → Ayudantes_. La automatización guarda ahí qué tiene que volver a encender.
 2. Elige el **Estado** de tu coche y un sensor de **Potencia de carga**. Si tu coche o cargador tiene uno propio en Home Assistant, elige ese: suele notar la carga antes que el de Octopus.
-3. En **Aparatos que apagar**, añade los enchufes y aires acondicionados.
-4. Elige el ayudante de texto y guarda.
+3. En **Aparatos que apagar**, añade los enchufes y aires acondicionados que se pueden apagar en cualquier momento, como el termo.
+4. En **Aparatos que no cortar a medias**, añade los que tienen programas, como el lavavajillas. Necesitas un enchufe que mida la potencia.
+5. Elige el ayudante de texto y guarda.
 
 Solo apaga lo que estaba encendido, y solo vuelve a encender eso. Los aires vuelven al modo que tenían.
+
+Si el lavavajillas está funcionando cuando el coche empieza a cargar, se queda encendido durante toda la carga. Su consumo se suma entonces al del coche, así que deja margen. Si no está funcionando, se apaga como los demás.
+
+Muchos programas tienen pausas sin consumo: un lavavajillas puede pasar más de 20 minutos así mientras seca. Por eso solo se da por terminado tras **30 minutos** sin consumo. Si el tuyo hace pausas más largas, sube ese valor.
 
 ⚠️ No mide el consumo de la casa: actúa siempre que el coche carga, y la carga puede durar horas. No elijas nada que deba estar siempre encendido, como un servidor, el router o un frigorífico.
 

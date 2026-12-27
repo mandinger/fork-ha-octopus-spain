@@ -11,6 +11,8 @@ blueprint:
 
     - Si enciendes uno a mano mientras el coche carga, se queda encendido.
 
+    - Puede dejar encendidos los que estén a mitad de un programa, como un lavavajillas.
+
     - Recuerda cuáles eran aunque Home Assistant se reinicie.
 
 
@@ -54,6 +56,46 @@ blueprint:
             - domain:
                 - switch
                 - climate
+    protected:
+      name: Aparatos que no cortar a medias
+      description: >-
+        Para lavavajillas, lavadoras y otros aparatos con programas. Elige el enchufe y su
+        sensor de potencia. Si está funcionando cuando el coche empieza a cargar, se queda
+        encendido durante toda la carga. Si no, se apaga como los demás. No hace falta
+        añadirlo también arriba.
+      default: []
+      selector:
+        object:
+          multiple: true
+          label_field: device
+          description_field: power
+          fields:
+            device:
+              label: Enchufe
+              required: true
+              selector:
+                entity:
+                  filter:
+                    - domain: switch
+            power:
+              label: Sensor de potencia
+              required: true
+              selector:
+                entity:
+                  filter:
+                    - domain: sensor
+                      device_class: power
+    quiet:
+      name: Minutos sin consumo para dar un programa por terminado
+      description: >-
+        Muchos programas tienen pausas sin consumo. Un lavavajillas puede pasar más de 20
+        minutos así mientras seca. Solo se usa con los aparatos que no hay que cortar a medias.
+      default: 30
+      selector:
+        number:
+          min: 0
+          max: 120
+          unit_of_measurement: min
     memory:
       name: Ayudante de texto
       description: >-
@@ -94,7 +136,10 @@ triggers:
 variables:
   status_entity: !input status_entity
   power_entity: !input power_entity
-  devices: !input devices
+  chosen: !input devices
+  protected: !input protected
+  quiet: !input quiet
+  devices: "{{ (chosen + protected | map(attribute='device') | list) | unique | list }}"
   memory_entity: !input memory
   wait: !input wait
   status: "{{ states(status_entity) }}"
@@ -112,6 +157,18 @@ variables:
   memory: "{{ states(memory_entity) }}"
   phase: "{{ memory.split(',')[0] }}"
   not_running: ["off", "unknown", "unavailable"]
+  # The protected ones that draw power, or whose sensor has changed not long ago: a program can
+  # have long pauses. One whose sensor does not answer counts too, so that it is never cut.
+  in_use: >-
+    {% set found = namespace(devices=[]) %}
+    {% for item in protected %}
+      {% set unit = state_attr(item.power, 'unit_of_measurement') %}
+      {% if states(item.power) | float(5) * (1000 if unit == 'kW' else 1) >= 5
+            or now() - states[item.power].last_changed < timedelta(minutes=quiet) %}
+        {% set found.devices = found.devices + [item.device] %}
+      {% endif %}
+    {% endfor %}
+    {{ found.devices }}
   # Each remembered device and the state to go back to.
   remembered: >-
     {% set found = namespace(states={}) %}
@@ -134,7 +191,7 @@ actions:
         value_template: "{{ charging }}"
     then:
       - variables:
-          running: "{{ devices | reject('is_state', not_running) | list }}"
+          running: "{{ devices | reject('is_state', not_running) | reject('in', in_use) | list }}"
           switches: "{{ running | select('match', 'switch[.]') | list }}"
           climates: "{{ running | select('match', 'climate[.]') | list }}"
       # Written first: if anything fails later, they can still be turned back on.
