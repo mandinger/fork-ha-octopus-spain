@@ -1,8 +1,8 @@
 # Cambios
 
-## v20261226.5
+## v20261227.1
 
-La automatización que apaga aparatos mientras carga el coche ya no corta el lavavajillas a mitad de un programa.
+La automatización que apaga aparatos mientras carga el coche ya no corta el lavavajillas a mitad de un programa. También corrige un error al actualizar la factura.
 
 ### 🍽️ Aparatos que no cortar a medias
 
@@ -13,6 +13,10 @@ En el nuevo ajuste **Aparatos que no cortar a medias**, elige el enchufe del lav
 - Un programa se da por terminado tras **30 minutos** sin consumo, porque un lavavajillas puede pasar más de 20 así mientras seca. Puedes cambiarlo.
 
 Los aparatos que ya tenías elegidos funcionan como antes. La [guía](https://github.com/mandinger/fork-ha-octopus-spain/blob/main/README.md#apagar-aparatos-mientras-carga-el-coche) explica cada paso.
+
+### 🔧 Correcciones
+
+- Al renovar el enlace del PDF de la factura, a veces aparecía en el registro el error `Signature of the JWT has expired`. Ahora la sesión con Octopus se renueva antes de que caduque. Gracias a [@Falonsob86](https://github.com/Falonsob86) por encontrarlo y corregirlo ([#45](https://github.com/mandinger/fork-ha-octopus-spain/pull/45)).
 
 ### Al actualizar
 
