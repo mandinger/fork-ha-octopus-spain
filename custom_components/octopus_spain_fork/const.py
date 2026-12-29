@@ -46,7 +46,9 @@ DAILY_USAGE_INTERVAL: Final = timedelta(hours=6)
 # catch-up the window would move on and those days would never be imported
 # again. During the first CONSUMPTION_CATCHUP_DAYS days of a month the window is
 # extended back into the previous month so late data still gets picked up.
-CONSUMPTION_CATCHUP_DAYS: Final = 7
+# Two weeks also give users time to install a fix before the days it repairs
+# fall out of the window.
+CONSUMPTION_CATCHUP_DAYS: Final = 14
 # How much hourly history to import when the statistic series is empty
 # (fresh install). Existing series are never backfilled: inserting rows
 # below an existing cumulative-sum series would corrupt the sums.
