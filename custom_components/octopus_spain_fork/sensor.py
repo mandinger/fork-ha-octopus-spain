@@ -2478,6 +2478,78 @@ class OctopusConsumptionStatisticsImporter:
 
         return filled
 
+    async def _async_fill_gaps_from_daily_totals(
+        self,
+        *,
+        prefix: str,
+        measurements_by_start: dict[datetime, float],
+    ) -> int:
+        """Fill hours the distributor skipped, using the day's published total.
+
+        Only days followed by newer data are filled: the latest day may still be
+        arriving. The part of the daily total not covered by the hourly rows is
+        shared evenly among the missing hours, so the day adds up. If the real
+        readings arrive later, the cumulative-sum mismatch check replaces them.
+        Days without a daily total are left alone.
+        """
+        if not measurements_by_start:
+            return 0
+
+        days = sorted({self._local_date(start_utc) for start_utc in measurements_by_start})
+        missing_by_day: dict[date, list[datetime]] = {}
+        for day in days[:-1]:
+            missing = [
+                start_utc
+                for start_utc in self._local_day_hour_starts(day)
+                if start_utc not in measurements_by_start
+            ]
+            if missing:
+                missing_by_day[day] = missing
+        if not missing_by_day:
+            return 0
+
+        daily_rows = await self._fetch_daily(
+            self._account,
+            self._local_day_start_utc(min(missing_by_day)),
+            self._local_day_start_utc(max(missing_by_day) + timedelta(days=1)),
+        )
+        daily_by_day: dict[date, float] = {}
+        for row in daily_rows:
+            start_utc = self._parse_api_start(row.get("startAt"))
+            if start_utc is None:
+                continue
+            day = self._local_date(start_utc)
+            daily_value = self._parse_non_negative_kwh(
+                row.get("value"),
+                prefix=prefix,
+                label=f"gap-fill-daily:{day.isoformat()}",
+            )
+            if daily_value is None:
+                continue
+            # One row per tariff period: add them up.
+            daily_by_day[day] = daily_by_day.get(day, 0.0) + daily_value
+
+        filled = 0
+        for day, missing in missing_by_day.items():
+            if day not in daily_by_day:
+                continue
+            hourly_total = sum(
+                measurements_by_start.get(start_utc, 0.0)
+                for start_utc in self._local_day_hour_starts(day)
+            )
+            uncovered = max(0.0, daily_by_day[day] - hourly_total)
+            for start_utc in missing:
+                measurements_by_start[start_utc] = uncovered / len(missing)
+            filled += len(missing)
+            _LOGGER.info(
+                "%s: filled %s missing hour(s) on %s with %.3f kWh from the daily total",
+                prefix,
+                len(missing),
+                day.isoformat(),
+                uncovered,
+            )
+        return filled
+
     async def _async_process_update(self) -> None:
         prefix = f"{self._log_label}[{self._account}]"
         try:
@@ -2697,6 +2769,14 @@ class OctopusConsumptionStatisticsImporter:
                 )
                 api_measurement_starts.update(api_measurements_by_start)
 
+            estimated_hours = 0
+            if not self._fill_missing_hours_as_zero:
+                # One hour the distributor never publishes must not stop every later day.
+                estimated_hours = await self._async_fill_gaps_from_daily_totals(
+                    prefix=prefix,
+                    measurements_by_start=api_measurements_by_start,
+                )
+
             api_measurements_by_start, truncated_from_day = self._truncate_incomplete_days(
                 prefix=prefix,
                 measurements_by_start=api_measurements_by_start,
@@ -2892,6 +2972,7 @@ class OctopusConsumptionStatisticsImporter:
                 "current_month_preserved_existing_hours": len(preserved_existing_values_by_start),
                 "current_month_baseline_imported": False,
                 "current_month_zero_filled_hours": zero_filled_hours,
+                "current_month_estimated_hours": estimated_hours,
                 "current_month_imported_total_kwh": round(imported_month_total, 6),
                 "api_data_through": api_data_through.isoformat() if api_data_through else None,
                 "truncated_from_day": truncated_from_day.isoformat() if truncated_from_day else None,

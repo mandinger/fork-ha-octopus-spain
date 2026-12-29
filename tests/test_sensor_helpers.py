@@ -286,3 +286,82 @@ def test_account_device_is_named_after_number_and_street(address, short):
 
 def test_account_device_without_an_address():
     assert _account_device("A-1234", {"address": None})["name"] == _account_device("A-1234", None)["name"] == "A-1234"
+
+
+DEC_22 = datetime(2026, 12, 22, tzinfo=MADRID).astimezone(timezone.utc)
+DEC_23 = datetime(2026, 12, 23, tzinfo=MADRID).astimezone(timezone.utc)
+DEC_24 = datetime(2026, 12, 24, tzinfo=MADRID).astimezone(timezone.utc)
+MISSING_HOUR = DEC_23 + timedelta(hours=17)
+
+
+async def _import_december(monkeypatch, measurements: dict, daily_rows: list, existing=()) -> dict:
+    """Run a whole import on 29 December and return the sums it wrote."""
+    monkeypatch.setattr(
+        dt_util, "utcnow", lambda: datetime(2026, 12, 29, 17, 0, tzinfo=MADRID).astimezone(timezone.utc)
+    )
+    importer = _importer()
+    importer._coordinator.data = {"A-1234": {"hourly_consumption": []}}
+    written: dict = {}
+
+    async def hourly(*_args):
+        return [{"startAt": start.isoformat(), "value": str(value)} for start, value in measurements.items()]
+
+    async def daily(*_args):
+        return daily_rows
+
+    async def points(**_kwargs):
+        return sorted(existing)
+
+    async def metadata():
+        return None
+
+    async def add(_metadata, statistics):
+        written.update({point["start"]: point["sum"] for point in statistics})
+
+    importer._fetch_hourly = hourly
+    importer._fetch_daily = daily
+    importer._async_get_stat_points = points
+    importer._async_update_statistics_metadata = metadata
+    importer._async_add_statistics = add
+    importer._backfill_attempted = True
+    await importer._async_process_update()
+    return written
+
+
+def _with_gap() -> dict:
+    measurements = {**_hours(DEC_22, range(24)), **_hours(DEC_23, range(24)), **_hours(DEC_24, range(24))}
+    del measurements[MISSING_HOUR]
+    return measurements
+
+
+async def test_a_missing_hour_is_taken_from_the_daily_total(madrid_tz, monkeypatch):
+    """The real case: 23 of 24 hours on the 23rd used to stop every later day."""
+    # Three tariff periods that add up to 25.5: the 23 hours of 1 kWh leave 2.5.
+    daily = [{"startAt": "2026-12-23T00:00:00+01:00", "value": value} for value in ("10", "8", "7.5")]
+    written = await _import_december(monkeypatch, _with_gap(), daily)
+
+    assert written[MISSING_HOUR] - written[MISSING_HOUR - timedelta(hours=1)] == pytest.approx(2.5)
+    assert written[DEC_24 + timedelta(hours=23)] == pytest.approx(24 + 25.5 + 24)
+
+
+async def test_a_late_reading_replaces_the_estimate(madrid_tz, monkeypatch):
+    daily = [{"startAt": "2026-12-23T00:00:00+01:00", "value": "25.5"}]
+    first = await _import_december(monkeypatch, _with_gap(), daily)
+    complete = {**_with_gap(), MISSING_HOUR: 2.0}
+    second = await _import_december(monkeypatch, complete, daily, existing=first.items())
+
+    assert second[MISSING_HOUR] == pytest.approx(24 + 17 + 2.0)
+    assert second[DEC_24 + timedelta(hours=23)] == pytest.approx(24 + 25 + 24)
+
+
+async def test_a_missing_hour_without_a_daily_total_still_waits(madrid_tz, monkeypatch):
+    written = await _import_december(monkeypatch, _with_gap(), [])
+    assert max(written) == DEC_22 + timedelta(hours=23)
+
+
+async def test_the_latest_day_is_not_estimated(madrid_tz, monkeypatch):
+    """Its missing hours may just not have been published yet."""
+    measurements = {**_hours(DEC_22, range(24)), **_hours(DEC_23, range(18))}
+    daily = [{"startAt": "2026-12-23T00:00:00+01:00", "value": "30"}]
+    written = await _import_december(monkeypatch, measurements, daily)
+    assert max(written) == DEC_22 + timedelta(hours=23)
