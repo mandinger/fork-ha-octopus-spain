@@ -1,5 +1,20 @@
 # Cambios
 
+## v20261229.1
+
+El consumo diario ya no se queda parado cuando a Octopus le falta alguna hora.
+
+### 🔧 Correcciones
+
+- Si Octopus no publicaba una hora de un día, el consumo de ese día y de todos los siguientes dejaba de llegar al panel de Energía y a los gráficos. Ahora las horas que faltan se calculan con el total de ese día, en cuanto hay datos de días posteriores. Si la lectura real llega más tarde, sustituye al cálculo.
+- A principios de mes se revisan los últimos **14 días** en lugar de 7, para recuperar lecturas que llegaron tarde o que se habían quedado fuera.
+
+### Al actualizar
+
+Los días que faltaban aparecen solos tras reiniciar Home Assistant, si son del mes en curso o de los últimos 14 días. Por ejemplo, para recuperar el 23 de diciembre, actualiza como tarde el 6 de enero.
+
+Los sensores y controles no cambian.
+
 ## v20261227.1
 
 La automatización que apaga aparatos mientras carga el coche ya no corta el lavavajillas a mitad de un programa. También corrige un error al actualizar la factura.
