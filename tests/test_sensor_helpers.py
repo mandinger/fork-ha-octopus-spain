@@ -140,8 +140,8 @@ def test_import_window_reaches_into_previous_month_after_rollover(madrid_tz):
     """On the 1st the window still covers the previous month's late readings."""
     now = datetime(2026, 8, 1, 10, 0, tzinfo=MADRID).astimezone(timezone.utc)
     start, end = OctopusConsumptionStatisticsImporter._import_window(now)
-    # 7 days back, local midnight: 2026-07-25 00:00 +02:00.
-    assert start == datetime(2026, 7, 25, tzinfo=MADRID).astimezone(timezone.utc)
+    # 14 days back, local midnight: 2026-07-18 00:00 +02:00.
+    assert start == datetime(2026, 7, 18, tzinfo=MADRID).astimezone(timezone.utc)
     # Through the end of today: 2026-08-02 00:00 +02:00.
     assert end == datetime(2026, 8, 2, tzinfo=MADRID).astimezone(timezone.utc)
     assert start < OctopusConsumptionStatisticsImporter._current_month_start(now)
@@ -291,14 +291,13 @@ def test_account_device_without_an_address():
 DEC_22 = datetime(2026, 12, 22, tzinfo=MADRID).astimezone(timezone.utc)
 DEC_23 = datetime(2026, 12, 23, tzinfo=MADRID).astimezone(timezone.utc)
 DEC_24 = datetime(2026, 12, 24, tzinfo=MADRID).astimezone(timezone.utc)
+DEC_29 = datetime(2026, 12, 29, 17, 0, tzinfo=MADRID).astimezone(timezone.utc)
 MISSING_HOUR = DEC_23 + timedelta(hours=17)
 
 
-async def _import_december(monkeypatch, measurements: dict, daily_rows: list, existing=()) -> dict:
-    """Run a whole import on 29 December and return the sums it wrote."""
-    monkeypatch.setattr(
-        dt_util, "utcnow", lambda: datetime(2026, 12, 29, 17, 0, tzinfo=MADRID).astimezone(timezone.utc)
-    )
+async def _import_december(monkeypatch, measurements: dict, daily_rows: list, existing=(), now=DEC_29) -> dict:
+    """Run a whole import, by default on 29 December, and return the sums it wrote."""
+    monkeypatch.setattr(dt_util, "utcnow", lambda: now)
     importer = _importer()
     importer._coordinator.data = {"A-1234": {"hourly_consumption": []}}
     written: dict = {}
@@ -365,3 +364,16 @@ async def test_the_latest_day_is_not_estimated(madrid_tz, monkeypatch):
     daily = [{"startAt": "2026-12-23T00:00:00+01:00", "value": "30"}]
     written = await _import_december(monkeypatch, measurements, daily)
     assert max(written) == DEC_22 + timedelta(hours=23)
+
+
+async def test_updating_two_weeks_later_still_recovers_the_skipped_days(madrid_tz, monkeypatch):
+    """The old version left out the 23rd and, once January began, went on from the 24th."""
+    daily = [{"startAt": "2026-12-23T00:00:00+01:00", "value": "25.5"}]
+    existing = [(DEC_22 + timedelta(hours=hour), 100.0 + hour + 1) for hour in range(24)]
+    existing += [(DEC_24 + timedelta(hours=hour), 124.0 + hour + 1) for hour in range(24)]
+    now = datetime(2027, 1, 6, 17, 0, tzinfo=MADRID).astimezone(timezone.utc)
+    written = await _import_december(monkeypatch, _with_gap(), daily, existing=existing, now=now)
+
+    assert min(written) == DEC_23
+    assert written[DEC_23 + timedelta(hours=23)] == pytest.approx(124 + 25.5)
+    assert written[DEC_24 + timedelta(hours=23)] == pytest.approx(124 + 25.5 + 24)
