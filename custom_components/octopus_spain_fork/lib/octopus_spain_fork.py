@@ -1047,7 +1047,7 @@ class OctopusSpain:
                         displayName
                         fullName
                         params
-                        prices {
+                        prices(decimalPlaces: 6) {
                           variableTerm
                           variableTermWithTaxes
                           variableTermUnits
